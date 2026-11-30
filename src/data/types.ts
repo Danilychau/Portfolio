@@ -15,6 +15,94 @@ export interface Skill {
   category?: string;
 }
 
+/* ---------- Портфолио (src/data/portfolio.ts) ---------- */
+
+/** Месяц и год. month: 1–12. */
+export interface MonthYear {
+  year: number;
+  month: number;
+}
+
+/** Дата кейса: конкретный месяц или «Сейчас». */
+export type CaseDate = MonthYear | "present";
+
+/**
+ * Текст с выделениями внутри строки.
+ * Обычная строка — text-body, объект — выделение начертанием
+ * (medium → text-body-medium, semibold → text-body-semibold).
+ */
+export type RichText = ReadonlyArray<
+  string | { text: string; weight: "medium" | "semibold" }
+>;
+
+export interface ImageAsset {
+  /** Путь от public, например /images/cases/idpay-onboarding-1.png */
+  src: string;
+  alt: string;
+}
+
+export interface Profile {
+  name: string;
+  role: string;
+  photo: ImageAsset;
+  /** «Обновлено ноябрь, 2026» */
+  updatedAt: MonthYear;
+  location: {
+    city: string;
+    /** IANA-зона для живых часов, например Europe/Moscow */
+    timeZone: string;
+  };
+  /** «3+ лет в fintech, b2c и e-commerce.» */
+  experience: {
+    value: string;
+    label: string;
+  };
+  /** Абзацы о себе. */
+  bio: RichText[];
+}
+
+export interface Job {
+  company: string;
+  /** Чем является компания или продукт, например «сервис международных переводов» */
+  product?: string;
+  /** Головная компания, например «Совкомбанк» для idpay */
+  parent?: string;
+  role: string;
+  start?: MonthYear;
+  /** Не указан — работа в процессе. */
+  end?: MonthYear;
+}
+
+export interface CaseStudy {
+  slug: string;
+  /** Компания или продукт: «idpay», «МТС Музыка», «Impulse» */
+  company: string;
+  /** Тема кейса после точки: «Онбординг и идентификация». Нет — показывается только company. */
+  topic?: string;
+  role: string;
+  date: CaseDate;
+  /** Иконка компании рядом с заголовком. */
+  logo?: ImageAsset;
+  /** Строка с результатом: «+12% к конверсии…». У части кейсов нет. */
+  result?: RichText;
+  description: string;
+  tags: string[];
+  /** Экраны в мокапах телефонов, в макете — по три на кейс. */
+  screens: ImageAsset[];
+}
+
+export interface ContactLink {
+  label: string;
+  href: string;
+  /** Иконка кнопки. Нет — кнопка текстовая (как «CV»). */
+  icon?: LucideIcon;
+}
+
+export interface Contacts {
+  cv: ContactLink;
+  links: ContactLink[];
+}
+
 /** Цветовой токен для страницы /styleguide. */
 export interface ColorToken {
   name: string;
