@@ -59,6 +59,8 @@ export interface Profile {
     city: string;
     /** IANA-зона для живых часов, например Europe/Moscow */
     timeZone: string;
+    /** Строка футера из макета — показывается до гидратации и без JS. */
+    fallback: string;
   };
   /** «3+ лет в fintech, b2c и e-commerce.» */
   experience: {

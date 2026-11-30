@@ -54,6 +54,8 @@
   --spacing-page-top: 80px; /* pt-page-top: верх страницы → первый блок */
   --spacing-page-gutter: 20px; /* px-page-gutter: боковые поля на мобильных */
   --spacing-section: 72px; /* gap-section: шапка → «Кейсы» */
+  --spacing-footer: 100px; /* gap-footer: последний кейс → футер (в макете 104, по решению — 100) */
+  --spacing-page-bottom: 80px; /* pb-page-bottom: футер → низ страницы */
   --spacing-heading: 32px; /* gap-heading: заголовок → список кейсов */
   --spacing-case: 56px; /* gap-case: между кейсами */
 
@@ -133,6 +135,12 @@
   --text-caption--line-height: 16px;
   --text-caption--letter-spacing: -0.005em;
   --text-caption--font-weight: 400;
+
+  /* Футер «Москва, 20:12 (UTC+3)»: 12px Medium, но строка 20px */
+  --text-footer: 12px;
+  --text-footer--line-height: 20px;
+  --text-footer--letter-spacing: -0.005em;
+  --text-footer--font-weight: 500;
 
   --text-caption-medium: 12px;
   --text-caption-medium--line-height: 16px;

@@ -7,7 +7,7 @@ export const profile: Profile = {
   role: "Product Designer",
   photo: { src: "/images/profile.png", alt: "Никита Данилычев" },
   updatedAt: { year: 2026, month: 11 },
-  location: { city: "Москва", timeZone: "Europe/Moscow" },
+  location: { city: "Москва", timeZone: "Europe/Moscow", fallback: "Москва, 20:12 (UTC+3)" },
   experience: {
     value: "3+",
     label: [

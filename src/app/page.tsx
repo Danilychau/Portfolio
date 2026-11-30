@@ -1,31 +1,37 @@
 import { CaseCard, toCaseCardProps } from "@/components/CaseCard";
 import { CasesHeading } from "@/components/CasesHeading";
 import { cases } from "@/data/cases";
+import { Footer } from "@/components/Footer";
 import { Intro } from "@/components/Intro";
-import { casesHeading } from "@/data/portfolio";
+import { casesHeading, profile } from "@/data/portfolio";
 
 export default function Home() {
   return (
-    <main className="flex flex-1 justify-center bg-background px-page-gutter pt-page-top">
+    <main className="flex flex-1 justify-center bg-background px-page-gutter pt-page-top pb-page-bottom">
       {/* Центральная колонка: 550px на десктопе, 100% минус поля 20px на мобильных */}
-      <div className="flex w-full max-w-column flex-col gap-section">
-        {/* Шапка: аватар, имя, опыт, описание, ссылки */}
-        <Intro />
+      <div className="flex w-full max-w-column flex-col gap-footer">
+        <div className="flex flex-col gap-section">
+          {/* Шапка: аватар, имя, опыт, описание, ссылки */}
+          <Intro />
 
-        {/* Секция «Кейсы» */}
-        <section id="cases" data-slot="cases" className="flex flex-col gap-heading">
-          {/* Заголовок-плашка «↓ Кейсы» */}
-          <CasesHeading heading={casesHeading} />
+          {/* Секция «Кейсы» */}
+          <section id="cases" data-slot="cases" className="flex flex-col gap-heading">
+            {/* Заголовок-плашка «↓ Кейсы» */}
+            <CasesHeading heading={casesHeading} />
 
-          {/* Список кейсов */}
-          <ul className="flex flex-col gap-case">
-            {cases.map((item) => (
-              <li key={item.slug}>
-                <CaseCard {...toCaseCardProps(item)} />
-              </li>
-            ))}
-          </ul>
-        </section>
+            {/* Список кейсов */}
+            <ul className="flex flex-col gap-case">
+              {cases.map((item) => (
+                <li key={item.slug}>
+                  <CaseCard {...toCaseCardProps(item)} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        {/* Футер: город и живое время (100px от последнего кейса, 80px до низа) */}
+        <Footer location={profile.location} />
       </div>
     </main>
   );
