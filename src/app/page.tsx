@@ -1,4 +1,6 @@
+import { CaseCard, toCaseCardProps } from "@/components/CaseCard";
 import { CasesHeading } from "@/components/CasesHeading";
+import { cases } from "@/data/cases";
 import { Intro } from "@/components/Intro";
 import { casesHeading } from "@/data/portfolio";
 
@@ -15,8 +17,14 @@ export default function Home() {
           {/* Заголовок-плашка «↓ Кейсы» */}
           <CasesHeading heading={casesHeading} />
 
-          {/* Список кейсов — карточки появятся позже */}
-          <ul className="flex flex-col gap-case" />
+          {/* Список кейсов */}
+          <ul className="flex flex-col gap-case">
+            {cases.map((item) => (
+              <li key={item.slug}>
+                <CaseCard {...toCaseCardProps(item)} />
+              </li>
+            ))}
+          </ul>
         </section>
       </div>
     </main>

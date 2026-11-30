@@ -66,6 +66,19 @@
   --spacing-pill-gap: 6px; /* gap-pill-gap: стрелка → текст */
   --spacing-pill-arrow: 13px; /* w-pill-arrow: текстовый блок «↓» в макете 13×20 */
 
+  /* Карточка кейса (Figma 7475:4399) */
+  --spacing-case-screens: 13px; /* gap-case-screens: между тремя экранами */
+  --spacing-case-block: 16px; /* gap-case-block: экраны → текст (idpay), логотип → заголовок, заголовок → метрика */
+  --spacing-case-media-loose: 20px; /* gap-case-media-loose: экраны → текст у большинства кейсов */
+  --spacing-case-tags: 20px; /* gap-case-tags: текст → теги */
+  --spacing-case-text: 8px; /* gap-case-text: метрика → описание */
+  --spacing-case-title: 4px; /* gap-case-title: название → роль · дата */
+  --spacing-tag-gap: 4px; /* gap-tag-gap: между тегами */
+  --spacing-tag-x: 8px; /* px-tag-x */
+  --spacing-tag-y: 4px; /* py-tag-y: 4 + 16 + 4 = 24 */
+  --spacing-case-logo: 40px; /* size-case-logo */
+  --aspect-case-screen: 175 / 362; /* aspect-case-screen: экран 175×362 */
+
   /* Скругления из макета */
   --radius-tag: 8px; /* теги кейсов */
   --radius-icon: 14px; /* иконки проектов 40×40 */

@@ -93,11 +93,30 @@ export interface CaseStudy {
   logo?: ImageAsset;
   /** Строка с результатом: «+12% к конверсии…». У части кейсов нет. */
   result?: RichText;
-  description: string;
+  /** Описание кейса. У части кейсов нет. */
+  description?: string;
   tags: string[];
-  /** Экраны в мокапах телефонов, в макете — по три на кейс. */
-  screens: ImageAsset[];
+  /** Экраны в мокапах телефонов — ровно три на кейс. */
+  screens: CaseScreens;
+  /**
+   * Отступ от экранов до текста, px. В макете он разный: 16 у idpay
+   * «Онбординг», 20 у большинства кейсов. По умолчанию 16.
+   */
+  screensGap?: 16 | 20;
 }
+
+/**
+ * Экран кейса — оригинал заливки из Figma в 4K (1985×4096).
+ * Файлы: <base>.png (без потерь) и <base>.webp (q95).
+ */
+export interface CaseScreen {
+  /** Путь от public без суффикса и расширения, например /images/cases/idpay-onboarding-1 */
+  base: string;
+  alt: string;
+}
+
+/** Три экрана кейса в ряд. */
+export type CaseScreens = readonly [CaseScreen, CaseScreen, CaseScreen];
 
 /**
  * SVG-глиф, выгруженный из макета, и его место внутри кнопки.

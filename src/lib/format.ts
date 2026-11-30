@@ -1,4 +1,4 @@
-import type { MonthYear } from "@/data/types";
+import type { CaseDate, MonthYear } from "@/data/types";
 
 const MONTHS_NOMINATIVE = [
   "январь",
@@ -23,4 +23,11 @@ export function formatMonthYear({ year, month }: MonthYear): string {
 /** { year: 2026, month: 11 } → «2026-11» для атрибута datetime */
 export function toDateTimeAttr({ year, month }: MonthYear): string {
   return `${year}-${String(month).padStart(2, "0")}`;
+}
+
+/** Дата кейса: { year: 2026, month: 9 } → «Сентябрь, 2026», "present" → «Сейчас». */
+export function formatCaseDate(date: CaseDate): string {
+  if (date === "present") return "Сейчас";
+  const text = formatMonthYear(date);
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
