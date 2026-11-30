@@ -1,4 +1,6 @@
+import { CasesHeading } from "@/components/CasesHeading";
 import { Intro } from "@/components/Intro";
+import { casesHeading } from "@/data/portfolio";
 
 export default function Home() {
   return (
@@ -11,10 +13,10 @@ export default function Home() {
         {/* Секция «Кейсы» */}
         <section id="cases" data-slot="cases" className="flex flex-col gap-heading">
           {/* Заголовок-плашка «↓ Кейсы» */}
-          <div data-slot="cases-title" />
+          <CasesHeading heading={casesHeading} />
 
-          {/* Список кейсов */}
-          <div data-slot="cases-list" className="flex flex-col gap-case" />
+          {/* Список кейсов — карточки появятся позже */}
+          <ul className="flex flex-col gap-case" />
         </section>
       </div>
     </main>

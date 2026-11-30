@@ -1,4 +1,4 @@
-import type { CaseStudy, Contacts, Job, Profile } from "./types";
+import type { CaseStudy, Contacts, Job, Profile, SectionHeading } from "./types";
 
 // Контент перенесён из макета Figma (Portfolio, фрейм «-»).
 // Изображения ещё не выгружены: пути ниже — договорённость, файлы нужно положить в public/images/.
@@ -69,6 +69,11 @@ const screens = (slug: string, alt: string) =>
   [1, 2, 3].map((n) => ({ src: `/images/cases/${slug}-${n}.png`, alt: `${alt}, экран ${n}` }));
 
 // Порядок — как в макете.
+// Заголовок секции «Кейсы» (Figma 7475:4395).
+export const casesHeading: SectionHeading = {
+  label: "Кейсы",
+};
+
 export const cases: CaseStudy[] = [
   {
     slug: "idpay-onboarding",

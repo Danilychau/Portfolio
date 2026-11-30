@@ -27,6 +27,13 @@
   --avatar-stroke-width: 0.8px;
   /* Фон круглых кнопок CV / Telegram / LinkedIn */
   --gradient-button: linear-gradient(149.37deg, #202020 19.04%, #000000 99.63%);
+  /*
+   * Обводка плашки «↓ Кейсы»: 1px INSIDE, те же 6 радиальных градиентов
+   * + #E7E7E7 70%, что у аватара. Заливки и эффектов (теней) у узла нет.
+   */
+  --pill-stroke: url("/images/pill-stroke.svg");
+  /* Стрелка из макета; красится через mask + currentColor */
+  --icon-arrow-down: url("/assets/icons/arrow-down.svg");
 }
 
 @theme inline {
@@ -49,6 +56,15 @@
   --spacing-section: 72px; /* gap-section: шапка → «Кейсы» */
   --spacing-heading: 32px; /* gap-heading: заголовок → список кейсов */
   --spacing-case: 56px; /* gap-case: между кейсами */
+
+  /*
+   * Плашка-заголовок «↓ Кейсы» 81×40. В Figma padding 10/9 + обводка 1px
+   * (strokes included in layout) — итого 11 слева/справа и 10 сверху/снизу.
+   */
+  --spacing-pill-y: 10px; /* py-pill-y */
+  --spacing-pill-x: 11px; /* px-pill-x */
+  --spacing-pill-gap: 6px; /* gap-pill-gap: стрелка → текст */
+  --spacing-pill-arrow: 13px; /* w-pill-arrow: текстовый блок «↓» в макете 13×20 */
 
   /* Скругления из макета */
   --radius-tag: 8px; /* теги кейсов */

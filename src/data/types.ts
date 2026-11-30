@@ -158,3 +158,8 @@ export interface SocialLink {
   href: string;
   icon: LucideIcon;
 }
+
+/** Заголовок секции «Кейсы» (стрелка — SVG из макета). */
+export interface SectionHeading {
+  label: string;
+}
