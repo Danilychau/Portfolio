@@ -107,4 +107,37 @@ export const cases: CaseStudy[] = [
     screens: screens("kant-listing", "Экраны листинга Кант"),
     screensGap: 20,
   },
+  // Figma 7475:4527
+  {
+    slug: "impulse",
+    company: "Impulse",
+    role: "Product Designer",
+    date: "present",
+    logo: { src: "/images/logos/impulse.svg", alt: "Логотип Impulse" },
+    result: ["В процессе"],
+    description:
+      "Спроектировал сервис с нуля: одна кнопка на главном экране для момента срыва, оценка силы желания и отслеживание прогресса по дням.",
+    tags: ["Mobile", "Health", "Личный"],
+    screens: screens("impulse", "Экраны приложения Impulse"),
+    screensGap: 20,
+  },
+  // Figma 7475:4553 — метрики нет
+  {
+    slug: "smart-office",
+    company: "Умный офис",
+    role: "Product Designer",
+    date: { year: 2024, month: 2 },
+    // Логотип из слоёв макета (7475:4561): подложка с обводкой 0.8px наружу + растровый значок 22×22 на (10, 10).
+    logo: {
+      src: "/images/logos/smart-office-bg.svg",
+      alt: "Логотип «Умного офиса»",
+      outset: 0.8,
+      icon: { base: "/assets/icons/smart-office-building", x: 10, y: 10, size: 22 },
+    },
+    description:
+      "Спроектировал сервис для сотрудников компании: бронирование рабочих мест и переговорок, запись на активности.",
+    tags: ["Mobile", "B2B", "Личный"],
+    screens: screens("smart-office", "Экраны приложения «Умный офис»"),
+    screensGap: 32,
+  },
 ];

@@ -70,6 +70,7 @@
   --spacing-case-screens: 13px; /* gap-case-screens: между тремя экранами */
   --spacing-case-block: 16px; /* gap-case-block: экраны → текст (idpay), логотип → заголовок, заголовок → метрика */
   --spacing-case-media-loose: 20px; /* gap-case-media-loose: экраны → текст у большинства кейсов */
+  --spacing-case-media-wide: 32px; /* gap-case-media-wide: экраны → текст у «Умного офиса» */
   --spacing-case-tags: 20px; /* gap-case-tags: текст → теги */
   --spacing-case-text: 8px; /* gap-case-text: метрика → описание */
   --spacing-case-title: 4px; /* gap-case-title: название → роль · дата */

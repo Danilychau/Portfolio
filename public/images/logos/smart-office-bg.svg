@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="41.6" height="41.6" viewBox="-0.8 -0.8 41.6 41.6" fill="none">
+<!-- Подложка логотипа «Умный офис» из Figma (узел 7475:4562): 40×40, скругление 14 (corner smoothing 0),
+     заливка #EDF6FF; обводка 0.8px OUTSIDE — 6 радиальных градиентов #1643F3 + #DDEEFF 70% сверху.
+     Эффектов у узла нет. viewBox шире на 0.8px с каждой стороны под внешнюю обводку.
+     Матрицы пересчитаны из gradientTransform узла (как у плашки «Кейсы»). -->
+<defs>
+<radialGradient id="s0" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(-11.0714 14.6429 -44.3055 2.3843 45.3571 29.9275)"><stop stop-color="#1643F3" stop-opacity="0.61"/><stop offset="1" stop-color="#1643F3" stop-opacity="0"/></radialGradient>
+<radialGradient id="s1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(19.7964 5.5334 -26.2023 19.8985 -14.2494 18.6635)"><stop stop-color="#1643F3" stop-opacity="0.61"/><stop offset="1" stop-color="#000000" stop-opacity="0"/></radialGradient>
+<radialGradient id="s2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(19.7964 5.5334 -26.2023 19.8985 -14.2494 18.6635)"><stop stop-color="#1643F3" stop-opacity="0.61"/><stop offset="1" stop-color="#1643F3" stop-opacity="0"/></radialGradient>
+<radialGradient id="s3" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(5.1399 1.2896 -6.1065 5.1664 -1.2214 2.4385)"><stop stop-color="#1643F3" stop-opacity="0.77"/><stop offset="1" stop-color="#2A2A2A" stop-opacity="0"/></radialGradient>
+<radialGradient id="s4" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(5.1399 1.2896 -6.1065 5.1664 -1.2214 2.4385)"><stop stop-color="#1643F3" stop-opacity="0.77"/><stop offset="1" stop-color="#1643F3" stop-opacity="0"/></radialGradient>
+<radialGradient id="s5" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(5.1399 1.2896 -6.1065 5.1664 -1.2214 2.4385)"><stop stop-color="#1643F3" stop-opacity="0.77"/><stop offset="1" stop-color="#1643F3" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="40" height="40" rx="14" fill="#EDF6FF"/>
+<rect x="-0.4" y="-0.4" width="40.8" height="40.8" rx="14.4" stroke="url(#s0)" stroke-width="0.8"/>
+<rect x="-0.4" y="-0.4" width="40.8" height="40.8" rx="14.4" stroke="url(#s1)" stroke-width="0.8"/>
+<rect x="-0.4" y="-0.4" width="40.8" height="40.8" rx="14.4" stroke="url(#s2)" stroke-width="0.8"/>
+<rect x="-0.4" y="-0.4" width="40.8" height="40.8" rx="14.4" stroke="url(#s3)" stroke-width="0.8"/>
+<rect x="-0.4" y="-0.4" width="40.8" height="40.8" rx="14.4" stroke="url(#s4)" stroke-width="0.8"/>
+<rect x="-0.4" y="-0.4" width="40.8" height="40.8" rx="14.4" stroke="url(#s5)" stroke-width="0.8"/>
+<rect x="-0.4" y="-0.4" width="40.8" height="40.8" rx="14.4" stroke="#DDEEFF" stroke-opacity="0.7" stroke-width="0.8"/>
+</svg>

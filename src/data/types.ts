@@ -90,7 +90,7 @@ export interface CaseStudy {
   role: string;
   date: CaseDate;
   /** Иконка компании рядом с заголовком. */
-  logo?: ImageAsset;
+  logo?: CaseLogo;
   /** Строка с результатом: «+12% к конверсии…». У части кейсов нет. */
   result?: RichText;
   /** Описание кейса. У части кейсов нет. */
@@ -100,9 +100,9 @@ export interface CaseStudy {
   screens: CaseScreens;
   /**
    * Отступ от экранов до текста, px. В макете он разный: 16 у idpay
-   * «Онбординг», 20 у большинства кейсов. По умолчанию 16.
+   * «Онбординг», 20 у большинства кейсов, 32 у «Умного офиса». По умолчанию 16.
    */
-  screensGap?: 16 | 20;
+  screensGap?: 16 | 20 | 32;
 }
 
 /**
@@ -113,6 +113,23 @@ export interface CaseScreen {
   /** Путь от public без суффикса и расширения, например /images/cases/idpay-onboarding-1 */
   base: string;
   alt: string;
+}
+
+/**
+ * Логотип кейса 40×40. Обычно один SVG-файл. Если в макете он собран
+ * из слоёв (подложка с внешней обводкой + растровый значок), заданы outset и icon.
+ */
+export interface CaseLogo extends ImageAsset {
+  /** Подложка с обводкой OUTSIDE: файл больше 40×40 на outset px с каждой стороны. */
+  outset?: number;
+  /** Растровый значок поверх подложки, файлы <base>@2x.png и <base>@3x.png. */
+  icon?: {
+    base: string;
+    /** Положение и размер значка внутри 40×40, px — как в макете. */
+    x: number;
+    y: number;
+    size: number;
+  };
 }
 
 /** Три экрана кейса в ряд. */

@@ -1,13 +1,13 @@
 import Image from "next/image";
 
 import { RichText } from "@/components/RichText";
-import type { CaseDate, CaseScreens, CaseStudy, ImageAsset, RichText as RichTextValue } from "@/data/types";
+import type { CaseDate, CaseLogo, CaseScreens, CaseStudy, RichText as RichTextValue } from "@/data/types";
 import { formatCaseDate, toDateTimeAttr } from "@/lib/format";
 
 export interface CaseCardProps {
   /** Три экрана в ряд. */
   images: CaseScreens;
-  logo?: ImageAsset;
+  logo?: CaseLogo;
   title: string;
   role: string;
   date: CaseDate;
@@ -17,12 +17,13 @@ export interface CaseCardProps {
   description?: string;
   tags: readonly string[];
   /** Отступ от экранов до текста, px (в макете разный). По умолчанию 16. */
-  screensGap?: 16 | 20;
+  screensGap?: 16 | 20 | 32;
 }
 
 const screensGapClass: Record<NonNullable<CaseCardProps["screensGap"]>, string> = {
   16: "gap-case-block",
   20: "gap-case-media-loose",
+  32: "gap-case-media-wide",
 };
 
 /** Данные кейса → пропсы карточки: «idpay. Онбординг и идентификация». */
@@ -92,7 +93,7 @@ export function CaseCard({
       <div className="flex flex-col gap-case-tags">
         <div className="flex flex-col gap-case-block">
           <div className="flex items-center gap-case-block">
-            {logo && (
+            {logo && !logo.icon && (
               <Image
                 src={logo.src}
                 alt={logo.alt}
@@ -101,6 +102,32 @@ export function CaseCard({
                 loading="lazy"
                 className="size-case-logo shrink-0 rounded-icon"
               />
+            )}
+            {logo?.icon && (
+              // Логотип из слоёв макета: подложка (SVG, обводка наружу) + растровый значок @2x/@3x.
+              <span role="img" aria-label={logo.alt} className="relative size-case-logo shrink-0">
+                <Image
+                  src={logo.src}
+                  alt=""
+                  width={40 + 2 * (logo.outset ?? 0)}
+                  height={40 + 2 * (logo.outset ?? 0)}
+                  loading="lazy"
+                  className="absolute max-w-none"
+                  style={{ left: -(logo.outset ?? 0), top: -(logo.outset ?? 0) }}
+                />
+                {/* eslint-disable-next-line @next/next/no-img-element -- точные @2x/@3x из макета, без оптимизатора */}
+                <img
+                  src={`${logo.icon.base}@2x.png`}
+                  srcSet={`${logo.icon.base}@2x.png 2x, ${logo.icon.base}@3x.png 3x`}
+                  width={logo.icon.size}
+                  height={logo.icon.size}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="absolute"
+                  style={{ left: logo.icon.x, top: logo.icon.y }}
+                />
+              </span>
             )}
             <div className="flex min-w-0 flex-col gap-case-title">
               <h3 className="text-body-medium">{title}</h3>
