@@ -26,14 +26,22 @@ export interface MonthYear {
 /** Дата кейса: конкретный месяц или «Сейчас». */
 export type CaseDate = MonthYear | "present";
 
+/** Фрагмент текста с выделением. */
+export interface RichTextSegment {
+  text: string;
+  /** Выделение начертанием: medium → text-body-medium, semibold → text-body-semibold. */
+  weight?: "medium" | "semibold";
+  /** Второстепенный цвет (text-muted). */
+  muted?: boolean;
+  /** Фрагмент — ссылка. */
+  href?: string;
+}
+
 /**
  * Текст с выделениями внутри строки.
- * Обычная строка — text-body, объект — выделение начертанием
- * (medium → text-body-medium, semibold → text-body-semibold).
+ * Обычная строка — text-body основным цветом, объект — фрагмент с выделением.
  */
-export type RichText = ReadonlyArray<
-  string | { text: string; weight: "medium" | "semibold" }
->;
+export type RichText = ReadonlyArray<string | RichTextSegment>;
 
 export interface ImageAsset {
   /** Путь от public, например /images/cases/idpay-onboarding-1.png */
@@ -55,7 +63,7 @@ export interface Profile {
   /** «3+ лет в fintech, b2c и e-commerce.» */
   experience: {
     value: string;
-    label: string;
+    label: RichText;
   };
   /** Абзацы о себе. */
   bio: RichText[];
@@ -91,11 +99,26 @@ export interface CaseStudy {
   screens: ImageAsset[];
 }
 
+/**
+ * SVG-глиф, выгруженный из макета, и его место внутри кнопки.
+ * width/height — размер SVG-файла, x/y — координаты глифа в кнопке 32×32 из Figma.
+ */
+export interface IconAsset {
+  /** Путь от public, например /images/icons/telegram.svg */
+  src: string;
+  width: number;
+  height: number;
+  x: number;
+  y: number;
+}
+
 export interface ContactLink {
+  /** Название сервиса, используется как ключ. */
   label: string;
+  /** Подпись для скринридеров. */
+  ariaLabel: string;
   href: string;
-  /** Иконка кнопки. Нет — кнопка текстовая (как «CV»). */
-  icon?: LucideIcon;
+  icon: IconAsset;
 }
 
 export interface Contacts {

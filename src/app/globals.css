@@ -13,6 +13,20 @@
 
   /* Градиентная обводка превью и блоков (рисуется псевдоэлементом с маской) */
   --gradient-edge-fade: radial-gradient(rgb(0 0 0 / 0.61), rgb(0 0 0 / 0));
+  /* Фон аватара под фото: две заливки из Figma (верхняя первой) */
+  --gradient-avatar:
+    linear-gradient(180deg, #fcfcfc 0%, #fafafa 100%),
+    linear-gradient(169.17deg, #f7f7f7 1.13%, #c0c3c6 92.22%);
+  /*
+   * «Стеклянная» обводка аватара: 0.8px снаружи, 6 радиальных градиентов
+   * rgba(0,0,0,.61/.77 → 0) под #E7E7E7 с opacity 70%. Градиенты в Figma
+   * повёрнуты и скошены матрицей — CSS radial-gradient этого не умеет,
+   * поэтому кольцо сгенерировано в SVG с точными gradientTransform.
+   */
+  --avatar-stroke: url("/images/avatar-stroke.svg");
+  --avatar-stroke-width: 0.8px;
+  /* Фон круглых кнопок CV / Telegram / LinkedIn */
+  --gradient-button: linear-gradient(149.37deg, #202020 19.04%, #000000 99.63%);
 }
 
 @theme inline {
@@ -41,6 +55,14 @@
   --radius-icon: 14px; /* иконки проектов 40×40 */
   --radius-avatar: 22px; /* аватар в шапке */
   --radius-pill: 100px; /* плашка заголовка «Кейсы» */
+  --radius-button: 13.333px; /* кнопки-иконки 32×32 в шапке */
+
+  /* Отступы шапки (блок img+content) */
+  --spacing-intro-avatar: 20px; /* аватар → текст */
+  --spacing-intro-links: 32px; /* текст → ряд кнопок */
+  --spacing-intro-text: 24px; /* между группами текста */
+  --spacing-intro-name: 8px; /* имя/роль → «Обновлено» */
+  --spacing-intro-links-gap: 10px; /* шаг между кнопками */
 
   /*
    * Типографика: каждый стиль — готовая утилита text-<название>
