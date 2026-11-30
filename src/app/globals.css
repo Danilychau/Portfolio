@@ -8,6 +8,8 @@
   --muted: #8b8b8b;
   --surface: #f6f6f6;
   --border: rgb(231 231 231 / 0.7);
+  /* Обводка плашки «Кейсы» и аватара (#a1a1a1 в макете) */
+  --outline: #a1a1a1;
 
   /* Градиентная обводка превью и блоков (рисуется псевдоэлементом с маской) */
   --gradient-edge-fade: radial-gradient(rgb(0 0 0 / 0.61), rgb(0 0 0 / 0));
@@ -19,8 +21,26 @@
   --color-muted: var(--muted);
   --color-surface: var(--surface);
   --color-border: var(--border);
+  --color-outline: var(--outline);
 
   --font-sans: var(--font-inter);
+
+  /*
+   * Каркас страницы. Колонка 550px: в макете у блока «cases» 551px —
+   * это ошибка макета, везде используем 550.
+   */
+  --container-column: 550px; /* max-w-column */
+  --spacing-page-top: 80px; /* pt-page-top: верх страницы → первый блок */
+  --spacing-page-gutter: 20px; /* px-page-gutter: боковые поля на мобильных */
+  --spacing-section: 72px; /* gap-section: шапка → «Кейсы» */
+  --spacing-heading: 32px; /* gap-heading: заголовок → список кейсов */
+  --spacing-case: 56px; /* gap-case: между кейсами */
+
+  /* Скругления из макета */
+  --radius-tag: 8px; /* теги кейсов */
+  --radius-icon: 14px; /* иконки проектов 40×40 */
+  --radius-avatar: 22px; /* аватар в шапке */
+  --radius-pill: 100px; /* плашка заголовка «Кейсы» */
 
   /*
    * Типографика: каждый стиль — готовая утилита text-<название>
