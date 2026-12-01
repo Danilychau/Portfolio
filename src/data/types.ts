@@ -201,3 +201,103 @@ export interface SocialLink {
 export interface SectionHeading {
   label: string;
 }
+
+/* ---------- Страница кейса (src/data/case-page.ts) ---------- */
+
+/** Якорь раздела кейса — id секции на странице и в боковом меню. */
+export type CaseSectionId =
+  | "about"
+  | "context"
+  | "problem"
+  | "task"
+  | "research"
+  | "solution"
+  | "result";
+
+export interface CaseSectionLink {
+  id: CaseSectionId;
+  /** Подпись пункта в боковом меню. */
+  label: string;
+}
+
+/** Боковое меню страницы кейса: «← Назад» и разделы. */
+export interface CaseNavContent {
+  back: {
+    label: string;
+    href: string;
+  };
+  sections: readonly CaseSectionLink[];
+}
+
+/**
+ * Один вариант картинки мокапа. width/height — размер в макете, CSS px
+ * (для растра — размер @1x, файлы лежат в @2x/@3x).
+ */
+export interface ImageVariant {
+  src: string;
+  /** Растр: «<file>@2x.png 2x, <file>@3x.png 3x». */
+  srcSet?: string;
+  /** Те же плотности в WebP — отдаётся браузерам, которые его понимают. */
+  webpSrcSet?: string;
+  width: number;
+  height: number;
+}
+
+/**
+ * Мокап экрана, выгруженный из Figma: основной вариант — десктоп (sm+),
+ * mobile — отдельный кадр из мобильного макета (до 639px).
+ */
+export interface MockupImage extends ImageVariant {
+  alt: string;
+  mobile?: ImageVariant;
+}
+
+/** Строка таблицы «Роль / Команда / Срок / Платформа». */
+export interface CaseFact {
+  label: string;
+  value: string;
+}
+
+/** Карточка-метрика: «+12%» и подпись. */
+export interface CaseMetric {
+  value: string;
+  caption: RichText;
+}
+
+/** Тёмная карточка с текстом и мокапом экрана. Переносы строк в текстах — «\n», как в макете. */
+export interface CaseShowcase {
+  title: string;
+  text: string;
+  image: MockupImage;
+}
+
+/** Блок «О продукте» (Figma 7499:3091). */
+export interface CaseAboutContent {
+  title: string;
+  /** «Сентябрь 2026» — как в макете, без запятой. */
+  date: string;
+  facts: readonly CaseFact[];
+  description: string;
+  /** Сетка карточек под описанием. */
+  highlights: {
+    /** Большая карточка слева: «Регистрация отделена от идентификации». */
+    hero: CaseShowcase;
+    /** Две метрики справа сверху: «+12%», «500+». */
+    metrics: readonly [CaseMetric, CaseMetric];
+    /** Карточка «9 → 3 экрана до входа в приложение». */
+    steps: {
+      from: string;
+      to: string;
+      caption: string;
+    };
+    /** Карточка справа снизу: «Быстрая идентификация». */
+    feature: CaseShowcase;
+  };
+}
+
+/** Контент внутренней страницы кейса. */
+export interface CaseContent {
+  /** slug из src/data/cases.ts */
+  slug: string;
+  about: CaseAboutContent;
+}

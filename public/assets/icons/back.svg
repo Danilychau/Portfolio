@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+<!-- Иконка «Назад» из Figma (узел 7499:3232, Linear / Arrows Action / Reply 3), 24×24.
+     Красится через mask + currentColor, поэтому цвет обводки здесь не важен. -->
+<path d="M10.3333 8.66667L7 12L10.3333 15.3333M7 12L13.6667 12C14.7778 12 17 11.3333 17 8.66667" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

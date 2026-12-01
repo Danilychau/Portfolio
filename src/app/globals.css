@@ -46,6 +46,24 @@
   --pill-stroke: url("/images/pill-stroke.svg");
   /* Стрелка из макета; красится через mask + currentColor */
   --icon-arrow-down: url("/assets/icons/arrow-down.svg");
+  /* Иконка «Назад» 24×24 в меню кейса (Figma 7499:3232); тоже mask + currentColor */
+  --icon-back: url("/assets/icons/back.svg");
+
+  /* Блок «О продукте» (Figma 7499:3091): сетка карточек */
+  /* Светлые карточки с метриками */
+  --card: #f2f2f2;
+  /* Тёмная карточка «Быстрая идентификация» */
+  --card-dark: #171717;
+  /* Текст на тёмных карточках: заголовок и подпись (белый 60%) */
+  --on-dark: #ffffff;
+  --on-dark-muted: rgb(255 255 255 / 0.6);
+  /*
+   * Фон карточки «Регистрация отделена…»: радиальный блик (SVG из Figma,
+   * непрозрачность 64%) поверх чёрной заливки.
+   */
+  --gradient-card-hero:
+    url("data:image/svg+xml;utf8,<svg viewBox='0 0 271 405' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='0.6399999856948853'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(41.45 77.15 -6.1712 3.3156 -118 -218)'><stop stop-color='rgba(255,255,255,1)' offset='0'/><stop stop-color='rgba(223,223,223,1)' offset='0.125'/><stop stop-color='rgba(191,191,191,1)' offset='0.25'/><stop stop-color='rgba(159,159,159,1)' offset='0.375'/><stop stop-color='rgba(128,128,128,1)' offset='0.5'/><stop stop-color='rgba(96,96,96,1)' offset='0.625'/><stop stop-color='rgba(64,64,64,1)' offset='0.75'/><stop stop-color='rgba(48,48,48,1)' offset='0.8125'/><stop stop-color='rgba(32,32,32,1)' offset='0.875'/><stop stop-color='rgba(16,16,16,1)' offset='0.9375'/><stop stop-color='rgba(8,8,8,1)' offset='0.96875'/><stop stop-color='rgba(0,0,0,1)' offset='1'/></radialGradient></defs></svg>"),
+    linear-gradient(90deg, #000000 0%, #000000 100%);
 }
 
 @theme inline {
@@ -59,6 +77,10 @@
   --color-divider: var(--divider);
   --color-rule: var(--rule);
   --color-indicator: var(--indicator);
+  --color-card: var(--card);
+  --color-card-dark: var(--card-dark);
+  --color-on-dark: var(--on-dark);
+  --color-on-dark-muted: var(--on-dark-muted);
 
   --font-sans: var(--font-inter);
 
@@ -105,6 +127,22 @@
   --spacing-block-heading: 24px; /* gap-block-heading: заголовок блока → контент */
   --spacing-block-rule: 8px; /* gap-block-rule: текст заголовка → линия */
 
+  /* Блок «О продукте» (Figma 7499:3091) */
+  --spacing-about: 40px; /* gap-about: шапка+таблица → описание → карточки */
+  --spacing-about-title: 6px; /* gap-about-title: название → дата */
+  --spacing-about-row: 10px; /* gap-about-row: строка таблицы ↔ разделитель */
+  --spacing-about-label: 120px; /* w-about-label: колонка подписей; + gap-about-value = значение в 128px */
+  --spacing-about-value: 8px; /* gap-about-value */
+  --spacing-hairline: 0.5px; /* h-hairline: разделители строк таблицы */
+  --spacing-bento: 8px; /* gap-bento: между карточками */
+  --spacing-bento-tall: 405px; /* h-bento-tall: «Регистрация отделена…» */
+  --spacing-bento-metric: 161px; /* h-bento-metric: «+12%», «500+» */
+  --spacing-bento-feature: 215px; /* h-bento-feature: «Быстрая идентификация» */
+  --spacing-bento-short: 140px; /* h-bento-short: «9 → 3» */
+  /* Мобильный макет (Figma 7500:3659, до 639px): тёмные карточки ниже, телефон по центру */
+  --spacing-bento-tall-mobile: 360px; /* h-bento-tall-mobile: «Регистрация отделена…» */
+  --spacing-bento-feature-mobile: 324px; /* h-bento-feature-mobile: «Быстрая идентификация» (в макете 320; +4px, чтобы телефон опустить без потери кадра) */
+
   /*
    * Плашка-заголовок «↓ Кейсы» 81×40. В Figma padding 10/9 + обводка 1px
    * (strokes included in layout) — итого 11 слева/справа и 10 сверху/снизу.
@@ -136,6 +174,10 @@
   --radius-button: 13.333px; /* кнопки-иконки 32×32 в шапке */
   --radius-card: 28px; /* карточки и плашки с метриками на странице кейса */
   --radius-indicator: 4px; /* точки карусели */
+
+  /* Внутренний блик тёмных карточек (у двух карточек в макете чуть разные значения) */
+  --shadow-card-hero: inset 8.418px 7.77px 26.483px -12.95px rgb(255 255 255 / 0.3);
+  --shadow-card-feature: inset 8.58px 7.92px 26.994px -13.2px rgb(255 255 255 / 0.3);
 
   /* Отступы шапки (блок img+content) */
   --spacing-intro-avatar: 20px; /* аватар → текст */
@@ -218,6 +260,33 @@
   --text-metric--line-height: 46.98px;
   --text-metric--letter-spacing: -0.04em;
   --text-metric--font-weight: 500;
+  /* «9 → 3»: та же метрика, но строка 49.548px */
+  --leading-metric-steps: 49.548px;
+
+  /* Тексты карточек «О продукте» — в макете без letter-spacing */
+  /* Подпись метрики: 14/20 Regular */
+  --text-card-body: 14px;
+  --text-card-body--line-height: 20px;
+  --text-card-body--letter-spacing: 0;
+  --text-card-body--font-weight: 400;
+
+  /* Заголовки тёмных карточек «Регистрация отделена…» (и «Быстрая идентификация» до 639px): Inter 16/20 Regular */
+  --text-card-title: 16px;
+  --text-card-title--line-height: 20px;
+  --text-card-title--letter-spacing: 0;
+  --text-card-title--font-weight: 400;
+
+  /* «Быстрая идентификация»: 14.52/18.48 Regular */
+  --text-card-title-sm: 14.52px;
+  --text-card-title-sm--line-height: 18.48px;
+  --text-card-title-sm--letter-spacing: 0;
+  --text-card-title-sm--font-weight: 400;
+
+  /* Подзаголовок тёмных карточек: 12/16 Regular */
+  --text-card-note: 12px;
+  --text-card-note--line-height: 16px;
+  --text-card-note--letter-spacing: 0;
+  --text-card-note--font-weight: 400;
 }
 
 body {
