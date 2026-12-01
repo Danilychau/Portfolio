@@ -34,6 +34,8 @@ export interface RichTextSegment {
   weight?: "medium" | "semibold";
   /** Второстепенный цвет (text-muted). */
   muted?: boolean;
+  /** Курсив, например пояснение «(период за 1 мес)». */
+  italic?: boolean;
   /** Фрагмент — ссылка. */
   href?: string;
 }
@@ -413,6 +415,24 @@ export interface CaseSolutionContent {
   steps: readonly CaseSolutionStep[];
 }
 
+/** Блок «Результат» (Figma 7499:3077): подзаголовок и показатели с выделенными числами. */
+export interface CaseResultContent {
+  title: string;
+  /** «После запуска:» */
+  lead: string;
+  /** Показатели; числа — сегменты weight: "medium" (в блоке — 15/20 Medium). */
+  items: readonly RichText[];
+}
+
+/**
+ * Блок «Контакты» в конце страницы кейса (Figma 7499:3088):
+ * короткая линия 64×1 и строка «Для связи напиши мне в Telegram ツ».
+ */
+export interface CaseContactsContent {
+  /** Ссылка — сегмент с href, выделение Medium — weight: "medium". */
+  text: RichText;
+}
+
 /** Контент внутренней страницы кейса. */
 export interface CaseContent {
   /** slug из src/data/cases.ts */
@@ -428,4 +448,6 @@ export interface CaseContent {
   research: CaseResearchContent;
   /** Блок «Решение: три этапа» (Figma 7499:3243). */
   solution: CaseSolutionContent;
+  /** Блок «Результат» (Figma 7499:3077). */
+  result: CaseResultContent;
 }

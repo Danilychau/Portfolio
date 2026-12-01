@@ -10,7 +10,7 @@ export function RichText({ value }: { value: RichTextValue }) {
   return value.map((part, index) => {
     if (typeof part === "string") return part;
 
-    const color = part.muted ? "text-muted" : undefined;
+    const color = [part.muted && "text-muted", part.italic && "italic"].filter(Boolean).join(" ") || undefined;
 
     if (part.href) {
       return (

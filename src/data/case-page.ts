@@ -1,5 +1,6 @@
 import { idpayOnboarding } from "./case-idpay";
-import type { CaseContent, CaseNavContent } from "./types";
+import { TELEGRAM_URL } from "./portfolio";
+import type { CaseContactsContent, CaseContent, CaseNavContent } from "./types";
 
 /**
  * Боковое меню страницы кейса (Figma 7499:3230).
@@ -15,6 +16,15 @@ export const caseNav: CaseNavContent = {
     { id: "research", label: "Исследование" },
     { id: "solution", label: "Решение" },
     { id: "result", label: "Результат" },
+  ],
+};
+
+/** Блок «Контакты» (Figma 7499:3088) — общий для всех кейсов. */
+export const caseContacts: CaseContactsContent = {
+  text: [
+    "Для связи напиши мне в ",
+    { text: "Telegram", weight: "medium", href: TELEGRAM_URL },
+    " ツ",
   ],
 };
 

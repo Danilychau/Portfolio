@@ -246,6 +246,10 @@
   /*
    * Плашка-заголовок «↓ Кейсы» 81×40. В Figma padding 10/9 + обводка 1px
    * (strokes included in layout) — итого 11 слева/справа и 10 сверху/снизу.
+  /* Блок «Результат» (Figma 7499:3077) */
+  --spacing-result: 16px; /* gap-result: «После запуска:» → показатели */
+  --spacing-result-item: 10px; /* gap-result-item: между показателями */
+
    */
   --spacing-pill-y: 10px; /* py-pill-y */
   --spacing-pill-x: 11px; /* px-pill-x */
@@ -374,6 +378,16 @@
   /* Тексты карточек «О продукте» — в макете без letter-spacing */
   /* Подпись метрики: 14/20 Regular */
   --text-card-body: 14px;
+  /*
+   * Числа в показателях «Результата» (Figma 7499:3084): 15 Medium внутри текста 14/20.
+   * Интерлиньяж задаёт строка абзаца (20px); у самого числа он равен кеглю,
+   * иначе из-за сдвига базовой линии строка вырастает до 21px.
+   */
+  --text-figure: 15px;
+  --text-figure--line-height: 1;
+  --text-figure--letter-spacing: -0.005em;
+  --text-figure--font-weight: 500;
+
   --text-card-body--line-height: 20px;
   --text-card-body--letter-spacing: 0;
   --text-card-body--font-weight: 400;
