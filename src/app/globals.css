@@ -236,6 +236,13 @@
   --spacing-indicator: 8px; /* size-indicator: точка 8×8, высота активной */
   --spacing-indicator-active: 30px; /* w-indicator-active: активная точка 30×8 */
 
+  /* Блок «Решение: три этапа» (Figma 7499:3243) */
+  --spacing-solution: 56px; /* gap-solution: между этапами */
+  --spacing-solution-text: 6px; /* gap-solution-text: заголовок этапа → подзаголовок */
+  --spacing-solution-shots: 40px; /* gap-solution-shots: текст → изображения, между изображениями */
+  --spacing-solution-shot: 488px; /* h-solution-shot: карточка с экраном 550×488 */
+  --spacing-solution-caption: 16px; /* gap-solution-caption: карточка → подпись */
+
   /*
    * Плашка-заголовок «↓ Кейсы» 81×40. В Figma padding 10/9 + обводка 1px
    * (strokes included in layout) — итого 11 слева/справа и 10 сверху/снизу.

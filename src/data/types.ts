@@ -382,6 +382,37 @@ export interface CaseResearchContent {
   summary: string;
 }
 
+/**
+ * Экран в карточке 550×488 блока «Решение»: видимая часть телефона,
+ * экспорт @4x из Figma (уже обрезан карточкой). top — смещение от верха карточки.
+ */
+export interface CaseSolutionShot {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  top: number;
+}
+
+/** Этап решения: заголовок, подзаголовок и экраны. */
+export interface CaseSolutionStep {
+  title: string;
+  text: string;
+  shots: readonly CaseSolutionShot[];
+  /** Дополнение после экранов (Этап 3): абзац и экран с подписью. */
+  note?: {
+    text: string;
+    shot: CaseSolutionShot;
+    caption: string;
+  };
+}
+
+/** Блок «Решение: три этапа» (Figma 7499:3243). */
+export interface CaseSolutionContent {
+  title: string;
+  steps: readonly CaseSolutionStep[];
+}
+
 /** Контент внутренней страницы кейса. */
 export interface CaseContent {
   /** slug из src/data/cases.ts */
@@ -395,4 +426,6 @@ export interface CaseContent {
   task: CaseTaskContent;
   /** Блок «Исследование» (Figma 7499:3008). */
   research: CaseResearchContent;
+  /** Блок «Решение: три этапа» (Figma 7499:3243). */
+  solution: CaseSolutionContent;
 }
