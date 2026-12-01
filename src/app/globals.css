@@ -75,6 +75,35 @@
   --gradient-card-hero:
     url("data:image/svg+xml;utf8,<svg viewBox='0 0 271 405' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='0.6399999856948853'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(41.45 77.15 -6.1712 3.3156 -118 -218)'><stop stop-color='rgba(255,255,255,1)' offset='0'/><stop stop-color='rgba(223,223,223,1)' offset='0.125'/><stop stop-color='rgba(191,191,191,1)' offset='0.25'/><stop stop-color='rgba(159,159,159,1)' offset='0.375'/><stop stop-color='rgba(128,128,128,1)' offset='0.5'/><stop stop-color='rgba(96,96,96,1)' offset='0.625'/><stop stop-color='rgba(64,64,64,1)' offset='0.75'/><stop stop-color='rgba(48,48,48,1)' offset='0.8125'/><stop stop-color='rgba(32,32,32,1)' offset='0.875'/><stop stop-color='rgba(16,16,16,1)' offset='0.9375'/><stop stop-color='rgba(8,8,8,1)' offset='0.96875'/><stop stop-color='rgba(0,0,0,1)' offset='1'/></radialGradient></defs></svg>"),
     linear-gradient(90deg, #000000 0%, #000000 100%);
+
+  /* Блок «Исследование» (Figma 7499:3008) */
+  /* Светлая карточка «Конкурентный анализ» */
+  --card-subtle: #f8f8f8;
+  /*
+   * Рамка плашки 40×32 с 🔍 в карточке «Конкурентный анализ» (Figma 7499:3016):
+   * обводка 1.255px INSIDE из 6 радиальных градиентов + #E7E7E7 70%, без заливки.
+   * SVG-экспорт узла из Figma (эмодзи в экспорт не попадает).
+   */
+  --research-badge: url("/icons/search-badge.svg");
+  /* Вертикальная линия слева от инсайтов, 2px */
+  --insight-rule: #b2b2b2;
+  /*
+   * Фон карточки «Вывод»: размытое пятно Vector 440 (SVG из Figma с blur 138.5)
+   * поверх card-dark. Пятно 495×257 стоит в карточке на (-113, 190);
+   * SVG вместе с полями под размытие — 1049.06×811.06 со сдвигом (-390.05, -87.02).
+   */
+  --research-conclusion-bg:
+    url("/assets/images/cases/idpay-onboarding-research/conclusion-glow.svg") -390.05px -87.02px / 1049.06px 811.06px no-repeat,
+    var(--card-dark);
+  /*
+   * «Маркер» под итоговым выводом: два мазка из Figma (marker highlight) на каждую
+   * строку текста — верхний 23px и нижний 21px, цвет accent. Рисуются фоном
+   * inline-текста с box-decoration-break: clone, поэтому повторяются на каждой строке
+   * и тянутся по её длине при любой ширине.
+   */
+  --research-marker:
+    url("/assets/images/cases/idpay-onboarding-research/marker-top.svg") top / 100% 23px no-repeat,
+    url("/assets/images/cases/idpay-onboarding-research/marker-bottom.svg") bottom / 100% 21px no-repeat;
 }
 
 @theme inline {
@@ -93,6 +122,8 @@
   --color-card-dark: var(--card-dark);
   --color-on-dark: var(--on-dark);
   --color-on-dark-muted: var(--on-dark-muted);
+  --color-card-subtle: var(--card-subtle);
+  --color-insight-rule: var(--insight-rule);
 
   --font-sans: var(--font-inter);
 
@@ -160,6 +191,30 @@
   --spacing-task: 24px; /* gap-task: подзаголовок → список */
   --spacing-task-item: 12px; /* gap-task-item: между пунктами */
   --spacing-task-marker: 21px; /* ms-task-marker: отступ текста пункта от края, маркер — слева от него */
+
+  /* Блок «Исследование» (Figma 7499:3008) */
+  --spacing-research: 40px; /* gap-research: карточки → интервью; инсайты → итоговый вывод */
+  --spacing-research-cards: 12px; /* gap-research-cards: между карточками 269px */
+  --spacing-research-card: 20px; /* p-research-card, gap-research-card: поля карточки, плашка → текст */
+  --spacing-research-text: 10px; /* gap-research-text: заголовок → текст (в карточке и у интервью) */
+  --spacing-research-card-tall: 242px; /* h-research-card-tall: карточка «Вывод» (sm+) */
+  --spacing-research-conclusion: 63px; /* gap-research-conclusion: «Вывод» → текст */
+  --spacing-research-apps: 16px; /* gap-research-apps: текст → иконки приложений */
+  --spacing-research-badge-w: 40px; /* w-research-badge-w: плашка с 🔍 40×32 */
+  --spacing-research-badge-h: 32px; /* h-research-badge-h */
+  --spacing-app-icon: 20px; /* size-app-icon: иконка приложения */
+  --spacing-app-icon-overlap: 6.667px; /* -mr-app-icon-overlap: наложение, шаг 13.333px */
+  --spacing-app-icon-stroke: 0.625px; /* -inset-app-icon-stroke: обводка 1.25px снаружи, SVG 21.25×21.25 */
+  --spacing-research-interviews: 24px; /* gap-research-interviews: интервью → инсайты */
+  --spacing-insights: 24px; /* gap-insights: между инсайтами */
+  --spacing-insight: 16px; /* gap-insight: заголовок → текст, колонка линии → текст */
+  --spacing-insight-rule: 16px; /* w-insight-rule: колонка линии, линия по центру (x = 8) */
+  --spacing-insight-text: 12px; /* gap-insight-text: наблюдение → вывод «→» */
+  --spacing-summary-top: 10px; /* pt-summary-top: верх блока → текст итогового вывода */
+  --spacing-summary-bottom: 3px; /* pb-summary-bottom: текст → низ блока (73 = 10 + 60 + 3) */
+  --spacing-marker-x: 9px; /* мазок маркера выходит за текст слева на 9px (-1.64% от 550) */
+  --spacing-marker-top: 4.8px; /* поле над строкой: мазок начинается на 3.3px выше строки */
+  --spacing-marker-bottom: 5.5px; /* поле под строкой: мазок заканчивается на 4px ниже строки */
 
   /* Блок «Проблема» (Figma 7499:3281) */
   --spacing-problem: 40px; /* gap-problem: текст → карусель → воронка */

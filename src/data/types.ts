@@ -1,3 +1,4 @@
+import type { ComponentType, SVGProps } from "react";
 import type { LucideIcon } from "lucide-react";
 
 export interface Project {
@@ -348,6 +349,39 @@ export interface CaseTaskContent {
   items: readonly string[];
 }
 
+/** Инсайт интервью: наблюдение и вывод из него (вывод начинается со «→»). */
+export interface CaseInsight {
+  title: string;
+  observation: string;
+  conclusion: string;
+}
+
+/** Блок «Исследование» (Figma 7499:3008). */
+export interface CaseResearchContent {
+  title: string;
+  /** Светлая карточка «Конкурентный анализ». */
+  analysis: {
+    /** Эмодзи в плашке 40×32, декоративный. */
+    emoji: string;
+    title: string;
+    text: RichText;
+  };
+  /** Тёмная карточка «Вывод» с иконками приложений. */
+  conclusion: {
+    title: string;
+    text: string;
+    /**
+     * Иконки 20×20 в ряд с наложением — встроенные SVG 21.25×21.25
+     * (обводка снаружи), декоративные.
+     */
+    apps: readonly ComponentType<SVGProps<SVGSVGElement>>[];
+  };
+  interviews: CaseTextSection;
+  insights: readonly CaseInsight[];
+  /** Итоговый вывод с маркерным выделением. */
+  summary: string;
+}
+
 /** Контент внутренней страницы кейса. */
 export interface CaseContent {
   /** slug из src/data/cases.ts */
@@ -359,4 +393,6 @@ export interface CaseContent {
   problem: CaseProblemContent;
   /** Блок «Задача» (Figma 7499:3218). */
   task: CaseTaskContent;
+  /** Блок «Исследование» (Figma 7499:3008). */
+  research: CaseResearchContent;
 }
