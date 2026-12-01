@@ -30,7 +30,7 @@ export default function Home() {
           </section>
         </div>
 
-        {/* Футер: город и живое время (100px от последнего кейса, 80px до низа) */}
+        {/* Футер: город и живое время (100px от последнего кейса, 20px до низа) */}
         <Footer location={profile.location} />
       </div>
     </main>

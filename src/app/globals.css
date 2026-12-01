@@ -55,7 +55,7 @@
   --spacing-page-gutter: 20px; /* px-page-gutter: боковые поля на мобильных */
   --spacing-section: 72px; /* gap-section: шапка → «Кейсы» */
   --spacing-footer: 100px; /* gap-footer: последний кейс → футер (в макете 104, по решению — 100) */
-  --spacing-page-bottom: 80px; /* pb-page-bottom: футер → низ страницы */
+  --spacing-page-bottom: 20px; /* pb-page-bottom: футер → низ страницы (в макете 80, по решению — 20) */
   --spacing-heading: 32px; /* gap-heading: заголовок → список кейсов */
   --spacing-case: 56px; /* gap-case: между кейсами */
 
