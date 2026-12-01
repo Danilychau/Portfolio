@@ -340,6 +340,14 @@ export interface CaseProblemContent {
   };
 }
 
+/** Блок «Задача» (Figma 7499:3218): подзаголовок и маркированный список. */
+export interface CaseTaskContent {
+  title: string;
+  /** «Сократить потери на регистрации и идентификации:» */
+  lead: string;
+  items: readonly string[];
+}
+
 /** Контент внутренней страницы кейса. */
 export interface CaseContent {
   /** slug из src/data/cases.ts */
@@ -349,4 +357,6 @@ export interface CaseContent {
   context: CaseTextSection;
   /** Блок «Проблема» (Figma 7499:3281). */
   problem: CaseProblemContent;
+  /** Блок «Задача» (Figma 7499:3218). */
+  task: CaseTaskContent;
 }

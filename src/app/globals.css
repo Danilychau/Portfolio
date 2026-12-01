@@ -155,6 +155,12 @@
   --spacing-bento-tall-mobile: 360px; /* h-bento-tall-mobile: «Регистрация отделена…» */
   --spacing-bento-feature-mobile: 324px; /* h-bento-feature-mobile: «Быстрая идентификация» (в макете 320; +4px, чтобы телефон опустить без потери кадра) */
 
+  /* Блок «Задача» (Figma 7499:3218) */
+  --spacing-task-heading: 22px; /* gap-task-heading: заголовок блока → контент (в этом блоке 22, а не 24) */
+  --spacing-task: 24px; /* gap-task: подзаголовок → список */
+  --spacing-task-item: 12px; /* gap-task-item: между пунктами */
+  --spacing-task-marker: 21px; /* ms-task-marker: отступ текста пункта от края, маркер — слева от него */
+
   /* Блок «Проблема» (Figma 7499:3281) */
   --spacing-problem: 40px; /* gap-problem: текст → карусель → воронка */
   --spacing-problem-text: 16px; /* gap-problem-text: тезис → абзац */
