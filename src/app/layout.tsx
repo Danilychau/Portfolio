@@ -5,6 +5,8 @@ import "./globals.css";
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin", "cyrillic"],
+  // Курсив нужен на странице кейса: «+12%», «Рост с 37% до 49%…».
+  style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {

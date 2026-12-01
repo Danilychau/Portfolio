@@ -6,32 +6,55 @@ import type { Profile } from "@/data/types";
 
 type Location = Profile["location"];
 
+const MINUTE = 60_000;
+
 /** Москва + Europe/Moscow → «Москва, 20:12 (UTC+3)». Смещение тоже берётся из Intl. */
-function formatLocalTime({ city, timeZone }: Location): string {
+function formatLocalTime({ city, timeZone }: Location, timestamp: number): string {
   const parts = new Intl.DateTimeFormat("ru-RU", {
     timeZone,
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",
     timeZoneName: "shortOffset",
-  }).formatToParts(new Date());
+  }).formatToParts(timestamp);
   const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? "";
   const offset = get("timeZoneName").replace("GMT", "UTC");
   return `${city}, ${get("hour")}:${get("minute")} (${offset})`;
 }
 
+const currentMinute = () => Math.floor(Date.now() / MINUTE);
+
+/**
+ * Снимок для useSyncExternalStore — номер текущей минуты.
+ * Меняется только в subscribe, а не при каждом вызове getSnapshot:
+ * иначе на границе минуты два вызова подряд вернут разное значение
+ * и React выдаст «The result of getSnapshot should be cached».
+ */
+let minuteSnapshot = currentMinute();
+
 /** Будит подписчика в начале каждой минуты, дальше — раз в минуту. */
 function subscribeToMinutes(onChange: () => void): () => void {
+  const tick = () => {
+    minuteSnapshot = currentMinute();
+    onChange();
+  };
+  // Модуль мог загрузиться заранее — сверяемся с часами при подписке.
+  minuteSnapshot = currentMinute();
+
   let interval: ReturnType<typeof setInterval> | undefined;
   const timeout = setTimeout(() => {
-    onChange();
-    interval = setInterval(onChange, 60_000);
-  }, 60_000 - (Date.now() % 60_000));
+    tick();
+    interval = setInterval(tick, MINUTE);
+  }, MINUTE - (Date.now() % MINUTE));
   return () => {
     clearTimeout(timeout);
     clearInterval(interval);
   };
 }
+
+const getMinuteSnapshot = () => minuteSnapshot;
+/** На сервере и при гидратации — null: показываем строку из макета. */
+const getServerMinuteSnapshot = () => null;
 
 /**
  * Футер (Figma 7475:4369): «Москва, ЧЧ:ММ (UTC+3)», 12px Medium, строка 20px.
@@ -39,11 +62,8 @@ function subscribeToMinutes(onChange: () => void): () => void {
  * На сервере, до гидратации и без JS — статичная строка из макета.
  */
 export function Footer({ location }: { location: Location }) {
-  const text = useSyncExternalStore(
-    subscribeToMinutes,
-    () => formatLocalTime(location),
-    () => location.fallback,
-  );
+  const minute = useSyncExternalStore(subscribeToMinutes, getMinuteSnapshot, getServerMinuteSnapshot);
+  const text = minute === null ? location.fallback : formatLocalTime(location, minute * MINUTE);
 
   return (
     <footer>

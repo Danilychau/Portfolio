@@ -11,6 +11,18 @@
   /* Обводка плашки «Кейсы» и аватара (#a1a1a1 в макете) */
   --outline: #a1a1a1;
 
+  /* Внутренняя страница кейса (Figma 7499:2999) */
+  /* Цифры-метрики «+12%», «500+» */
+  --accent: #765cff;
+  /* Линии 0.5px между строками «Роль / Команда / Срок» и в таблице воронки (Background/light/Tertiary) */
+  --divider: #ededed;
+  /* Линия 1px справа от заголовка блока и короткая линия над «Для связи» */
+  --rule: #f4f4f4;
+  /* Неактивные точки карусели 8×8 */
+  --indicator: #d9d9d9;
+  /* Активная точка карусели 30×8 */
+  --gradient-indicator: linear-gradient(90deg, #a8d4ff 0%, #765cff 50%, #fff5a8 100%);
+
   /* Градиентная обводка превью и блоков (рисуется псевдоэлементом с маской) */
   --gradient-edge-fade: radial-gradient(rgb(0 0 0 / 0.61), rgb(0 0 0 / 0));
   /* Фон аватара под фото: две заливки из Figma (верхняя первой) */
@@ -43,6 +55,10 @@
   --color-surface: var(--surface);
   --color-border: var(--border);
   --color-outline: var(--outline);
+  --color-accent: var(--accent);
+  --color-divider: var(--divider);
+  --color-rule: var(--rule);
+  --color-indicator: var(--indicator);
 
   --font-sans: var(--font-inter);
 
@@ -58,6 +74,36 @@
   --spacing-page-bottom: 20px; /* pb-page-bottom: футер → низ страницы (в макете 80, по решению — 20) */
   --spacing-heading: 32px; /* gap-heading: заголовок → список кейсов */
   --spacing-case: 56px; /* gap-case: между кейсами */
+
+  /*
+   * Каркас внутренней страницы кейса (Figma 7499:2999, фрейм 1100).
+   * Контент — та же колонка 550px по центру, что на главной
+   * (на мобильных — поля page-gutter 20px). Меню 109px в 80px от
+   * левого края, видно с lg (1024px), ниже — скрыто.
+   */
+  --container-nav: 109px; /* w-nav: ширина бокового меню */
+  --spacing-nav-offset: 80px; /* ml-nav-offset: левый край экрана → меню */
+  --spacing-nav-gap: 16px; /* минимальный зазор меню → колонка контента */
+  /*
+   * grid-cols-case-page: [меню + зазор] [колонка 550] [остаток].
+   * Крайние колонки по 1fr — колонка по центру; первая не уже
+   * 80 + 109 + 16, поэтому меню никогда не наезжает на контент.
+   * На 1024px зазор 48px, на 1100px (макет) — 86px.
+   */
+  --grid-template-columns-case-page:
+    minmax(calc(var(--spacing-nav-offset) + var(--container-nav) + var(--spacing-nav-gap)), 1fr)
+    var(--container-column)
+    1fr;
+
+  /* Меню: «← Назад» и список разделов */
+  --spacing-nav-back: 4px; /* gap-nav-back: стрелка → «Назад» */
+  --spacing-nav-menu: 30px; /* gap-nav-menu: «Назад» → список разделов */
+  --spacing-nav-item: 12px; /* gap-nav-item: между пунктами меню */
+
+  /* Ритм блоков кейса («Контекст», «Проблема», …) */
+  --spacing-block: 56px; /* gap-block: между блоками */
+  --spacing-block-heading: 24px; /* gap-block-heading: заголовок блока → контент */
+  --spacing-block-rule: 8px; /* gap-block-rule: текст заголовка → линия */
 
   /*
    * Плашка-заголовок «↓ Кейсы» 81×40. В Figma padding 10/9 + обводка 1px
@@ -88,6 +134,8 @@
   --radius-avatar: 22px; /* аватар в шапке */
   --radius-pill: 100px; /* плашка заголовка «Кейсы» */
   --radius-button: 13.333px; /* кнопки-иконки 32×32 в шапке */
+  --radius-card: 28px; /* карточки и плашки с метриками на странице кейса */
+  --radius-indicator: 4px; /* точки карусели */
 
   /* Отступы шапки (блок img+content) */
   --spacing-intro-avatar: 20px; /* аватар → текст */
@@ -146,6 +194,30 @@
   --text-caption-medium--line-height: 16px;
   --text-caption-medium--letter-spacing: -0.005em;
   --text-caption-medium--font-weight: 500;
+
+  /* Страница кейса: название кейса и заголовки блоков, 15/22 Medium */
+  --text-title: 15px;
+  --text-title--line-height: 22px;
+  --text-title--letter-spacing: -0.005em;
+  --text-title--font-weight: 500;
+
+  /* Заголовки блоков «Задача», «Исследование», «Решение»: 15/22 Semibold (как в макете) */
+  --text-title-semibold: 15px;
+  --text-title-semibold--line-height: 22px;
+  --text-title-semibold--letter-spacing: -0.005em;
+  --text-title-semibold--font-weight: 600;
+
+  /* Пункты бокового меню: 13/16 Medium (в макете -0.4%, по решению — -0.5%, как везде) */
+  --text-nav: 13px;
+  --text-nav--line-height: 16px;
+  --text-nav--letter-spacing: -0.005em;
+  --text-nav--font-weight: 500;
+
+  /* Цифры-метрики «+12%»: 52/46.98 Medium Italic, letter-spacing -4%; курсив — утилитой italic */
+  --text-metric: 52px;
+  --text-metric--line-height: 46.98px;
+  --text-metric--letter-spacing: -0.04em;
+  --text-metric--font-weight: 500;
 }
 
 body {

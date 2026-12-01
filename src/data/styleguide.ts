@@ -45,6 +45,42 @@ export const colorTokens: ColorToken[] = [
     usage: "Градиентная обводка у img, Tittle, bg",
     compare: false,
   },
+  // Внутренняя страница кейса (Figma 7499:2999)
+  {
+    name: "accent",
+    className: "bg-accent",
+    figmaValue: "#765CFF",
+    usage: "Цифры-метрики «+12%», «500+»",
+    compare: true,
+  },
+  {
+    name: "divider",
+    className: "bg-divider",
+    figmaValue: "#EDEDED",
+    usage: "Линии 0.5px между строками «Роль / Команда» и в таблице",
+    compare: true,
+  },
+  {
+    name: "rule",
+    className: "bg-rule",
+    figmaValue: "#F4F4F4",
+    usage: "Линия у заголовка блока, линия над «Для связи»",
+    compare: true,
+  },
+  {
+    name: "indicator",
+    className: "bg-indicator",
+    figmaValue: "#D9D9D9",
+    usage: "Неактивные точки карусели",
+    compare: true,
+  },
+  {
+    name: "gradient-indicator",
+    className: "bg-(image:--gradient-indicator)",
+    figmaValue: "linear #A8D4FF → #765CFF → #FFF5A8",
+    usage: "Активная точка карусели",
+    compare: false,
+  },
 ];
 
 const ls = -0.5;
@@ -105,5 +141,34 @@ export const textTokens: TextToken[] = [
     figma: { font: "Inter", weight: 500, size: 12, lineHeight: 16, letterSpacingPercent: ls },
     usage: "Город и время (в макете line-height 20, по решению — 16)",
     sample: "Москва, 20:12 (UTC+3)",
+  },
+  // Внутренняя страница кейса (Figma 7499:2999)
+  {
+    name: "title",
+    className: "text-title",
+    figma: { font: "Inter", weight: 500, size: 15, lineHeight: 22, letterSpacingPercent: ls },
+    usage: "Название кейса, заголовки «Контекст», «Проблема»",
+    sample: "idpay. Онбординг и идентификация",
+  },
+  {
+    name: "title-semibold",
+    className: "text-title-semibold",
+    figma: { font: "Inter", weight: 600, size: 15, lineHeight: 22, letterSpacingPercent: ls },
+    usage: "Заголовки «Задача», «Исследование», «Решение»",
+    sample: "Исследование",
+  },
+  {
+    name: "nav",
+    className: "text-nav",
+    figma: { font: "Inter", weight: 500, size: 13, lineHeight: 16, letterSpacingPercent: ls },
+    usage: "Пункты бокового меню (в макете -0.4%, по решению — -0.5%)",
+    sample: "Исследование",
+  },
+  {
+    name: "metric",
+    className: "text-metric italic",
+    figma: { font: "Inter", weight: 500, size: 52, lineHeight: 46.98, letterSpacingPercent: -4 },
+    usage: "Цифры-метрики (Medium Italic, цвет accent)",
+    sample: "+12%",
   },
 ];
