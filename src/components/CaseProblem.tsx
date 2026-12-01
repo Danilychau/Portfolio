@@ -1,0 +1,95 @@
+import { ProblemCarousel } from "@/components/ProblemCarousel";
+import { SectionTitle } from "@/components/SectionTitle";
+import type { CaseProblemContent } from "@/data/types";
+
+/**
+ * Блок «Проблема» (Figma 7499:3281): тезис и абзац, карусель экранов,
+ * таблица «Воронка потерь». Между частями 40px.
+ */
+export function CaseProblem({ content }: { content: CaseProblemContent }) {
+  const { title, lead, text, carousel, funnel } = content;
+
+  return (
+    <div className="flex flex-col gap-block-heading">
+      <SectionTitle>{title}</SectionTitle>
+
+      <div className="flex flex-col gap-problem">
+        <div className="flex flex-col gap-problem-text">
+          <p className="text-body-medium">{lead}</p>
+          <p className="text-body">{text}</p>
+        </div>
+
+        <ProblemCarousel {...carousel} />
+
+        <div className="flex flex-col gap-funnel-title">
+          <h3 className="text-body-medium">{funnel.title}</h3>
+          <FunnelTable funnel={funnel} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Таблица воронки (Figma 7499:3304). Колонки с sm — 345 / 99 / остаток,
+ * как в макете. Строки: 20px текста, 10px до линии 0.5px, 10.5px после неё.
+ *
+ * До sm (мобильного макета нет) — свои правила, только через max-sm:
+ * table-fixed, «Причина» забирает остаток, числовые колонки узкие (72 / 80px,
+ * из них 16px — зазор слева), числа справа и tabular-nums, заголовки
+ * 13px («Доля от потерь» переносится в две строки), строки свободнее.
+ */
+function FunnelTable({ funnel }: { funnel: CaseProblemContent["funnel"] }) {
+  const [reason, people, share] = funnel.columns;
+  const row = "border-b-(length:--spacing-hairline) border-divider";
+  const cell = "p-0 text-left align-top";
+  // Мобильные правила: заголовки, числовые ячейки, строки
+  const head = "pb-funnel-row text-body-medium max-sm:align-bottom max-sm:text-nav";
+  const num = "whitespace-nowrap max-sm:pl-funnel-gap-mobile max-sm:text-right max-sm:tabular-nums";
+  const body = "pt-funnel-row-after pb-funnel-row max-sm:py-funnel-row-mobile max-sm:leading-funnel-mobile";
+  const total = "pt-funnel-row-after max-sm:pt-funnel-total-mobile max-sm:leading-funnel-mobile";
+
+  return (
+    <table className="w-full border-collapse max-sm:table-fixed">
+      <thead>
+        <tr className={row}>
+          <th scope="col" className={`${cell} ${head} sm:w-funnel-reason`}>
+            {reason}
+          </th>
+          <th
+            scope="col"
+            className={`${cell} ${head} max-sm:w-funnel-people-mobile max-sm:pl-funnel-gap-mobile max-sm:text-right sm:w-funnel-people sm:whitespace-nowrap`}
+          >
+            {people}
+          </th>
+          <th
+            scope="col"
+            className={`${cell} ${head} max-sm:w-funnel-share-mobile max-sm:pl-funnel-gap-mobile max-sm:text-right sm:whitespace-nowrap`}
+          >
+            {share}
+          </th>
+        </tr>
+      </thead>
+      <tbody className="text-body">
+        {funnel.rows.map((item) => (
+          <tr key={item.reason} className={row}>
+            <th scope="row" className={`${cell} ${body} font-normal`}>
+              {item.reason}
+            </th>
+            <td className={`${cell} ${body} ${num}`}>{item.people}</td>
+            <td className={`${cell} ${body} ${num}`}>{item.share}</td>
+          </tr>
+        ))}
+      </tbody>
+      <tfoot className="text-body-medium">
+        <tr>
+          <th scope="row" className={`${cell} ${total} font-medium`}>
+            {funnel.total.label}
+          </th>
+          <td className={`${cell} ${total} ${num}`}>{funnel.total.people}</td>
+          <td className={total} />
+        </tr>
+      </tfoot>
+    </table>
+  );
+}

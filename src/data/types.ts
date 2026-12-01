@@ -301,6 +301,45 @@ export interface CaseTextSection {
   text: string;
 }
 
+/** Слайд карусели «Проблема»: экран в мокапе телефона 175×362 и подпись под ним. */
+export interface CaseCarouselSlide {
+  /** Картинка @2x/@3x (PNG + WebP); width/height — размер в макете. */
+  image: MockupImage;
+  /** Подпись под экраном — только у части слайдов. Ширина и отступ от экрана — из макета, px. */
+  caption?: { text: string; width: number; offset: number };
+}
+
+/** Строка таблицы «Воронка потерь». */
+export interface CaseFunnelRow {
+  reason: string;
+  people: string;
+  share: string;
+}
+
+/** Блок «Проблема» (Figma 7499:3281). */
+export interface CaseProblemContent {
+  title: string;
+  /** Заголовок-тезис над абзацем, 14/20 Medium. */
+  lead: string;
+  text: string;
+  carousel: {
+    /** Подпись области карусели для скринридеров. */
+    label: string;
+    /** aria-label кнопок «Назад» и «Вперёд». */
+    prevLabel: string;
+    nextLabel: string;
+    slides: readonly CaseCarouselSlide[];
+  };
+  funnel: {
+    title: string;
+    /** Шапка: «Причина», «Человек», «Доля от потерь». */
+    columns: readonly [string, string, string];
+    rows: readonly CaseFunnelRow[];
+    /** Итоговая строка: «Итого не дошли до конца 3 246». */
+    total: { label: string; people: string };
+  };
+}
+
 /** Контент внутренней страницы кейса. */
 export interface CaseContent {
   /** slug из src/data/cases.ts */
@@ -308,4 +347,6 @@ export interface CaseContent {
   about: CaseAboutContent;
   /** Блок «Контекст» (Figma 7499:3002). */
   context: CaseTextSection;
+  /** Блок «Проблема» (Figma 7499:3281). */
+  problem: CaseProblemContent;
 }

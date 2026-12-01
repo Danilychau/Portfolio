@@ -18,6 +18,15 @@
   --divider: #ededed;
   /* Линия 1px справа от заголовка блока и короткая линия над «Для связи» */
   --rule: #f4f4f4;
+  /*
+   * Ширина экрана карусели «Проблема» с sm: три экрана через 13px ровно во всю
+   * ширину ленты, без обрезки. В % от ленты — поэтому в :root, а не в @theme
+   * (spacing-утилиту с % Tailwind не генерирует). 13px — тот же зазор, что gap-case-screens.
+   * Утилита: w-(--carousel-slide-paged).
+   */
+  --carousel-slide-paged: calc((100% - 2 * 13px) / 3);
+  /* Круглые кнопки «Назад» / «Вперёд» 44×44 поверх карусели (Figma 7499:3332) */
+  --control: #0a0a0a;
   /* Неактивные точки карусели 8×8 */
   --indicator: #d9d9d9;
   /* Активная точка карусели 30×8 */
@@ -48,6 +57,8 @@
   --icon-arrow-down: url("/assets/icons/arrow-down.svg");
   /* Иконка «Назад» 24×24 в меню кейса (Figma 7499:3232); тоже mask + currentColor */
   --icon-back: url("/assets/icons/back.svg");
+  /* Шеврон 18×18 в кнопках карусели (Figma I7499:3332;2741:2752); у «Назад» повёрнут; mask + currentColor */
+  --icon-next: url("/assets/icons/next.svg");
 
   /* Блок «О продукте» (Figma 7499:3091): сетка карточек */
   /* Светлые карточки с метриками */
@@ -77,6 +88,7 @@
   --color-divider: var(--divider);
   --color-rule: var(--rule);
   --color-indicator: var(--indicator);
+  --color-control: var(--control);
   --color-card: var(--card);
   --color-card-dark: var(--card-dark);
   --color-on-dark: var(--on-dark);
@@ -143,6 +155,26 @@
   --spacing-bento-tall-mobile: 360px; /* h-bento-tall-mobile: «Регистрация отделена…» */
   --spacing-bento-feature-mobile: 324px; /* h-bento-feature-mobile: «Быстрая идентификация» (в макете 320; +4px, чтобы телефон опустить без потери кадра) */
 
+  /* Блок «Проблема» (Figma 7499:3281) */
+  --spacing-problem: 40px; /* gap-problem: текст → карусель → воронка */
+  --spacing-problem-text: 16px; /* gap-problem-text: тезис → абзац */
+  --spacing-carousel-slide: 175px; /* w-carousel-slide: экран 175×362 (aspect-case-screen) */
+  --spacing-carousel-dots: 24px; /* gap-carousel-dots: экраны → точки */
+  --spacing-carousel-nav: 159px; /* top-carousel-nav: кнопки «Назад» / «Вперёд» по центру экрана 362px */
+  --spacing-funnel-title: 24px; /* gap-funnel-title: «Воронка потерь» → шапка таблицы */
+  --spacing-funnel-reason: 345px; /* w-funnel-reason: колонка «Причина» (sm+) */
+  --spacing-funnel-people: 99px; /* w-funnel-people: колонка «Человек» (sm+) */
+  --spacing-funnel-row: 10px; /* py-funnel-row: текст строки → разделитель */
+  --spacing-funnel-row-after: 10.5px; /* pt-funnel-row-after: разделитель → текст следующей строки */
+  /* Воронка на мобильном (до 639px): колонки чисел = зазор 16px + содержимое */
+  --spacing-funnel-gap-mobile: 16px; /* pl-funnel-gap-mobile: зазор между колонками */
+  --spacing-funnel-people-mobile: 72px; /* w-funnel-people-mobile: «Человек», 16 + 56 */
+  --spacing-funnel-share-mobile: 80px; /* w-funnel-share-mobile: «Доля / от потерь», 16 + 64 */
+  --spacing-funnel-row-mobile: 14px; /* py-funnel-row-mobile: строка ↔ разделитель */
+  --spacing-funnel-total-mobile: 20px; /* pt-funnel-total-mobile: разделитель → «Итого» */
+  --spacing-indicator: 8px; /* size-indicator: точка 8×8, высота активной */
+  --spacing-indicator-active: 30px; /* w-indicator-active: активная точка 30×8 */
+
   /*
    * Плашка-заголовок «↓ Кейсы» 81×40. В Figma padding 10/9 + обводка 1px
    * (strokes included in layout) — итого 11 слева/справа и 10 сверху/снизу.
@@ -174,6 +206,12 @@
   --radius-button: 13.333px; /* кнопки-иконки 32×32 в шапке */
   --radius-card: 28px; /* карточки и плашки с метриками на странице кейса */
   --radius-indicator: 4px; /* точки карусели */
+
+  /*
+   * Кнопки карусели: тень y4 blur 12 чёрным 25% и внутренний блик blur 11.8 белым 61%
+   * (из SVG-экспорта узла 7499:3332: stdDeviation 6 и 5.9 → CSS blur 12 и 11.8).
+   */
+  --shadow-control: 0 4px 12px rgb(0 0 0 / 0.25), inset 0 0 11.8px rgb(255 255 255 / 0.61);
 
   /* Внутренний блик тёмных карточек (у двух карточек в макете чуть разные значения) */
   --shadow-card-hero: inset 8.418px 7.77px 26.483px -12.95px rgb(255 255 255 / 0.3);
@@ -262,6 +300,8 @@
   --text-metric--font-weight: 500;
   /* «9 → 3»: та же метрика, но строка 49.548px */
   --leading-metric-steps: 49.548px;
+  /* Строки воронки на мобильном: двухстрочные причины свободнее */
+  --leading-funnel-mobile: 1.4;
 
   /* Тексты карточек «О продукте» — в макете без letter-spacing */
   /* Подпись метрики: 14/20 Regular */

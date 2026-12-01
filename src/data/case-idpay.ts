@@ -1,4 +1,4 @@
-import type { CaseContent } from "./types";
+import type { CaseCarouselSlide, CaseContent } from "./types";
 
 const IMAGES = "/images/cases/idpay-onboarding-about";
 
@@ -10,6 +10,40 @@ const retina = (name: string, width: number, height: number) => ({
   width,
   height,
 });
+
+const PROBLEM_IMAGES = "/assets/images/cases/idpay-onboarding-problem";
+
+/** Экран блока «Проблема» 175×362: экспорт узла PHONE из Figma, @2x/@3x в PNG и WebP. */
+const phone = (name: string, alt: string) => ({
+  src: `${PROBLEM_IMAGES}/${name}@2x.png`,
+  srcSet: `${PROBLEM_IMAGES}/${name}@2x.png 2x, ${PROBLEM_IMAGES}/${name}@3x.png 3x`,
+  webpSrcSet: `${PROBLEM_IMAGES}/${name}@2x.webp 2x, ${PROBLEM_IMAGES}/${name}@3x.webp 3x`,
+  width: 175,
+  height: 362,
+  alt,
+});
+
+/** Экраны регистрации до редизайна — в порядке макета (Figma 7505:4864, PHONE 3–12). */
+const problemScreens: CaseCarouselSlide[] = [
+  { image: phone("screen-1", "Экран онбординга «Переводы за границу»") },
+  { image: phone("screen-2", "Экран ввода номера телефона") },
+  {
+    image: phone("screen-3", "Экран «Давайте познакомимся!» с вводом ФИО"),
+    // Неразрывный пробел в числе — перенос как в макете: «Здесь уходили / 1 687 человека»
+    caption: { text: "Здесь уходили 1\u00a0687 человека", width: 96, offset: 12 },
+  },
+  { image: phone("screen-4", "Экран ввода даты рождения") },
+  {
+    image: phone("screen-5", "Экран ввода кода из SMS"),
+    // Figma 7505:4877: подпись шире (108px) и на 16px ниже экрана
+    caption: { text: "405 человек не попадали сюда", width: 108, offset: 16 },
+  },
+  { image: phone("screen-6", "Экран «Придумайте код для входа»") },
+  { image: phone("screen-7", "Экран «Повторите код»") },
+  { image: phone("screen-8", "Экран «Проверьте данные» с ФИО и паспортом от мобильного оператора") },
+  { image: phone("screen-9", "Экран «Все готово»: данные отправлены на проверку") },
+  { image: phone("screen-10", "Главный экран приложения со статусом идентификации") },
+];
 
 /** Страница кейса «idpay. Онбординг и идентификация» (Figma 7499:2999). */
 export const idpayOnboarding: CaseContent = {
@@ -75,4 +109,30 @@ export const idpayOnboarding: CaseContent = {
     title: "Контекст",
     text: "С 2022 года регистрация и идентификация шли одним flow: чтобы войти в приложение, нужно было подтвердить личность. Для подходящих номеров это происходило автоматически через мобильного оператора (IDX), для остальных нужна была паспортная проверка.",
   },
+
+  // Figma 7499:3281
+  problem: {
+    title: "Проблема",
+    lead: "Пользователи бросают регистрацию на этапе идентификации",
+    text: "Из 8 600 человек, начавших регистрацию во 2 кв. 2026, до конца не дошли 3 246 (37,7%). Больше половины из них (1 687) уже подтвердили телефон и ушли на шаге идентификации: ввод ФИО, даты рождения и паспортных данных.",
+    carousel: {
+      label: "Экраны регистрации до редизайна",
+      prevLabel: "Назад",
+      nextLabel: "Вперёд",
+      slides: problemScreens,
+    },
+    funnel: {
+      title: "Воронка потерь",
+      columns: ["Причина", "Человек", "Доля от\u00a0потерь"],
+      rows: [
+        { reason: "Ушли после успешной проверки", people: "1 687", share: "52%" },
+        { reason: "Иностранцы без паспорта РФ", people: "662", share: "20%" },
+        { reason: "Не прошли сверку ФИО и даты рождения", people: "405", share: "12%" },
+        { reason: "Технический шум", people: "272", share: "8%" },
+        { reason: "Отказались сами", people: "220", share: "7%" },
+      ],
+      total: { label: "Итого не дошли до конца", people: "3 246" },
+    },
+  },
+
 };
