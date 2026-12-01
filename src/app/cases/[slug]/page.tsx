@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import { CaseAbout } from "@/components/CaseAbout";
+import { CaseContext } from "@/components/CaseContext";
 import { cases } from "@/data/cases";
 import { caseContents, caseNav } from "@/data/case-page";
 
@@ -10,7 +11,7 @@ export function generateStaticParams() {
 
 /**
  * Разделы кейса друг за другом, шаг gap-block 56px (Figma 7499:2999).
- * Сверстан блок «О продукте», остальные пока пустые.
+ * Сверстаны блоки «О продукте» и «Контекст», остальные пока пустые.
  * id секций — якоря бокового меню; scroll-mt-page-top ставит раздел
  * после перехода по якорю в 80px от верха — на уровень меню.
  *
@@ -24,9 +25,9 @@ export default function CasePage({ params }: PageProps<"/cases/[slug]">) {
     <div className="flex flex-col gap-block">
       {caseNav.sections.map(({ id }) => (
         <section key={id} id={id} data-slot={`case-${id}`} className="scroll-mt-page-top">
-          {id === "about" && (
+          {(id === "about" || id === "context") && (
             <Suspense fallback={null}>
-              <About params={params} />
+              <Section id={id} params={params} />
             </Suspense>
           )}
         </section>
@@ -35,8 +36,12 @@ export default function CasePage({ params }: PageProps<"/cases/[slug]">) {
   );
 }
 
-async function About({ params }: Pick<PageProps<"/cases/[slug]">, "params">) {
+async function Section({
+  id,
+  params,
+}: { id: "about" | "context" } & Pick<PageProps<"/cases/[slug]">, "params">) {
   const { slug } = await params;
   const content = caseContents.find((item) => item.slug === slug);
-  return content ? <CaseAbout content={content.about} /> : null;
+  if (!content) return null;
+  return id === "about" ? <CaseAbout content={content.about} /> : <CaseContext content={content.context} />;
 }

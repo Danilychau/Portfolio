@@ -295,9 +295,17 @@ export interface CaseAboutContent {
   };
 }
 
+/** Текстовый блок кейса: заголовок с линией (SectionTitle) и абзац. */
+export interface CaseTextSection {
+  title: string;
+  text: string;
+}
+
 /** Контент внутренней страницы кейса. */
 export interface CaseContent {
   /** slug из src/data/cases.ts */
   slug: string;
   about: CaseAboutContent;
+  /** Блок «Контекст» (Figma 7499:3002). */
+  context: CaseTextSection;
 }
