@@ -162,8 +162,11 @@
 
   /* Меню: «← Назад» и список разделов */
   --spacing-nav-back: 4px; /* gap-nav-back: стрелка → «Назад» */
-  --spacing-nav-menu: 30px; /* gap-nav-menu: «Назад» → список разделов */
-  --spacing-nav-item: 12px; /* gap-nav-item: между пунктами меню */
+  --spacing-nav-menu: 64px; /* gap-nav-menu: «Назад» → список разделов */
+  --spacing-nav-item: 8px; /* gap-nav-item: между пунктами меню */
+  /* -ml-nav-icon-inset: поле слева от стрелки в back.svg (линия от x=7, скруглённый конец обводки 1.2 → 6.4px).
+     Компенсируем, чтобы рисунок стрелки стоял по левому краю пунктов меню. */
+  --spacing-nav-icon-inset: 6.4px;
 
   /* Ритм блоков кейса («Контекст», «Проблема», …) */
   --spacing-block: 56px; /* gap-block: между блоками */
@@ -243,13 +246,13 @@
   --spacing-solution-shot: 488px; /* h-solution-shot: карточка с экраном 550×488 */
   --spacing-solution-caption: 16px; /* gap-solution-caption: карточка → подпись */
 
-  /*
-   * Плашка-заголовок «↓ Кейсы» 81×40. В Figma padding 10/9 + обводка 1px
-   * (strokes included in layout) — итого 11 слева/справа и 10 сверху/снизу.
   /* Блок «Результат» (Figma 7499:3077) */
   --spacing-result: 16px; /* gap-result: «После запуска:» → показатели */
   --spacing-result-item: 10px; /* gap-result-item: между показателями */
 
+  /*
+   * Плашка-заголовок «↓ Кейсы» 81×40. В Figma padding 10/9 + обводка 1px
+   * (strokes included in layout) — итого 11 слева/справа и 10 сверху/снизу.
    */
   --spacing-pill-y: 10px; /* py-pill-y */
   --spacing-pill-x: 11px; /* px-pill-x */
@@ -375,9 +378,6 @@
   /* Строки воронки на мобильном: двухстрочные причины свободнее */
   --leading-funnel-mobile: 1.4;
 
-  /* Тексты карточек «О продукте» — в макете без letter-spacing */
-  /* Подпись метрики: 14/20 Regular */
-  --text-card-body: 14px;
   /*
    * Числа в показателях «Результата» (Figma 7499:3084): 15 Medium внутри текста 14/20.
    * Интерлиньяж задаёт строка абзаца (20px); у самого числа он равен кеглю,
@@ -388,6 +388,9 @@
   --text-figure--letter-spacing: -0.005em;
   --text-figure--font-weight: 500;
 
+  /* Тексты карточек «О продукте» — в макете без letter-spacing */
+  /* Подпись метрики: 14/20 Regular */
+  --text-card-body: 14px;
   --text-card-body--line-height: 20px;
   --text-card-body--letter-spacing: 0;
   --text-card-body--font-weight: 400;

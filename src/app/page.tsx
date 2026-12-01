@@ -1,9 +1,13 @@
 import { CaseCard, toCaseCardProps } from "@/components/CaseCard";
 import { CasesHeading } from "@/components/CasesHeading";
 import { cases } from "@/data/cases";
+import { caseContents } from "@/data/case-page";
 import { Footer } from "@/components/Footer";
 import { Intro } from "@/components/Intro";
 import { casesHeading, profile } from "@/data/portfolio";
+
+/** Кейсы, у которых уже есть своя страница — их карточки ведут на /cases/<slug>. */
+const casesWithPage = new Set(caseContents.map(({ slug }) => slug));
 
 export default function Home() {
   return (
@@ -23,7 +27,10 @@ export default function Home() {
             <ul className="flex flex-col gap-case">
               {cases.map((item) => (
                 <li key={item.slug}>
-                  <CaseCard {...toCaseCardProps(item)} />
+                  <CaseCard
+                    {...toCaseCardProps(item)}
+                    href={casesWithPage.has(item.slug) ? `/cases/${item.slug}` : undefined}
+                  />
                 </li>
               ))}
             </ul>

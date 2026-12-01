@@ -94,19 +94,19 @@ export function CaseNav({ nav }: { nav: CaseNavContent }) {
 
   return (
     <nav aria-label="Разделы кейса" className="flex flex-col items-start gap-nav-menu">
-      {/* «← Назад»: иконка 24×24 + 14/20 Medium */}
+      {/* «← Назад»: иконка 24×24 + 14/20 Regular */}
       <Link
         href={nav.back.href}
-        className="flex items-center gap-nav-back text-body-medium text-muted transition-colors duration-200 hover:text-foreground focus-visible:text-foreground"
+        className="flex items-center gap-nav-back text-body text-muted transition-colors duration-200 hover:text-foreground focus-visible:text-foreground"
       >
         <span
           aria-hidden="true"
-          className="size-6 shrink-0 bg-current mask-(--icon-back) mask-size-[100%_100%] mask-no-repeat"
+          className="-ml-nav-icon-inset size-6 shrink-0 bg-current mask-(--icon-back) mask-size-[100%_100%] mask-no-repeat"
         />
         {nav.back.label}
       </Link>
 
-      {/* Разделы: 13/16 Medium, шаг 12px */}
+      {/* Разделы: 13/16 Regular, шаг 8px */}
       <ul className="flex w-full flex-col gap-nav-item">
         {nav.sections.map(({ id, label }) => (
           <li key={id}>
@@ -114,7 +114,7 @@ export function CaseNav({ nav }: { nav: CaseNavContent }) {
               href={`#${id}`}
               onClick={(event) => handleClick(event, id)}
               aria-current={active === id ? "location" : undefined}
-              className="block text-nav text-muted transition-colors duration-200 hover:text-foreground focus-visible:text-foreground aria-[current=location]:text-foreground"
+              className="block text-nav font-normal text-muted transition-colors duration-200 hover:text-foreground focus-visible:text-foreground aria-[current=location]:text-foreground"
             >
               {label}
             </a>

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 import { RichText } from "@/components/RichText";
 import type { CaseDate, CaseLogo, CaseScreens, CaseStudy, RichText as RichTextValue } from "@/data/types";
@@ -18,6 +19,8 @@ export interface CaseCardProps {
   tags: readonly string[];
   /** Отступ от экранов до текста, px (в макете разный). По умолчанию 16. */
   screensGap?: 16 | 20 | 32;
+  /** Ссылка на страницу кейса. Есть — вся карточка кликабельна. */
+  href?: string;
 }
 
 const screensGapClass: Record<NonNullable<CaseCardProps["screensGap"]>, string> = {
@@ -60,10 +63,11 @@ export function CaseCard({
   description,
   tags,
   screensGap = 16,
+  href,
 }: CaseCardProps) {
   const hasText = metric !== undefined || description !== undefined;
 
-  return (
+  const card = (
     <article className={`flex flex-col ${screensGapClass[screensGap]}`}>
       <div className="flex gap-case-screens">
         {images.map((image) => (
@@ -158,5 +162,17 @@ export function CaseCard({
         </ul>
       </div>
     </article>
+  );
+
+  if (!href) return card;
+
+  // Вся карточка — одна ссылка; внутри не должно быть других ссылок и кнопок.
+  return (
+    <Link
+      href={href}
+      className="block cursor-pointer rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground"
+    >
+      {card}
+    </Link>
   );
 }
