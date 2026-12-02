@@ -308,6 +308,36 @@ export interface CaseAboutChartGrid {
   metrics: readonly [CaseMetric, CaseMetric];
 }
 
+/**
+ * Сетка карточек idpay «Пополнение счёта и СБП» (Figma 7530:4717): слева тёмная
+ * карточка 271×471 с экраном телефона и плашкой «Счет idpay», справа три метрики.
+ */
+export interface CaseAboutPhoneGrid {
+  layout: "phone";
+  /** Карточка «СБП / новый способ пополнения». */
+  hero: {
+    title: string;
+    text: string;
+    /** Экран телефона (растр @2x/@3x), карточка обрезает его снизу и справа. */
+    phone: MockupImage;
+    /** Плашка счёта поверх экрана — UI приложения, сверстана текстом. */
+    account: {
+      name: string;
+      balanceLabel: string;
+      balance: string;
+      action: string;
+    };
+  };
+  /** Метрики справа сверху: «+16%», «+4%». */
+  metrics: readonly [CaseMetric, CaseMetric];
+  /** Нижняя карточка: «3» крупно, «клика» мельче и подпись. */
+  clicks: {
+    value: string;
+    unit: string;
+    caption: string;
+  };
+}
+
 /** Блок «О продукте»: шапка, таблица и описание общие, сетка карточек у кейса своя. */
 export interface CaseAboutContent {
   title: string;
@@ -316,7 +346,7 @@ export interface CaseAboutContent {
   facts: readonly CaseFact[];
   description: string;
   /** Сетка карточек под описанием. */
-  highlights: CaseAboutShowcaseGrid | CaseAboutChartGrid;
+  highlights: CaseAboutShowcaseGrid | CaseAboutChartGrid | CaseAboutPhoneGrid;
 }
 
 /** Текстовый блок кейса: заголовок с линией (SectionTitle) и абзац. */

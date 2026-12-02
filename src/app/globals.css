@@ -125,6 +125,17 @@
   --wave-accent: #6c4cc4;
   --wave-accent-end: #7b4fe0;
 
+  /* idpay «Пополнение счёта и СБП», блок «О продукте» (Figma 7530:4717) */
+  /* Тёмная карточка «СБП»: чёрная заливка под размытыми пятнами */
+  --card-black: #000000;
+  /* Экран телефона растворяется в чёрном к низу карточки */
+  --gradient-phone-fade: linear-gradient(180deg, rgb(24 19 31 / 0) 46.134%, #000000 84.622%);
+  /* Плашка «Счет idpay / Пополнить через СБП» поверх экрана (UI приложения) */
+  --sheet: rgb(18 16 24 / 0.8);
+  --sheet-text: #fbfbfb;
+  --sheet-icon: #f7f7f7;
+  --sheet-button: #403f47;
+
   /* МТС Музыка «Пейволл», блок «Исследование» (Figma 7525:4401) */
   /* Заливка цифр «6» и «~80%» (bg-clip-text), углы из макета */
   --gradient-research-stat-light: linear-gradient(80.47deg, #9761d5 44.322%, #6c11d4 96.439%);
@@ -168,9 +179,16 @@
   --color-card-subtle: var(--card-subtle);
   --color-insight-rule: var(--insight-rule);
   --color-card-ink: var(--card-ink);
+  --color-card-black: var(--card-black);
+  --color-sheet: var(--sheet);
+  --color-sheet-text: var(--sheet-text);
+  --color-sheet-icon: var(--sheet-icon);
+  --color-sheet-button: var(--sheet-button);
   --color-marker-violet: var(--marker-violet);
 
   --font-sans: var(--font-inter);
+  /* Текст UI приложения в мокапах — SF Pro Display, как в макете; вне Apple — Inter */
+  --font-app: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-inter), sans-serif;
 
   /*
    * Каркас страницы. Колонка 550px: в макете у блока «cases» 551px —
@@ -236,6 +254,9 @@
   /* Сетка МТС Музыки «Пейволл» (Figma 7525:4514) */
   --spacing-bento-chart: 300px; /* h-bento-chart: «Показатель Delta CLV вырос» */
   --spacing-bento-stat: 146px; /* h-bento-stat: «~₽7 млн», «−8%» */
+  /* Сетка idpay «Пополнение» (Figma 7530:4717) */
+  --spacing-bento-phone: 471px; /* h-bento-phone: карточка «СБП» с телефоном */
+  --spacing-bento-lead: 163px; /* h-bento-lead: «+16%» (две нижние — h-bento-stat) */
 
   /* Блок «Задача» (Figma 7499:3218) */
   --spacing-task-heading: 22px; /* gap-task-heading: заголовок блока → контент (в этом блоке 22, а не 24) */
@@ -499,6 +520,23 @@
   --text-card-note--line-height: 16px;
   --text-card-note--letter-spacing: 0;
   --text-card-note--font-weight: 400;
+
+  /* «клика» после «3» (Figma 7530:4727): 24 Medium Italic, -4%, строка как у «9 → 3» */
+  --text-metric-unit: 24px;
+  --text-metric-unit--line-height: 49.548px;
+  --text-metric-unit--letter-spacing: -0.04em;
+  --text-metric-unit--font-weight: 500;
+
+  /* UI приложения в плашке «Счет idpay» (Figma 7530:4733), шрифт font-app */
+  --text-app-title: 12.114px;
+  --text-app-title--line-height: 18.17px;
+  --text-app-title--font-weight: 500;
+  --text-app-note: 10.599px;
+  --text-app-note--line-height: 13.628px;
+  --text-app-note--font-weight: 400;
+  --text-app-button: 11.141px;
+  --text-app-button--line-height: 14.324px;
+  --text-app-button--font-weight: 400;
 }
 
 body {
