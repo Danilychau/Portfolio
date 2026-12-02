@@ -164,4 +164,22 @@ export const mtsMusicPaywall: CaseContent = {
       text: "цена продления, расчёт скидки и что будет с текущей подпиской.",
     },
   },
+
+  // Figma 7525:4460
+  result: {
+    title: "Результат",
+    titleWeight: "medium",
+    lead: "После запуска:",
+    items: [
+      [
+        "Отписки: ",
+        { text: "−8%", weight: "medium" },
+        " ",
+        // Неразрывные пробелы: приписка переносится целиком
+        { text: "(период\u00a0за\u00a02\u00a0мес)", muted: true, italic: true },
+      ],
+      ["Выручка: ", { text: "~₽7\u00a0млн", weight: "medium" }, " в год"],
+      ["Показатель ", { text: "Delta CLV", weight: "medium" }, " вырос"],
+    ],
+  },
 };

@@ -7,11 +7,12 @@ import type { CaseResultContent } from "@/data/types";
  * «После запуска:» (14/20 Medium), через 16px — показатели через 10px.
  * Текст показателя 14/20 Regular, числа — 15/20 Medium (text-figure),
  * пояснение «(период за 1 мес)» — курсив цвета muted.
+ * Заголовок Semibold, у МТС Музыки (7525:4460) — Medium.
  */
 export function CaseResult({ content }: { content: CaseResultContent }) {
   return (
     <div className="flex flex-col gap-block-heading">
-      <SectionTitle weight="semibold">{content.title}</SectionTitle>
+      <SectionTitle weight={content.titleWeight ?? "semibold"}>{content.title}</SectionTitle>
 
       <div className="flex flex-col gap-result">
         <p className="text-body-medium">{content.lead}</p>

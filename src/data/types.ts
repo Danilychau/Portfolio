@@ -513,6 +513,8 @@ export type CaseSolutionContent = CaseSolutionStepsContent | CaseSolutionPaywall
 /** Блок «Результат» (Figma 7499:3077): подзаголовок и показатели с выделенными числами. */
 export interface CaseResultContent {
   title: string;
+  /** Начертание заголовка: у idpay Semibold (по умолчанию), у МТС Музыки (7525:4460) — Medium. */
+  titleWeight?: "medium" | "semibold";
   /** «После запуска:» */
   lead: string;
   /** Показатели; числа — сегменты weight: "medium" (в блоке — 15/20 Medium). */
