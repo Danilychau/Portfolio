@@ -1,4 +1,5 @@
 import { idpayOnboarding } from "./case-idpay";
+import { mtsMusicPaywall } from "./case-mts-music";
 import { TELEGRAM_URL } from "./portfolio";
 import type { CaseContactsContent, CaseContent, CaseNavContent } from "./types";
 
@@ -28,5 +29,5 @@ export const caseContacts: CaseContactsContent = {
   ],
 };
 
-/** Контент страниц кейсов. Пока сверстан только idpay «Онбординг». */
-export const caseContents: readonly CaseContent[] = [idpayOnboarding];
+/** Контент страниц кейсов: idpay «Онбординг» и МТС Музыка «Пейволл» (в работе). */
+export const caseContents: readonly CaseContent[] = [idpayOnboarding, mtsMusicPaywall];

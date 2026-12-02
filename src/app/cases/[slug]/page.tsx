@@ -12,6 +12,7 @@ import { Footer } from "@/components/Footer";
 import { cases } from "@/data/cases";
 import { caseContacts, caseContents, caseNav } from "@/data/case-page";
 import { profile } from "@/data/portfolio";
+import type { CaseSectionId } from "@/data/types";
 
 export function generateStaticParams() {
   return cases.map(({ slug }) => ({ slug }));
@@ -19,8 +20,9 @@ export function generateStaticParams() {
 
 /**
  * Разделы кейса друг за другом, шаг gap-block 56px (Figma 7499:2999).
- * Сверстаны блоки «О продукте», «Контекст», «Проблема», «Задача», «Исследование», «Решение» и «Результат»,
- * после них — «Контакты» и футер с живым временем, как на главной.
+ * Блоки берутся из caseContents по slug; блок, которого у кейса ещё нет, не выводится
+ * (idpay сверстан целиком, МТС Музыка — по блокам). После них — «Контакты»
+ * и футер с живым временем, как на главной.
  * id секций — якоря бокового меню; scroll-mt-page-top ставит раздел
  * после перехода по якорю в 80px от верха — на уровень меню.
  *
@@ -34,12 +36,11 @@ export default function CasePage({ params }: PageProps<"/cases/[slug]">) {
     <div className="flex flex-col gap-footer">
       <div className="flex flex-col gap-block">
         {caseNav.sections.map(({ id }) => (
-          <section key={id} id={id} data-slot={`case-${id}`} className="scroll-mt-page-top">
-            {(id === "about" || id === "context" || id === "problem" || id === "task" || id === "research" || id === "solution" || id === "result") && (
-              <Suspense fallback={null}>
-                <Section id={id} params={params} />
-              </Suspense>
-            )}
+          // empty:hidden — блок, которого у кейса ещё нет, не оставляет пустой шаг gap-block.
+          <section key={id} id={id} data-slot={`case-${id}`} className="scroll-mt-page-top empty:hidden">
+            <Suspense fallback={null}>
+              <Section id={id} params={params} />
+            </Suspense>
           </section>
         ))}
 
@@ -56,18 +57,29 @@ export default function CasePage({ params }: PageProps<"/cases/[slug]">) {
   );
 }
 
+/** Блок кейса по якорю. Нет контента для блока — ничего не выводит. */
 async function Section({
   id,
   params,
-}: { id: "about" | "context" | "problem" | "task" | "research" | "solution" | "result" } & Pick<PageProps<"/cases/[slug]">, "params">) {
+}: { id: CaseSectionId } & Pick<PageProps<"/cases/[slug]">, "params">) {
   const { slug } = await params;
   const content = caseContents.find((item) => item.slug === slug);
   if (!content) return null;
-  if (id === "about") return <CaseAbout content={content.about} />;
-  if (id === "context") return <CaseContext content={content.context} />;
-  if (id === "problem") return <CaseProblem content={content.problem} />;
-  if (id === "task") return <CaseTask content={content.task} />;
-  if (id === "research") return <CaseResearch content={content.research} />;
-  if (id === "solution") return <CaseSolution content={content.solution} />;
-  return <CaseResult content={content.result} />;
+
+  switch (id) {
+    case "about":
+      return content.about ? <CaseAbout content={content.about} /> : null;
+    case "context":
+      return content.context ? <CaseContext content={content.context} /> : null;
+    case "problem":
+      return content.problem ? <CaseProblem content={content.problem} /> : null;
+    case "task":
+      return content.task ? <CaseTask content={content.task} /> : null;
+    case "research":
+      return content.research ? <CaseResearch content={content.research} /> : null;
+    case "solution":
+      return content.solution ? <CaseSolution content={content.solution} /> : null;
+    case "result":
+      return content.result ? <CaseResult content={content.result} /> : null;
+  }
 }

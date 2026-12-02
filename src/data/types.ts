@@ -433,21 +433,26 @@ export interface CaseContactsContent {
   text: RichText;
 }
 
-/** Контент внутренней страницы кейса. */
+/**
+ * Контент внутренней страницы кейса. Блоки необязательные: кейс верстается
+ * по одному блоку, ещё не сверстанный блок на странице не выводится.
+ * Ссылки на Figma — узлы кейса idpay «Онбординг».
+ */
 export interface CaseContent {
   /** slug из src/data/cases.ts */
   slug: string;
-  about: CaseAboutContent;
+  /** Блок «О продукте» (Figma 7499:3091). */
+  about?: CaseAboutContent;
   /** Блок «Контекст» (Figma 7499:3002). */
-  context: CaseTextSection;
+  context?: CaseTextSection;
   /** Блок «Проблема» (Figma 7499:3281). */
-  problem: CaseProblemContent;
+  problem?: CaseProblemContent;
   /** Блок «Задача» (Figma 7499:3218). */
-  task: CaseTaskContent;
+  task?: CaseTaskContent;
   /** Блок «Исследование» (Figma 7499:3008). */
-  research: CaseResearchContent;
+  research?: CaseResearchContent;
   /** Блок «Решение: три этапа» (Figma 7499:3243). */
-  solution: CaseSolutionContent;
+  solution?: CaseSolutionContent;
   /** Блок «Результат» (Figma 7499:3077). */
-  result: CaseResultContent;
+  result?: CaseResultContent;
 }
