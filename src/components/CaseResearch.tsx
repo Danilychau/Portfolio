@@ -84,11 +84,15 @@ function BenchmarkInsight({ insight }: { insight: CaseBenchmarkInsight }) {
               className="h-research-shot-h w-research-shot-w shrink-0 rounded-research-shot bg-card p-research-shot-pad"
             >
               <picture>
-                {shot.webpSrcSet && <source type="image/webp" srcSet={shot.webpSrcSet} />}
+                {/* srcSet с описателями ширины (337w, 589w). Кадр ~168px, но sizes — 337px:
+                    двойной запас по плотности, на ретине и при увеличении страницы
+                    берётся полный кадр, мелкий текст на скриншотах остаётся чётким */}
+                {shot.webpSrcSet && <source type="image/webp" srcSet={shot.webpSrcSet} sizes="337px" />}
                 {/* Мимо next/image: точный кадр из макета, без оптимизатора */}
                 <img
                   src={shot.src}
                   srcSet={shot.srcSet}
+                  sizes="337px"
                   width={shot.width}
                   height={shot.height}
                   alt={shot.alt}

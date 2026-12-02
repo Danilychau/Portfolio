@@ -5,14 +5,17 @@ const ASSETS = "/cases/idpay-top-up";
 
 /**
  * Скриншот бенчмарка в «Исследовании» (Figma 7530:4776, 7530:4786):
- * видимый в макете кадр 168.242×156.225, вырезан из исходника, @2x/@3x.
+ * видимый в макете кадр 168.242×156.225, вырезан из исходника. Два файла:
+ * @2x (337w) и полный 589w ≈ 3.5x — предел исходников (591–664px по ширине),
+ * без потерь (WebP lossless). Компонент задаёт sizes с двойным запасом,
+ * поэтому на ретине берётся полный кадр.
  */
 function researchShot(name: string, alt: string): MockupImage {
   const base = `${ASSETS}/research/${name}`;
   return {
-    src: `${base}@2x.png`,
-    srcSet: `${base}@2x.png 2x, ${base}@3x.png 3x`,
-    webpSrcSet: `${base}@2x.webp 2x, ${base}@3x.webp 3x`,
+    src: `${base}.png`,
+    srcSet: `${base}@2x.png 337w, ${base}.png 589w`,
+    webpSrcSet: `${base}@2x.webp 337w, ${base}.webp 589w`,
     width: 168.242,
     height: 156.225,
     alt,
