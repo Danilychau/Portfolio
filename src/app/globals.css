@@ -304,6 +304,17 @@
   --spacing-solution-shot: 488px; /* h-solution-shot: карточка с экраном 550×488 */
   --spacing-solution-caption: 16px; /* gap-solution-caption: карточка → подпись */
 
+  /* Блок «Решение» МТС Музыки (Figma 7525:4439) */
+  --spacing-paywall: 24px; /* gap-paywall: заголовок → текст → карточки */
+  --spacing-paywall-screen: 287px; /* w-paywall-screen: экран пейвола 287×592 */
+  --spacing-paywall-card: 657px; /* min-h-paywall-card: карточка с экраном целиком */
+  --spacing-paywall-card-top: 33px; /* pt-paywall-card-top: экран от верха карточки (32 + 0.7 обрезки заливки) */
+  --spacing-paywall-crop: 246px; /* h-paywall-crop: карточка с нижним куском экрана */
+  --spacing-paywall-crop-top: -366px; /* top-paywall-crop-top: экран выступает вверх за рамку */
+  --spacing-paywall-crop-left: 41px; /* левый край экрана — 50% + 41px (в макете центр 50% + 184.34) */
+  --spacing-paywall-crop-mobile: 206px; /* h-paywall-crop-mobile: видимый низ экрана до sm */
+  --spacing-paywall-detail: 267px; /* w-paywall-detail: текст слева в карточке */
+
   /* Блок «Результат» (Figma 7499:3077) */
   --spacing-result: 16px; /* gap-result: «После запуска:» → показатели */
   --spacing-result-item: 10px; /* gap-result-item: между показателями */
@@ -454,6 +465,12 @@
   --text-card-body--font-weight: 400;
 
   /* Заголовки тёмных карточек «Регистрация отделена…» (и «Быстрая идентификация» до 639px): Inter 16/20 Regular */
+  /* «Все условия под кнопкой» — Figma 7525:4458 */
+  --text-heading: 18px;
+  --text-heading--line-height: 24px;
+  --text-heading--letter-spacing: -0.005em;
+  --text-heading--font-weight: 500;
+
   --text-card-title: 16px;
   --text-card-title--line-height: 20px;
   --text-card-title--letter-spacing: 0;

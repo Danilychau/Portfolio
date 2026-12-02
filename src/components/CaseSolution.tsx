@@ -1,6 +1,17 @@
+import { RichText } from "@/components/RichText";
 import { SectionTitle } from "@/components/SectionTitle";
 import { SolutionShot } from "@/components/SolutionShot";
-import type { CaseSolutionContent } from "@/data/types";
+import type {
+  CaseSolutionContent,
+  CaseSolutionPaywallContent,
+  CaseSolutionStepsContent,
+  MockupImage,
+} from "@/data/types";
+
+/** Блок «Решение»: этапы idpay или пейвол МТС Музыки. */
+export function CaseSolution({ content }: { content: CaseSolutionContent }) {
+  return content.layout === "paywall" ? <PaywallSolution content={content} /> : <StepsSolution content={content} />;
+}
 
 /**
  * Блок «Решение: три этапа» (Figma 7499:3243). Этапы через 56px;
@@ -8,7 +19,7 @@ import type { CaseSolutionContent } from "@/data/types";
  * по 40px от текста и друг от друга. Дополнение этапа (абзац + экран
  * с подписью, Figma 7499:3275) — через 56px после экранов, внутри него 40px.
  */
-export function CaseSolution({ content }: { content: CaseSolutionContent }) {
+function StepsSolution({ content }: { content: CaseSolutionStepsContent }) {
   const { title, steps } = content;
 
   return (
@@ -41,5 +52,94 @@ export function CaseSolution({ content }: { content: CaseSolutionContent }) {
         ))}
       </div>
     </div>
+  );
+}
+
+/**
+ * «Решение» МТС Музыки (Figma 7525:4439): заголовок Medium, через 24px —
+ * подзаголовок и абзац (6px), через 24px две карточки через 40px.
+ * Первая — экран пейвола 287px по центру, 32px сверху, высота 657
+ * (с запасом при узкой колонке экран ужимается); под ней подпись через 16px.
+ * Вторая — 246px: текст 267px слева (20/32), справа низ того же экрана,
+ * экран выступает вверх за рамку и обрезан overflow-hidden.
+ */
+function PaywallSolution({ content }: { content: CaseSolutionPaywallContent }) {
+  const { title, subtitle, text, screen, caption, detail } = content;
+
+  return (
+    <div className="flex flex-col gap-block-heading">
+      <SectionTitle>{title}</SectionTitle>
+
+      <div className="flex flex-col gap-paywall">
+        <div className="flex flex-col gap-solution-text">
+          <h3 className="text-body-medium">{subtitle}</h3>
+          <p className="text-body">
+            <RichText value={text} />
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-solution-shots">
+          <figure className="flex flex-col gap-solution-caption">
+            <div className="flex min-h-paywall-card justify-center overflow-hidden rounded-card bg-surface px-4 pt-paywall-card-top pb-8">
+              <PaywallScreen screen={screen} className="h-auto w-paywall-screen max-w-full self-start" />
+            </div>
+            <figcaption className="text-center text-body text-muted">{caption}</figcaption>
+          </figure>
+
+          {/*
+            До sm колонка уже 550px и экран справа от текста не помещается:
+            кусок экрана идёт над текстом, по центру, и так же срезан верхней
+            кромкой карточки. С sm — как в макете: слой обрезки на всю карточку,
+            экран на 50% + 41px от левого края и −366px от верха.
+          */}
+          <div className="relative flex flex-col overflow-hidden rounded-card bg-surface sm:h-paywall-crop">
+            <div aria-hidden="true" className="relative h-paywall-crop-mobile sm:absolute sm:inset-0 sm:h-auto">
+              <PaywallScreen
+                screen={screen}
+                decorative
+                className="absolute bottom-0 left-1/2 h-auto w-paywall-screen -translate-x-1/2 sm:top-paywall-crop-top sm:bottom-auto sm:left-[calc(50%+var(--spacing-paywall-crop-left))] sm:translate-x-0"
+              />
+            </div>
+            <div className="relative flex flex-col gap-2 px-5 pt-6 pb-8 sm:w-paywall-detail sm:box-content sm:pt-8 sm:pr-0 sm:pb-0">
+              <h3 className="text-heading">{detail.title}</h3>
+              <p className="text-body">{detail.text}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Экран пейвола: srcset с описателями ширины (574w … 1985w), sizes — двойная
+ * ширина экрана, чтобы на ретине грузился @4x, при увеличении страницы — 4K.
+ * Мимо next/image: точный экспорт из макета, без оптимизатора.
+ */
+function PaywallScreen({
+  screen,
+  className,
+  decorative = false,
+}: {
+  screen: MockupImage;
+  className: string;
+  decorative?: boolean;
+}) {
+  return (
+    <picture className="contents">
+      {screen.webpSrcSet && <source type="image/webp" srcSet={screen.webpSrcSet} sizes="574px" />}
+      <img
+        src={screen.src}
+        srcSet={screen.srcSet}
+        sizes="574px"
+        width={screen.width}
+        height={screen.height}
+        alt={decorative ? "" : screen.alt}
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+        className={`block select-none ${className}`}
+      />
+    </picture>
   );
 }

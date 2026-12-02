@@ -1,6 +1,7 @@
 import type { CaseContent, MockupImage } from "./types";
 
 const PROBLEM_IMAGES = "/assets/images/cases/mts-music-paywall-problem";
+const SOLUTION_IMAGES = "/assets/images/cases/mts-music-paywall-solution";
 
 /** Ширины файлов экрана, px: @2x, @3x, @4x и исходник из Figma 1985×4106 («4K»). */
 const SCREEN_WIDTHS = [
@@ -10,8 +11,19 @@ const SCREEN_WIDTHS = [
   ["-4k", 1985],
 ] as const;
 
-const screenSrcSet = (name: string, ext: "png" | "webp") =>
-  SCREEN_WIDTHS.map(([suffix, w]) => `${PROBLEM_IMAGES}/${name}${suffix}.${ext} ${w}w`).join(", ");
+const screenSrcSet = (name: string, ext: "png" | "webp", dir = PROBLEM_IMAGES) =>
+  SCREEN_WIDTHS.map(([suffix, w]) => `${dir}/${name}${suffix}.${ext} ${w}w`).join(", ");
+
+/** Ширины файлов экрана «Решения» 287px: @2x, @3x, @4x и тот же исходник 1985×4096. */
+const PAYWALL_WIDTHS = [
+  ["@2x", 574],
+  ["@3x", 861],
+  ["@4x", 1148],
+  ["-4k", 1985],
+] as const;
+
+const paywallSrcSet = (ext: "png" | "webp") =>
+  PAYWALL_WIDTHS.map(([suffix, w]) => `${SOLUTION_IMAGES}/paywall${suffix}.${ext} ${w}w`).join(", ");
 
 /**
  * Экран блока «Проблема» 175×362. Каждый размер собран из исходника заливки
@@ -124,5 +136,32 @@ export const mtsMusicPaywall: CaseContent = {
     ],
     summary:
       "Опрос раздражал, а не помогал. Аналитика показала что его скипают более 80% пользователей. Вместо него показываем оффер.",
+  },
+
+  // Figma 7525:4439
+  solution: {
+    layout: "paywall",
+    title: "Решение",
+    subtitle: "Пейволл при отмене подписки",
+    text: [
+      "Когда человек хочет отписаться, показываем один экран с выгодой ",
+      { text: "(пейвол)", italic: true },
+      ". Опроса и списка преимуществ больше нет.",
+    ],
+    // Figma 7525:4452 — заливка PHONE 1985×4096, в макете 287×593
+    screen: {
+      src: `${SOLUTION_IMAGES}/paywall@2x.png`,
+      srcSet: paywallSrcSet("png"),
+      webpSrcSet: paywallSrcSet("webp"),
+      width: 287,
+      height: 592,
+      alt: "Пейвол «720 ₽ в год — на 64% выгоднее» с зачёркнутой ценой 2 028 ₽ и кнопкой «Перейти на год»",
+    },
+    caption: "Новый пейвол",
+    // Figma 7525:4455
+    detail: {
+      title: "Все условия под кнопкой",
+      text: "цена продления, расчёт скидки и что будет с текущей подпиской.",
+    },
   },
 };

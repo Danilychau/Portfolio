@@ -482,11 +482,33 @@ export interface CaseSolutionStep {
   };
 }
 
-/** Блок «Решение: три этапа» (Figma 7499:3243). */
-export interface CaseSolutionContent {
+/** Блок «Решение: три этапа» idpay (Figma 7499:3243). */
+export interface CaseSolutionStepsContent {
+  layout?: "steps";
   title: string;
   steps: readonly CaseSolutionStep[];
 }
+
+/**
+ * Блок «Решение» МТС Музыки (Figma 7525:4439): подзаголовок и абзац,
+ * экран нового пейвола в карточке 550×657 с подписью и карточка 550×246
+ * с пояснением слева и нижним куском того же экрана справа.
+ */
+export interface CaseSolutionPaywallContent {
+  layout: "paywall";
+  title: string;
+  /** «Пейволл при отмене подписки» */
+  subtitle: string;
+  text: RichText;
+  /** Экран целиком (телефон в рамке), 287×592. */
+  screen: MockupImage;
+  /** «Новый пейвол» */
+  caption: string;
+  /** Карточка с обрезанным экраном: «Все условия под кнопкой» + пояснение. */
+  detail: CaseTextSection;
+}
+
+export type CaseSolutionContent = CaseSolutionStepsContent | CaseSolutionPaywallContent;
 
 /** Блок «Результат» (Figma 7499:3077): подзаголовок и показатели с выделенными числами. */
 export interface CaseResultContent {
