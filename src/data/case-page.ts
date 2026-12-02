@@ -10,7 +10,7 @@ import type { CaseContactsContent, CaseContent, CaseNavContent } from "./types";
 export const caseNav: CaseNavContent = {
   back: { label: "Назад", href: "/" },
   sections: [
-    { id: "about", label: "О продукте" },
+    { id: "product", label: "О продукте" },
     { id: "context", label: "Контекст" },
     { id: "problem", label: "Проблема" },
     { id: "task", label: "Задача" },

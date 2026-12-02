@@ -209,7 +209,7 @@ export interface SectionHeading {
 
 /** Якорь раздела кейса — id секции на странице и в боковом меню. */
 export type CaseSectionId =
-  | "about"
+  | "product"
   | "context"
   | "problem"
   | "task"

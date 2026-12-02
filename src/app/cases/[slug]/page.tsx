@@ -67,7 +67,7 @@ async function Section({
   if (!content) return null;
 
   switch (id) {
-    case "about":
+    case "product":
       return content.about ? <CaseAbout content={content.about} /> : null;
     case "context":
       return content.context ? <CaseContext content={content.context} /> : null;
