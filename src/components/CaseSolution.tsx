@@ -1,16 +1,57 @@
+import { BeforeAfter } from "@/components/BeforeAfter";
 import { RichText } from "@/components/RichText";
 import { SectionTitle } from "@/components/SectionTitle";
 import { SolutionShot } from "@/components/SolutionShot";
 import type {
   CaseSolutionContent,
   CaseSolutionPaywallContent,
+  CaseSolutionRedesignContent,
   CaseSolutionStepsContent,
   MockupImage,
 } from "@/data/types";
 
-/** Блок «Решение»: этапы idpay или пейвол МТС Музыки. */
+/** Блок «Решение»: этапы idpay, пейвол МТС Музыки или редизайн idpay. Пополнение. */
 export function CaseSolution({ content }: { content: CaseSolutionContent }) {
-  return content.layout === "paywall" ? <PaywallSolution content={content} /> : <StepsSolution content={content} />;
+  switch (content.layout) {
+    case "paywall":
+      return <PaywallSolution content={content} />;
+    case "redesign":
+      return <RedesignSolution content={content} />;
+    default:
+      return <StepsSolution content={content} />;
+  }
+}
+
+/**
+ * «Решение» idpay. Пополнение (Figma 7530:4801): заголовок Medium, через 24px —
+ * «1. Структура страницы» и абзац (6px), затем через 40px друг от друга:
+ * пара «До / Сейчас», абзац про шторку оплаты и вторая пара.
+ */
+function RedesignSolution({ content }: { content: CaseSolutionRedesignContent }) {
+  const { title, structure } = content;
+
+  return (
+    <div className="flex flex-col gap-block-heading">
+      <SectionTitle>{title}</SectionTitle>
+
+      <div className="flex flex-col gap-solution-shots">
+        <div className="flex flex-col gap-solution-text">
+          <h3 className="text-body-medium">{structure.title}</h3>
+          <p className="text-body">
+            <RichText value={structure.text} />
+          </p>
+        </div>
+
+        <BeforeAfter pair={structure.comparison} />
+
+        <p className="text-body">
+          <RichText value={structure.sheet.text} />
+        </p>
+
+        <BeforeAfter pair={structure.sheet.comparison} />
+      </div>
+    </div>
+  );
 }
 
 /**

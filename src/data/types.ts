@@ -573,7 +573,37 @@ export interface CaseSolutionPaywallContent {
   detail: CaseTextSection;
 }
 
-export type CaseSolutionContent = CaseSolutionStepsContent | CaseSolutionPaywallContent;
+/** Один экран сравнения «До / Сейчас»: телефон в карточке и подпись под ней. */
+export interface BeforeAfterShot {
+  image: MockupImage;
+  /** ««До»», ««Сейчас»» */
+  caption: string;
+}
+
+/** Пара экранов для сравнения: слева — как было, справа — как стало. */
+export type BeforeAfterPair = readonly [before: BeforeAfterShot, after: BeforeAfterShot];
+
+/**
+ * Блок «Решение» idpay. Пополнение (Figma 7530:4801).
+ * «1. Структура страницы»: заголовок, абзац и пара «До / Сейчас»,
+ * затем абзац про шторку выбора способа оплаты и вторая пара.
+ */
+export interface CaseSolutionRedesignContent {
+  layout: "redesign";
+  title: string;
+  structure: {
+    title: string;
+    text: RichText;
+    comparison: BeforeAfterPair;
+    /** «Шторка выбора способа оплаты…» и её «До / Сейчас». */
+    sheet: { text: RichText; comparison: BeforeAfterPair };
+  };
+}
+
+export type CaseSolutionContent =
+  | CaseSolutionStepsContent
+  | CaseSolutionPaywallContent
+  | CaseSolutionRedesignContent;
 
 /** Блок «Результат» (Figma 7499:3077): подзаголовок и показатели с выделенными числами. */
 export interface CaseResultContent {

@@ -343,6 +343,12 @@
   --spacing-solution-shot: 488px; /* h-solution-shot: карточка с экраном 550×488 */
   --spacing-solution-caption: 16px; /* gap-solution-caption: карточка → подпись */
 
+  /* Сравнение «До / Сейчас» (BeforeAfter, Figma 7530:4810) */
+  --spacing-before-after: 511px; /* h-before-after: карточка 271×511 */
+  --spacing-before-after-screen: 224px; /* w-before-after-screen: телефон 224×462 */
+  --spacing-before-after-top: 24px; /* top-before-after-top: телефон от верха карточки */
+  --spacing-before-after-caption: 20px; /* gap-before-after-caption: карточка → подпись */
+
   /* Блок «Решение» МТС Музыки (Figma 7525:4439) */
   --spacing-paywall: 24px; /* gap-paywall: заголовок → текст → карточки */
   --spacing-paywall-screen: 287px; /* w-paywall-screen: экран пейвола 287×592 */
