@@ -66,10 +66,12 @@ function PhoneCard({ title, text, phone, account }: CaseAboutPhoneGrid["hero"]) 
  * Плашка «Счет idpay / Пополнить через СБП» поверх экрана (Figma 7530:4733):
  * 273.833×110.942, центр в (50% + 30.74px, 50% + 61.11px) карточки — правый край
  * уходит за карточку. Фон полупрозрачный с размытием того, что под ним.
+ * Обводка 0.925px по центру контура — градиентное кольцо в ::before
+ * (половина толщины снаружи), вырезанное маской по content-box.
  */
 function AccountSheet({ name, balanceLabel, balance, action }: CaseAboutPhoneGrid["hero"]["account"]) {
   return (
-    <div className="absolute top-[calc(50%+61.11px)] left-[calc(50%+30.74px)] flex h-[110.942px] w-[273.833px] -translate-1/2 flex-col justify-center gap-[15.916px] rounded-[21.132px] border-[0.925px] border-on-dark bg-sheet p-[12.732px] font-app text-sheet-text backdrop-blur-[2.95px]">
+    <div className="absolute top-[calc(50%+61.11px)] left-[calc(50%+30.74px)] flex h-[110.942px] w-[273.833px] -translate-1/2 flex-col justify-center gap-[15.916px] rounded-[21.132px] bg-sheet p-[12.732px] font-app text-sheet-text backdrop-blur-[2.95px] before:pointer-events-none before:absolute before:-inset-[0.4626px] before:rounded-[21.5946px] before:bg-(image:--gradient-sheet-stroke) before:p-[0.925px] before:content-[''] before:[mask:linear-gradient(#000_0_0)_content-box_exclude,linear-gradient(#000_0_0)]">
       <div className="flex items-center">
         <div className="flex flex-1 items-center gap-[12.114px]">
           <div className="flex size-[30.284px] shrink-0 items-center justify-center rounded-[10.599px] bg-sheet-icon">
