@@ -114,6 +114,16 @@
    */
   --gradient-metric-revenue: linear-gradient(44.78deg, #9761d5 44.322%, #6c11d4 96.439%);
   --gradient-metric-churn: linear-gradient(63.58deg, #9761d5 44.322%, #6c11d4 96.439%);
+  /*
+   * Волна роста в карточке «Delta CLV» (GrowthWave): градиент обводки
+   * слева направо — растворяется в фоне, светлая середина, яркий фиолетовый конец.
+   * Позиции стопов — в компоненте.
+   */
+  --wave-start: #111111; /* с нулевой прозрачностью */
+  --wave-light: #e8e8e8;
+  --wave-white: #ffffff;
+  --wave-accent: #6c4cc4;
+  --wave-accent-end: #7b4fe0;
 }
 
 @theme inline {

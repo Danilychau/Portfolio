@@ -1,7 +1,6 @@
+import { GrowthWave } from "@/components/GrowthWave";
 import { RichText } from "@/components/RichText";
 import type { CaseAboutChartGrid, CaseMetric } from "@/data/types";
-
-const IMAGES = "/images/cases/mts-music-paywall-about";
 
 /**
  * Сетка карточек «О продукте» у МТС Музыки «Пейволл» (Figma 7525:4514):
@@ -20,7 +19,7 @@ export function AboutChartGrid({ grid }: { grid: CaseAboutChartGrid }) {
   );
 }
 
-/** «Показатель Delta CLV вырос» с кривой графика (Figma 7525:4518). */
+/** «Показатель Delta CLV вырос» с волной роста (Figma 7525:4518). */
 function ChartCard({ title, text }: CaseAboutChartGrid["chart"]) {
   return (
     <div className="relative isolate h-bento-chart overflow-hidden rounded-card bg-card-ink sm:row-span-2">
@@ -31,30 +30,10 @@ function ChartCard({ title, text }: CaseAboutChartGrid["chart"]) {
       </div>
 
       {/*
-        Кривая — два SVG из макета: свечение (Vector 436) и линия (Vector 437).
-        У линии blur 0.2 вместо 0.5 из экспорта: край мягче, но не мыльный.
-        Обе в рамке 243×69 на (14, 207); SVG шире рамки на поля под размытие и скруглённые концы.
-        Рамка карточки 271px стоит по центру — на sm+ это вся карточка,
-        на мобильном кривая остаётся по центру широкой карточки.
+        Волна роста: путь строится под ширину карточки (GrowthWave, src/lib/growth-wave.ts),
+        поля 20px по бокам и 24px снизу; свечение за краем обрезает overflow-hidden карточки.
       */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1/2 w-[271px] -translate-x-1/2">
-        {/* eslint-disable-next-line @next/next/no-img-element -- декоративный SVG из макета */}
-        <img
-          src={`${IMAGES}/chart-glow.svg`}
-          alt=""
-          width={286}
-          height={112}
-          className="absolute top-[185.5px] left-[-7.5px] max-w-none"
-        />
-        {/* eslint-disable-next-line @next/next/no-img-element -- декоративный SVG из макета */}
-        <img
-          src={`${IMAGES}/chart-line.svg`}
-          alt=""
-          width={247}
-          height={73}
-          className="absolute top-[205px] left-[12px] max-w-none"
-        />
-      </div>
+      <GrowthWave />
 
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-card-hero" />
     </div>
