@@ -44,9 +44,9 @@ const HEIGHT_MAX = 80;
 
 /** Слои линии на узкой и широкой карточке. blur — радиус как в Figma (stdDeviation = blur / 2). */
 const STROKES = {
-  core: { narrow: 3.5, wide: 5 },
-  soft: { width: 8, blurNarrow: 3, blurWide: 4, opacity: 0.7 },
-  glow: { narrow: 14, wide: 18, blurNarrow: 16, blurWide: 22, opacity: 0.45 },
+  core: { narrow: 2.6, wide: 3.4 },
+  soft: { width: 6, blurNarrow: 4, blurWide: 5, opacity: 0.45 },
+  glow: { narrow: 12, wide: 16, blurNarrow: 20, blurWide: 26, opacity: 0.3 },
 } as const;
 
 export interface GrowthWave {
@@ -79,7 +79,7 @@ export function buildGrowthWave(cardWidth: number): GrowthWave {
     PERIODS_NARROW + ((cardWidth - NARROW_CARD) / (WIDE_CARD - NARROW_CARD)) * (PERIODS_WIDE - PERIODS_NARROW),
   );
 
-  // Целая толщина: половина кратна 0.5px, концы встают ровно на поля 20px.
+  // Целая толщина (сейчас 3px на любой ширине): половина кратна 0.5px, концы встают ровно на поля 20px.
   const core = Math.round(lerp(STROKES.core.narrow, STROKES.core.wide, k));
   const width = Math.max(0, Math.round(cardWidth - 2 * WAVE_INLINE_PADDING));
   const height = Math.round(clamp(0.1 * cardWidth + 40, HEIGHT_MIN, HEIGHT_MAX));
