@@ -74,7 +74,7 @@ export function ScreenStrip({ label, screens, caption }: CaseScreenStrip) {
         ))}
       </div>
 
-      <p className="w-full text-center text-body-medium text-muted">{caption}</p>
+      <p className="w-full text-center text-body text-muted">{caption}</p>
     </div>
   );
 }
