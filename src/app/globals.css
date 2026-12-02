@@ -271,6 +271,7 @@
   --spacing-task-heading: 22px; /* gap-task-heading: заголовок блока → контент (в этом блоке 22, а не 24) */
   --spacing-task: 24px; /* gap-task: подзаголовок → список */
   --spacing-task-item: 12px; /* gap-task-item: между пунктами */
+  --spacing-task-item-compact: 8px; /* gap-task-item-compact: между пунктами, idpay. Пополнение (Figma 7530:4870) */
   --spacing-task-marker: 21px; /* ms-task-marker: отступ текста пункта от края, маркер — слева от него */
 
   /* Блок «Исследование» (Figma 7499:3008) */

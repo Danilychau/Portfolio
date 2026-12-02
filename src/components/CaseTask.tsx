@@ -6,10 +6,13 @@ export function CaseTask({ content }: { content: CaseTaskContent }) {
   return content.layout === "list" ? <ListTask content={content} /> : <LeadTask content={content} />;
 }
 
-/** Маркированный список 14/20 Medium: между пунктами 12px, текст отступает от края на 21px. */
-function TaskList({ items }: { items: readonly string[] }) {
+/**
+ * Маркированный список 14/20 Medium: между пунктами 12px (compact — 8px),
+ * текст отступает от края на 21px.
+ */
+function TaskList({ items, compact = false }: { items: readonly string[]; compact?: boolean }) {
   return (
-    <ul className="flex list-disc flex-col gap-task-item text-body-medium">
+    <ul className={`flex list-disc flex-col text-body-medium ${compact ? "gap-task-item-compact" : "gap-task-item"}`}>
       {items.map((item) => (
         <li key={item} className="ms-task-marker">
           {item}
@@ -20,14 +23,15 @@ function TaskList({ items }: { items: readonly string[] }) {
 }
 
 /**
- * МТС Музыка (Figma 7525:4393): заголовок Medium, через 24px —
- * два пункта списка с отступом 12px.
+ * Заголовок Medium, через 24px — маркированный список. МТС Музыка
+ * (Figma 7525:4393): два пункта через 12px; idpay. Пополнение
+ * (Figma 7530:4865): три пункта через 8px.
  */
 function ListTask({ content }: { content: CaseTaskListContent }) {
   return (
     <div className="flex flex-col gap-block-heading">
       <SectionTitle>{content.title}</SectionTitle>
-      <TaskList items={content.items} />
+      <TaskList items={content.items} compact={content.compact} />
     </div>
   );
 }

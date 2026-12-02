@@ -431,11 +431,13 @@ export interface CaseTaskLeadContent {
   items: readonly string[];
 }
 
-/** Блок «Задача»: только маркированный список — МТС Музыка (Figma 7525:4393). */
+/** Блок «Задача»: только маркированный список — МТС Музыка (Figma 7525:4393), idpay. Пополнение (Figma 7530:4865). */
 export interface CaseTaskListContent {
   layout: "list";
   title: string;
   items: readonly string[];
+  /** Пункты через 8px вместо 12px — idpay. Пополнение (Figma 7530:4870). */
+  compact?: boolean;
 }
 
 export type CaseTaskContent = CaseTaskLeadContent | CaseTaskListContent;
