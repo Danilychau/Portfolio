@@ -2,11 +2,27 @@ import type { CaseContent, MockupImage } from "./types";
 
 const PROBLEM_IMAGES = "/assets/images/cases/mts-music-paywall-problem";
 
-/** Экран блока «Проблема» 175×362: заливка узла PHONE из Figma, @2x/@3x в PNG и WebP. */
+/** Ширины файлов экрана, px: @2x, @3x, @4x и исходник из Figma 1985×4106 («4K»). */
+const SCREEN_WIDTHS = [
+  ["@2x", 350],
+  ["@3x", 525],
+  ["@4x", 700],
+  ["-4k", 1985],
+] as const;
+
+const screenSrcSet = (name: string, ext: "png" | "webp") =>
+  SCREEN_WIDTHS.map(([suffix, w]) => `${PROBLEM_IMAGES}/${name}${suffix}.${ext} ${w}w`).join(", ");
+
+/**
+ * Экран блока «Проблема» 175×362. Каждый размер собран из исходника заливки
+ * PHONE (1985×4096) одним пересэмплированием, PNG и WebP. Описатели ширины
+ * (w) с sizes="350px" в ScreenStrip: браузер берёт файл с двойным запасом
+ * под плотность экрана и масштаб страницы, вплоть до исходника.
+ */
 const phone = (name: string, alt: string): MockupImage => ({
   src: `${PROBLEM_IMAGES}/${name}@2x.png`,
-  srcSet: `${PROBLEM_IMAGES}/${name}@2x.png 2x, ${PROBLEM_IMAGES}/${name}@3x.png 3x`,
-  webpSrcSet: `${PROBLEM_IMAGES}/${name}@2x.webp 2x, ${PROBLEM_IMAGES}/${name}@3x.webp 3x`,
+  srcSet: screenSrcSet(name, "png"),
+  webpSrcSet: screenSrcSet(name, "webp"),
   width: 175,
   height: 362,
   alt,

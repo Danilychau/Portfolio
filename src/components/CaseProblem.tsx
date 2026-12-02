@@ -9,8 +9,8 @@ export function CaseProblem({ content }: { content: CaseProblemContent }) {
 }
 
 /**
- * МТС Музыка (Figma 7525:4687): абзац 14/20 Medium и через 40px лента экранов
- * на подложке со своим скроллбаром.
+ * МТС Музыка (Figma 7525:4687): абзац 14/20 Medium и через 40px лента
+ * из трёх экранов с подписью «До».
  */
 function StripProblem({ content }: { content: CaseProblemStripContent }) {
   const { title, text, strip } = content;
