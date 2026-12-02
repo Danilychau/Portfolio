@@ -130,7 +130,6 @@ export const idpayTopUp: CaseContent = {
         { text: "Ozon", weight: "medium" },
         " и ",
         { text: "Яндекс Маркете.", weight: "medium" },
-        " Вот что я сравнивал:",
       ],
     },
     insights: [
