@@ -598,6 +598,32 @@ export interface CaseSolutionRedesignContent {
     /** «Шторка выбора способа оплаты…» и её «До / Сейчас». */
     sheet: { text: RichText; comparison: BeforeAfterPair };
   };
+  /** «2. СБП»: онбординг, абзац про три шага, «Выбор банка», «Ввод суммы» и экран успеха. */
+  sbp: {
+    title: string;
+    text: RichText;
+    /** «Fullscreen»: телефон выступает вверх за рамку карточки. */
+    onboarding: PhoneCardShot;
+    stepsText: RichText;
+    steps: readonly PhoneCardShot[];
+    /** Карточка «Что дальше»: текст слева, справа телефон, обрезанный рамкой. */
+    success: {
+      title: string;
+      text: string;
+      image: MockupImage;
+      caption: string;
+    };
+  };
+}
+
+/**
+ * Телефон в карточке 550×488 (Figma 7530:4833): по центру, top — смещение
+ * от верха карточки в px (отрицательное — телефон выступает за рамку).
+ */
+export interface PhoneCardShot {
+  image: MockupImage;
+  top: number;
+  caption: string;
 }
 
 export type CaseSolutionContent =

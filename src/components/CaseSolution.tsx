@@ -1,5 +1,6 @@
 import { BeforeAfter } from "@/components/BeforeAfter";
 import { RichText } from "@/components/RichText";
+import { ScreenImage } from "@/components/ScreenImage";
 import { SectionTitle } from "@/components/SectionTitle";
 import { SolutionShot } from "@/components/SolutionShot";
 import type {
@@ -8,6 +9,8 @@ import type {
   CaseSolutionRedesignContent,
   CaseSolutionStepsContent,
   MockupImage,
+  PhoneCardShot,
+  RichText as RichTextValue,
 } from "@/data/types";
 
 /** Блок «Решение»: этапы idpay, пейвол МТС Музыки или редизайн idpay. Пополнение. */
@@ -24,33 +27,97 @@ export function CaseSolution({ content }: { content: CaseSolutionContent }) {
 
 /**
  * «Решение» idpay. Пополнение (Figma 7530:4801): заголовок Medium, через 24px —
- * «1. Структура страницы» и абзац (6px), затем через 40px друг от друга:
- * пара «До / Сейчас», абзац про шторку оплаты и вторая пара.
+ * две части через 40px. Внутри части всё тоже через 40px:
+ * «1. Структура страницы» — текст, пара «До / Сейчас», абзац про шторку, вторая пара;
+ * «2. СБП» — текст, онбординг, абзац про три шага, «Выбор банка», «Ввод суммы»
+ * и карточка «Что дальше». Заголовок части и абзац — через 6px.
  */
 function RedesignSolution({ content }: { content: CaseSolutionRedesignContent }) {
-  const { title, structure } = content;
+  const { title, structure, sbp } = content;
 
   return (
     <div className="flex flex-col gap-block-heading">
       <SectionTitle>{title}</SectionTitle>
 
       <div className="flex flex-col gap-solution-shots">
-        <div className="flex flex-col gap-solution-text">
-          <h3 className="text-body-medium">{structure.title}</h3>
-          <p className="text-body">
-            <RichText value={structure.text} />
-          </p>
-        </div>
-
+        <PartText title={structure.title} text={structure.text} />
         <BeforeAfter pair={structure.comparison} />
-
         <p className="text-body">
           <RichText value={structure.sheet.text} />
         </p>
-
         <BeforeAfter pair={structure.sheet.comparison} />
+
+        <PartText title={sbp.title} text={sbp.text} />
+        <PhoneCard shot={sbp.onboarding} />
+        <p className="text-body">
+          <RichText value={sbp.stepsText} />
+        </p>
+        {sbp.steps.map((shot) => (
+          <PhoneCard key={shot.image.src} shot={shot} />
+        ))}
+        <SuccessCard content={sbp.success} />
       </div>
     </div>
+  );
+}
+
+/** Заголовок части решения и абзац под ним через 6px. */
+function PartText({ title, text }: { title: string; text: RichTextValue }) {
+  return (
+    <div className="flex flex-col gap-solution-text">
+      <h3 className="text-body-medium">{title}</h3>
+      <p className="text-body">
+        <RichText value={text} />
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Карточка 550×488 с телефоном 286.67px (Figma 7530:4833): по центру,
+ * на shot.top от верха; что выходит за рамку — обрезано. Подпись через 16px.
+ */
+function PhoneCard({ shot }: { shot: PhoneCardShot }) {
+  return (
+    <figure className="flex flex-col gap-solution-caption">
+      <div className="relative h-solution-shot overflow-hidden rounded-card bg-surface">
+        <ScreenImage
+          image={shot.image}
+          className="absolute left-1/2 w-sbp-phone -translate-x-1/2"
+          // Положение телефона в карточке — как в макете.
+          style={{ top: shot.top }}
+        />
+      </div>
+      <figcaption className="text-center text-body text-muted">{shot.caption}</figcaption>
+    </figure>
+  );
+}
+
+/**
+ * Карточка «Что дальше» 550×400 (Figma 7530:4846): текст 267px слева (20/32),
+ * справа телефон, выступает вверх за рамку (−225px) и обрезан overflow-hidden.
+ * До sm телефон справа от текста не помещается: низ телефона идёт над текстом,
+ * по центру, срезанный верхней кромкой карточки (как у пейвола МТС Музыки).
+ */
+function SuccessCard({ content }: { content: CaseSolutionRedesignContent["sbp"]["success"] }) {
+  const { title, text, image, caption } = content;
+
+  return (
+    <figure className="flex flex-col gap-solution-caption">
+      <div className="relative flex flex-col overflow-hidden rounded-card bg-surface sm:h-sbp-success">
+        <div className="relative h-sbp-success-mobile sm:absolute sm:inset-0 sm:h-auto">
+          <ScreenImage
+            image={image}
+            className="absolute bottom-0 left-1/2 w-sbp-phone -translate-x-1/2 sm:top-sbp-success-top sm:bottom-auto sm:left-[calc(50%+var(--spacing-sbp-success-left))] sm:translate-x-0"
+          />
+        </div>
+        <div className="relative flex flex-col gap-2 px-5 pt-6 pb-8 sm:w-sbp-success-text sm:box-content sm:pt-8 sm:pr-0 sm:pb-0">
+          <h3 className="text-heading">{title}</h3>
+          <p className="text-body">{text}</p>
+        </div>
+      </div>
+      <figcaption className="text-center text-body text-muted">{caption}</figcaption>
+    </figure>
   );
 }
 

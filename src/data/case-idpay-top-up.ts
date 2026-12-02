@@ -39,6 +39,22 @@ function solutionScreen(name: string, alt: string): MockupImage {
 }
 
 /**
+ * Телефон «2. СБП» (Figma 7530:4834 и соседние): 286.67×592,
+ * исходник 1985×4096 → @2x/@3x/@4x, PNG и WebP q95.
+ */
+function sbpScreen(name: string, alt: string): MockupImage {
+  const base = `${ASSETS}/solution/${name}`;
+  return {
+    src: `${base}@2x.png`,
+    srcSet: `${base}@2x.png 2x, ${base}@3x.png 3x, ${base}@4x.png 4x`,
+    webpSrcSet: `${base}@2x.webp 2x, ${base}@3x.webp 3x, ${base}@4x.webp 4x`,
+    width: 286.671,
+    height: 591.5,
+    alt,
+  };
+}
+
+/**
  * Кейс «idpay. Пополнение счёта и СБП» (Figma 7530:4689).
  * Пока каркас: меню (Figma 7530:4874) и пустые разделы-заглушки.
  * Блоки добавляются по одному, по порядку макета.
@@ -232,6 +248,43 @@ export const idpayTopUp: CaseContent = {
             caption: "«Сейчас»",
           },
         ],
+      },
+    },
+    sbp: {
+      title: "2. СБП",
+      text: ["Новый способ пополнения. Полноэкранный онбординг знакомит с ним при первом открытии."],
+      onboarding: {
+        image: sbpScreen(
+          "sbp-fullscreen",
+          "Полноэкранный онбординг «Пополняйте счёт idpay через СБП» с кнопкой «На главную»",
+        ),
+        top: -137,
+        caption: "Fullscreen",
+      },
+      stepsText: ["Пополнение за три шага: выбор банка, ввод суммы, подтверждение в приложении банка."],
+      steps: [
+        {
+          image: sbpScreen("sbp-bank", "Шторка «Выберите банк»: поиск и список банков — Т-Банк, Сбербанк, Альфа Банк и другие"),
+          top: 32,
+          caption: "Выбор банка",
+        },
+        {
+          image: sbpScreen(
+            "sbp-amount",
+            "Экран «Пополнение»: откуда — Т-Банк, куда — счёт idpay, сумма перевода 45 000 ₽ и цифровая клавиатура",
+          ),
+          top: 32,
+          caption: "Ввод суммы",
+        },
+      ],
+      success: {
+        title: "Что дальше",
+        text: "пользователь переходит в приложение своего банка и подтверждает запрос на пополнение.",
+        image: sbpScreen(
+          "sbp-success",
+          "Экран успеха «Вы запросили деньги из Т-Банк» с кнопкой «Вернуться к переводу»",
+        ),
+        caption: "Success Screen",
       },
     },
   },

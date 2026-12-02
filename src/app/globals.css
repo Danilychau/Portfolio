@@ -349,6 +349,14 @@
   --spacing-before-after-top: 24px; /* top-before-after-top: телефон от верха карточки */
   --spacing-before-after-caption: 20px; /* gap-before-after-caption: карточка → подпись */
 
+  /* Блок «Решение» idpay. Пополнение, «2. СБП» (Figma 7530:4832–7530:4845) */
+  --spacing-sbp-phone: 286.671px; /* w-sbp-phone: телефон 286.67×592 */
+  --spacing-sbp-success: 400px; /* h-sbp-success: карточка «Что дальше» 550×400 */
+  --spacing-sbp-success-top: -225px; /* top-sbp-success-top: телефон выступает вверх за рамку */
+  --spacing-sbp-success-left: 43px; /* левый край телефона — 50% + 43px (в макете центр 50% + 186.34) */
+  --spacing-sbp-success-mobile: 368px; /* h-sbp-success-mobile: видимый низ телефона до sm */
+  --spacing-sbp-success-text: 267px; /* w-sbp-success-text: текст «Что дальше» слева */
+
   /* Блок «Решение» МТС Музыки (Figma 7525:4439) */
   --spacing-paywall: 24px; /* gap-paywall: заголовок → текст → карточки */
   --spacing-paywall-screen: 287px; /* w-paywall-screen: экран пейвола 287×592 */
