@@ -385,13 +385,23 @@ export interface CaseProblemStripContent {
 
 export type CaseProblemContent = CaseProblemCarouselContent | CaseProblemStripContent;
 
-/** Блок «Задача» (Figma 7499:3218): подзаголовок и маркированный список. */
-export interface CaseTaskContent {
+/** Блок «Задача» с подзаголовком и маркированным списком — idpay (Figma 7499:3218). */
+export interface CaseTaskLeadContent {
+  layout?: "lead";
   title: string;
   /** «Сократить потери на регистрации и идентификации:» */
   lead: string;
   items: readonly string[];
 }
+
+/** Блок «Задача»: только маркированный список — МТС Музыка (Figma 7525:4393). */
+export interface CaseTaskListContent {
+  layout: "list";
+  title: string;
+  items: readonly string[];
+}
+
+export type CaseTaskContent = CaseTaskLeadContent | CaseTaskListContent;
 
 /** Инсайт интервью: наблюдение и вывод из него (вывод начинается со «→»). */
 export interface CaseInsight {
