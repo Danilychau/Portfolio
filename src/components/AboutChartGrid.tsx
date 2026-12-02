@@ -1,5 +1,6 @@
 import { GrowthWave } from "@/components/GrowthWave";
 import { RichText } from "@/components/RichText";
+import { StatCard } from "@/components/StatCard";
 import type { CaseAboutChartGrid, CaseMetric } from "@/data/types";
 
 /**
@@ -40,18 +41,15 @@ function ChartCard({ title, text }: CaseAboutChartGrid["chart"]) {
   );
 }
 
-/** «~₽7 млн / выручки в год с нового paywall» (Figma 7525:4515). */
+/** «~₽7 млн / выручки в год с нового paywall» (Figma 7525:4515): число в 35px от верха. */
 function RevenueCard({ metric }: { metric: CaseMetric }) {
   return (
-    <div className="h-bento-stat overflow-hidden rounded-card bg-surface pt-[35px] pl-5">
-      <p className="w-fit bg-(image:--gradient-metric-revenue) bg-clip-text text-metric whitespace-nowrap text-transparent italic">
-        {metric.value}
-      </p>
-      {/* Подпись в 90px от верха: 35 + 46.98 + 8.02 */}
-      <p className="mt-[8.02px] w-[219.24px] max-w-[calc(100%-20px)] text-card-body">
-        <RichText value={metric.caption} />
-      </p>
-    </div>
+    <StatCard
+      metric={metric}
+      gradient="--gradient-metric-revenue"
+      className="h-bento-stat bg-surface pt-[35px]"
+      captionClassName="w-[219.24px]"
+    />
   );
 }
 

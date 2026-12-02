@@ -406,12 +406,15 @@ export type CaseTaskContent = CaseTaskLeadContent | CaseTaskListContent;
 /** Инсайт интервью: наблюдение и вывод из него (вывод начинается со «→»). */
 export interface CaseInsight {
   title: string;
+  /** Цитата участника перед наблюдением, «…» в кавычках-ёлочках. */
+  quote?: string;
   observation: string;
   conclusion: string;
 }
 
-/** Блок «Исследование» (Figma 7499:3008). */
-export interface CaseResearchContent {
+/** Блок «Исследование» idpay (Figma 7499:3008): карточки анализа и вывода, интервью. */
+export interface CaseResearchCardsContent {
+  layout?: "cards";
   title: string;
   /** Светлая карточка «Конкурентный анализ». */
   analysis: {
@@ -435,6 +438,24 @@ export interface CaseResearchContent {
   /** Итоговый вывод с маркерным выделением. */
   summary: string;
 }
+
+/**
+ * Блок «Исследование» МТС Музыки (Figma 7525:4401): две карточки-цифры,
+ * абзац об участниках, инсайты и итоговый вывод с маркером.
+ */
+export interface CaseResearchStatsContent {
+  layout: "stats";
+  title: string;
+  /** Светлая и тёмная карточки-цифры 271×143. */
+  stats: readonly [CaseMetric, CaseMetric];
+  /** Абзац Medium об участниках исследования. */
+  lead: string;
+  insights: readonly CaseInsight[];
+  /** Итоговый вывод с маркерным выделением. */
+  summary: string;
+}
+
+export type CaseResearchContent = CaseResearchCardsContent | CaseResearchStatsContent;
 
 /**
  * Экран в карточке 550×488 блока «Решение»: видимая часть телефона,

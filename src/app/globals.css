@@ -124,6 +124,29 @@
   --wave-white: #ffffff;
   --wave-accent: #6c4cc4;
   --wave-accent-end: #7b4fe0;
+
+  /* МТС Музыка «Пейволл», блок «Исследование» (Figma 7525:4401) */
+  /* Заливка цифр «6» и «~80%» (bg-clip-text), углы из макета */
+  --gradient-research-stat-light: linear-gradient(80.47deg, #9761d5 44.322%, #6c11d4 96.439%);
+  --gradient-research-stat-dark: linear-gradient(55.72deg, #9761d5 44.322%, #6c11d4 96.439%);
+  /* Тёмная карточка «~80%»: затемнение сверху и фиолетовое свечение в правом нижнем углу */
+  --research-stat-dark-bg:
+    linear-gradient(180deg, #171717 2.72%, rgb(23 23 23 / 0) 50%),
+    linear-gradient(171.56deg, rgb(151 97 213 / 0) 60.175%, #9761d5 121.72%),
+    var(--card-ink);
+  /*
+   * Маркер под итоговым выводом: два мазка из Figma на строку — плоский 17px
+   * (7525:4434) и наклонный (7525:4435, повёрнут на 0.76°, рамка 33.65px).
+   * Как у idpay, рисуется на inline-тексте с box-decoration-break: clone — на каждой
+   * строке по её длине. Рамка начинается на 9.15px выше строки, как у первой строки
+   * в макете; плоский мазок — в 15.15px от верха рамки (6px ниже верха строки),
+   * закрывает просвет в наклонном. SVG служат масками для сплошного цвета:
+   * фоном-картинкой на перекрытиях соседних строк остаются светлые швы.
+   */
+  --marker-violet: #8f52d4;
+  --research-marker-violet-mask:
+    url("/assets/images/cases/mts-music-paywall-research/marker-slant.svg") 0 0 / 100% 33.65px no-repeat,
+    url("/assets/images/cases/mts-music-paywall-research/marker-flat.svg") 0 15.15px / 100% 17px no-repeat;
 }
 
 @theme inline {
@@ -145,6 +168,7 @@
   --color-card-subtle: var(--card-subtle);
   --color-insight-rule: var(--insight-rule);
   --color-card-ink: var(--card-ink);
+  --color-marker-violet: var(--marker-violet);
 
   --font-sans: var(--font-inter);
 
@@ -242,6 +266,12 @@
   --spacing-marker-x: 9px; /* мазок маркера выходит за текст слева на 9px (-1.64% от 550) */
   --spacing-marker-top: 4.8px; /* поле над строкой: мазок начинается на 3.3px выше строки */
   --spacing-marker-bottom: 5.5px; /* поле под строкой: мазок заканчивается на 4px ниже строки */
+  --spacing-research-stat: 143px; /* h-research-stat: карточки «6» и «~80%» МТС Музыки */
+  --spacing-summary-violet-y: 6px; /* py-summary-violet-y: поля блока вывода МТС (52 = 6 + 40 + 6) */
+  --spacing-marker-violet-l: 6px; /* мазки начинаются на 6px левее текста (-1.09% от 550) */
+  --spacing-marker-violet-r: 10px; /* и заканчиваются примерно на 10px правее конца строки */
+  --spacing-marker-violet-top: 10.65px; /* рамка мазков: 9.15px над строкой (контентная область 17px) */
+  --spacing-marker-violet-bottom: 6px; /* и 4.5px под ней — итого 33.65px */
 
   /* Блок «Проблема» (Figma 7499:3281) */
   --spacing-problem: 40px; /* gap-problem: текст → карусель → воронка */
