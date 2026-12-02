@@ -1,3 +1,4 @@
+import { ResearchShotRow } from "@/components/ResearchShotRow";
 import { RichText } from "@/components/RichText";
 import { SectionTitle } from "@/components/SectionTitle";
 import { StatCard } from "@/components/StatCard";
@@ -55,12 +56,7 @@ function BenchmarksResearch({ content }: { content: CaseResearchBenchmarksConten
   );
 }
 
-/**
- * Инсайт бенчмарка: заголовок и абзац через 16px, через 32px — скриншоты
- * 177.856×165.839 через 8px (три ровно заполняют колонку 550). На светлой
- * подложке с полем 4.8px и скруглением 28.8px, сам кадр скруглён на 24px.
- * Уже колонки ряд листается горизонтально, скроллбар скрыт.
- */
+/** Инсайт бенчмарка: заголовок и абзац через 16px, через 32px — ряд скриншотов. */
 function BenchmarkInsight({ insight }: { insight: CaseBenchmarkInsight }) {
   return (
     <div className="flex flex-col gap-research-shots">
@@ -71,40 +67,7 @@ function BenchmarkInsight({ insight }: { insight: CaseBenchmarkInsight }) {
         </p>
       </div>
 
-      <div
-        role="region"
-        aria-label={insight.label}
-        tabIndex={0}
-        className="overflow-x-auto overscroll-x-contain [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground [&::-webkit-scrollbar]:hidden"
-      >
-        <ul className="flex gap-research-shot-gap">
-          {insight.shots.map((shot) => (
-            <li
-              key={shot.src}
-              className="h-research-shot-h w-research-shot-w shrink-0 rounded-research-shot bg-card p-research-shot-pad"
-            >
-              <picture>
-                {/* srcSet с описателями ширины (337w, 589w). Кадр ~168px, но sizes — 337px:
-                    двойной запас по плотности, на ретине и при увеличении страницы
-                    берётся полный кадр, мелкий текст на скриншотах остаётся чётким */}
-                {shot.webpSrcSet && <source type="image/webp" srcSet={shot.webpSrcSet} sizes="337px" />}
-                {/* Мимо next/image: точный кадр из макета, без оптимизатора */}
-                <img
-                  src={shot.src}
-                  srcSet={shot.srcSet}
-                  sizes="337px"
-                  width={shot.width}
-                  height={shot.height}
-                  alt={shot.alt}
-                  loading="lazy"
-                  decoding="async"
-                  className="block size-full rounded-research-shot-inner"
-                />
-              </picture>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <ResearchShotRow label={insight.label} shots={insight.shots} />
     </div>
   );
 }
