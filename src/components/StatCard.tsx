@@ -25,8 +25,13 @@ export function StatCard({
 }) {
   return (
     <div className={`overflow-hidden rounded-card pl-5 ${tone === "dark" ? "text-on-dark" : ""} ${className}`}>
+      {/*
+        Курсив выступает за ширину строки справа, а bg-clip-text красит только
+        бокс элемента — хвост «6» или «%» обрезался бы. Поле справа расширяет
+        заливку, такой же отрицательный отступ оставляет вёрстку на месте.
+      */}
       <p
-        className="w-fit bg-clip-text text-metric whitespace-nowrap text-transparent italic"
+        className="-mr-metric-overhang w-fit bg-clip-text pr-metric-overhang text-metric whitespace-nowrap text-transparent italic"
         style={{ backgroundImage: `var(${gradient})` }}
       >
         {metric.value}

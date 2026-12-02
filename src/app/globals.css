@@ -266,6 +266,7 @@
   --spacing-marker-x: 9px; /* мазок маркера выходит за текст слева на 9px (-1.64% от 550) */
   --spacing-marker-top: 4.8px; /* поле над строкой: мазок начинается на 3.3px выше строки */
   --spacing-marker-bottom: 5.5px; /* поле под строкой: мазок заканчивается на 4px ниже строки */
+  --spacing-metric-overhang: 0.15em; /* pr/-mr-metric-overhang: место под выступ курсива у цифр с bg-clip-text */
   --spacing-research-stat: 143px; /* h-research-stat: карточки «6» и «~80%» МТС Музыки */
   --spacing-summary-violet-y: 6px; /* py-summary-violet-y: поля блока вывода МТС (52 = 6 + 40 + 6) */
   --spacing-marker-violet-l: 6px; /* мазки начинаются на 6px левее текста (-1.09% от 550) */
