@@ -1,12 +1,37 @@
 import { ProblemCarousel } from "@/components/ProblemCarousel";
+import { ScreenStrip } from "@/components/ScreenStrip";
 import { SectionTitle } from "@/components/SectionTitle";
-import type { CaseProblemContent } from "@/data/types";
+import type { CaseProblemCarouselContent, CaseProblemContent, CaseProblemStripContent } from "@/data/types";
+
+/** Блок «Проблема»: у idpay — карусель и воронка, у МТС Музыки — лента экранов. */
+export function CaseProblem({ content }: { content: CaseProblemContent }) {
+  return content.layout === "strip" ? <StripProblem content={content} /> : <CarouselProblem content={content} />;
+}
 
 /**
- * Блок «Проблема» (Figma 7499:3281): тезис и абзац, карусель экранов,
+ * МТС Музыка (Figma 7525:4687): абзац 14/20 Medium и через 40px лента экранов
+ * на подложке со своим скроллбаром.
+ */
+function StripProblem({ content }: { content: CaseProblemStripContent }) {
+  const { title, text, strip } = content;
+
+  return (
+    <div className="flex flex-col gap-block-heading">
+      <SectionTitle>{title}</SectionTitle>
+
+      <div className="flex flex-col gap-problem">
+        <p className="text-body-medium">{text}</p>
+        <ScreenStrip {...strip} />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * idpay (Figma 7499:3281): тезис и абзац, карусель экранов,
  * таблица «Воронка потерь». Между частями 40px.
  */
-export function CaseProblem({ content }: { content: CaseProblemContent }) {
+function CarouselProblem({ content }: { content: CaseProblemCarouselContent }) {
   const { title, lead, text, carousel, funnel } = content;
 
   return (
@@ -39,7 +64,7 @@ export function CaseProblem({ content }: { content: CaseProblemContent }) {
  * из них 16px — зазор слева), числа справа и tabular-nums, заголовки
  * 13px («Доля от потерь» переносится в две строки), строки свободнее.
  */
-function FunnelTable({ funnel }: { funnel: CaseProblemContent["funnel"] }) {
+function FunnelTable({ funnel }: { funnel: CaseProblemCarouselContent["funnel"] }) {
   const [reason, people, share] = funnel.columns;
   const row = "border-b-(length:--spacing-hairline) border-divider";
   const cell = "p-0 text-left align-top";

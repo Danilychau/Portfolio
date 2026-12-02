@@ -338,8 +338,9 @@ export interface CaseFunnelRow {
   share: string;
 }
 
-/** Блок «Проблема» (Figma 7499:3281). */
-export interface CaseProblemContent {
+/** Блок «Проблема» с каруселью и воронкой — idpay (Figma 7499:3281). */
+export interface CaseProblemCarouselContent {
+  layout?: "carousel";
   title: string;
   /** Заголовок-тезис над абзацем, 14/20 Medium. */
   lead: string;
@@ -361,6 +362,28 @@ export interface CaseProblemContent {
     total: { label: string; people: string };
   };
 }
+
+/**
+ * Лента экранов на подложке со своим скроллбаром — МТС Музыка (Figma 7525:4675).
+ * Экраны 175×362 через 13px, под ними трек скроллбара и подпись.
+ */
+export interface CaseScreenStrip {
+  /** Подпись области ленты для скринридеров. */
+  label: string;
+  screens: readonly MockupImage[];
+  /** Подпись под лентой по центру: «До». */
+  caption: string;
+}
+
+/** Блок «Проблема»: абзац и лента экранов — МТС Музыка (Figma 7525:4687). */
+export interface CaseProblemStripContent {
+  layout: "strip";
+  title: string;
+  text: string;
+  strip: CaseScreenStrip;
+}
+
+export type CaseProblemContent = CaseProblemCarouselContent | CaseProblemStripContent;
 
 /** Блок «Задача» (Figma 7499:3218): подзаголовок и маркированный список. */
 export interface CaseTaskContent {

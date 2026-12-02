@@ -31,6 +31,9 @@
   --indicator: #d9d9d9;
   /* Активная точка карусели 30×8 */
   --gradient-indicator: linear-gradient(90deg, #a8d4ff 0%, #765cff 50%, #fff5a8 100%);
+  /* Свой скроллбар ленты экранов «Проблема» МТС Музыки: трек 4px и ползунок */
+  --scrollbar-track: rgb(17 17 17 / 0.06);
+  --scrollbar-thumb: #b4b4b4;
 
   /* Градиентная обводка превью и блоков (рисуется псевдоэлементом с маской) */
   --gradient-edge-fade: radial-gradient(rgb(0 0 0 / 0.61), rgb(0 0 0 / 0));
@@ -137,6 +140,8 @@
   --color-divider: var(--divider);
   --color-rule: var(--rule);
   --color-indicator: var(--indicator);
+  --color-scrollbar-track: var(--scrollbar-track);
+  --color-scrollbar-thumb: var(--scrollbar-thumb);
   --color-control: var(--control);
   --color-card: var(--card);
   --color-card-dark: var(--card-dark);
@@ -262,6 +267,11 @@
   --spacing-funnel-total-mobile: 20px; /* pt-funnel-total-mobile: разделитель → «Итого» */
   --spacing-indicator: 8px; /* size-indicator: точка 8×8, высота активной */
   --spacing-indicator-active: 30px; /* w-indicator-active: активная точка 30×8 */
+
+  /* Блок «Проблема» МТС Музыки (Figma 7525:4687): лента экранов на подложке */
+  --spacing-strip-pad: 24px; /* p-strip-pad: подложка → лента, трек, подпись */
+  --spacing-strip-gap: 16px; /* gap-strip-gap: экраны → трек → «До» (в макете экраны → подпись 16px) */
+  --spacing-strip-track: 4px; /* h-strip-track: высота трека и ползунка */
 
   /* Блок «Решение: три этапа» (Figma 7499:3243) */
   --spacing-solution: 56px; /* gap-solution: между этапами */

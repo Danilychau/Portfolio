@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type { CaseProblemContent } from "@/data/types";
+import type { CaseProblemCarouselContent } from "@/data/types";
 
-type ProblemCarouselProps = CaseProblemContent["carousel"];
+type ProblemCarouselProps = CaseProblemCarouselContent["carousel"];
 
 /** Допуск, px: дробные scrollLeft и субпиксельные ширины не дают ровно 0 или max. */
 const EDGE_TOLERANCE = 2;
