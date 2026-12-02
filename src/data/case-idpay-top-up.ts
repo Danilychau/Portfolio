@@ -1,7 +1,23 @@
-import type { CaseContent } from "./types";
+import type { CaseContent, MockupImage } from "./types";
 
 /** Картинки и иконки кейса, экспорт из Figma. */
 const ASSETS = "/cases/idpay-top-up";
+
+/**
+ * Скриншот бенчмарка в «Исследовании» (Figma 7530:4776, 7530:4786):
+ * видимый в макете кадр 168.242×156.225, вырезан из исходника, @2x/@3x.
+ */
+function researchShot(name: string, alt: string): MockupImage {
+  const base = `${ASSETS}/research/${name}`;
+  return {
+    src: `${base}@2x.png`,
+    srcSet: `${base}@2x.png 2x, ${base}@3x.png 3x`,
+    webpSrcSet: `${base}@2x.webp 2x, ${base}@3x.webp 3x`,
+    width: 168.242,
+    height: 156.225,
+    alt,
+  };
+}
 
 /**
  * Кейс «idpay. Пополнение счёта и СБП» (Figma 7530:4689).
@@ -95,5 +111,62 @@ export const idpayTopUp: CaseContent = {
       "Выделить «счет idpay» меткой «Рекомендуем».",
       "Отрисовать Fullscreen-экран для пользователей в первой сессии.",
     ],
+  },
+
+  // Figma 7530:4763
+  research: {
+    layout: "benchmarks",
+    title: "Исследование",
+    benchmarks: {
+      title: "Бенчмарки",
+      text: [
+        "Задача пришла от бизнеса, и я начал с бенчмарка: разобрал, как устроены пополнение и оплата в ",
+        { text: "Мегамаркете", weight: "medium" },
+        ", ",
+        { text: "Яндекс Лавке", weight: "medium" },
+        ", ",
+        { text: "Wildberries", weight: "medium" },
+        ", ",
+        { text: "Ozon", weight: "medium" },
+        " и ",
+        { text: "Яндекс Маркете.", weight: "medium" },
+        " Вот что я сравнивал:",
+      ],
+    },
+    insights: [
+      {
+        title: "Инсайт 1. Пополнение там, где оно нужно",
+        text: [
+          { text: "Я.Лавка, Озон:", weight: "medium" },
+          " способы оплаты в одном ряду, СБП среди них. Если на карте не хватает денег, экран сразу показывает сумму (262 ₽) и кнопку «Пополнить».",
+        ],
+        label: "Скриншоты Яндекс Лавки и Ozon",
+        shots: [
+          researchShot(
+            "insight-1-yandex-lavka",
+            "Яндекс Лавка: способы оплаты в одном ряду и плашка «На карте не хватает 247 ₽» с кнопкой «Пополнить»",
+          ),
+          researchShot(
+            "insight-1-ozon",
+            "Ozon: плашка «Не хватает 436 ₽ в Ozon Банке» и кнопка «Пополнить и оплатить»",
+          ),
+        ],
+      },
+      {
+        title: "Инсайт 2. Шаги до пополнения",
+        text: [
+          { text: "Я.Лавка:", weight: "medium" },
+          " 3 экрана до платежа. Недостающая для оплаты сумма подставляется заранее.",
+        ],
+        label: "Три шага пополнения в Яндекс Лавке",
+        shots: [
+          researchShot("insight-2-source", "Яндекс Лавка, шаг 1: выбор источника — счёт или карта другого банка"),
+          researchShot("insight-2-amount", "Яндекс Лавка, шаг 2: экран «Пополнение» с подставленной суммой 262 ₽"),
+          researchShot("insight-2-processing", "Яндекс Лавка, шаг 3: «Обрабатываем платёж» на 10 ₽"),
+        ],
+      },
+    ],
+    summary:
+      "Бенчмарки показали, что в Яндекс Лавке и Ozon пополнение встроено прямо в момент оплаты: если денег не хватает, пользователь сразу видит нужную сумму и кнопку «Пополнить».",
   },
 };

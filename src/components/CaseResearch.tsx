@@ -2,15 +2,107 @@ import { RichText } from "@/components/RichText";
 import { SectionTitle } from "@/components/SectionTitle";
 import { StatCard } from "@/components/StatCard";
 import type {
+  CaseBenchmarkInsight,
   CaseInsight,
+  CaseResearchBenchmarksContent,
   CaseResearchCardsContent,
   CaseResearchContent,
   CaseResearchStatsContent,
 } from "@/data/types";
 
-/** Блок «Исследование»: вариант idpay с карточками анализа или МТС Музыки с цифрами. */
+/**
+ * Блок «Исследование»: idpay — карточки анализа, МТС Музыка — цифры,
+ * idpay. Пополнение — бенчмарки со скриншотами.
+ */
 export function CaseResearch({ content }: { content: CaseResearchContent }) {
-  return content.layout === "stats" ? <StatsResearch content={content} /> : <CardsResearch content={content} />;
+  switch (content.layout) {
+    case "stats":
+      return <StatsResearch content={content} />;
+    case "benchmarks":
+      return <BenchmarksResearch content={content} />;
+    default:
+      return <CardsResearch content={content} />;
+  }
+}
+
+/**
+ * «Исследование» idpay. Пополнение (Figma 7530:4763): заголовок Medium,
+ * через 22px — «Бенчмарки», два инсайта со скриншотами и итоговый вывод
+ * с маркером. Между частями 40px.
+ */
+function BenchmarksResearch({ content }: { content: CaseResearchBenchmarksContent }) {
+  const { title, benchmarks, insights, summary } = content;
+
+  return (
+    <div className="flex flex-col gap-research-heading">
+      <SectionTitle>{title}</SectionTitle>
+
+      <div className="flex flex-col gap-research">
+        <div className="flex flex-col gap-research-text">
+          <h3 className="text-body-medium">{benchmarks.title}</h3>
+          <p className="text-body">
+            <RichText value={benchmarks.text} />
+          </p>
+        </div>
+
+        {insights.map((insight) => (
+          <BenchmarkInsight key={insight.title} insight={insight} />
+        ))}
+
+        <Summary text={summary} />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Инсайт бенчмарка: заголовок и абзац через 16px, через 32px — скриншоты
+ * 177.856×165.839 через 8px (три ровно заполняют колонку 550). На светлой
+ * подложке с полем 4.8px и скруглением 28.8px, сам кадр скруглён на 24px.
+ * Уже колонки ряд листается горизонтально, скроллбар скрыт.
+ */
+function BenchmarkInsight({ insight }: { insight: CaseBenchmarkInsight }) {
+  return (
+    <div className="flex flex-col gap-research-shots">
+      <div className="flex flex-col gap-insight">
+        <h3 className="text-body-medium">{insight.title}</h3>
+        <p className="text-body">
+          <RichText value={insight.text} />
+        </p>
+      </div>
+
+      <div
+        role="region"
+        aria-label={insight.label}
+        tabIndex={0}
+        className="overflow-x-auto overscroll-x-contain [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground [&::-webkit-scrollbar]:hidden"
+      >
+        <ul className="flex gap-research-shot-gap">
+          {insight.shots.map((shot) => (
+            <li
+              key={shot.src}
+              className="h-research-shot-h w-research-shot-w shrink-0 rounded-research-shot bg-card p-research-shot-pad"
+            >
+              <picture>
+                {shot.webpSrcSet && <source type="image/webp" srcSet={shot.webpSrcSet} />}
+                {/* Мимо next/image: точный кадр из макета, без оптимизатора */}
+                <img
+                  src={shot.src}
+                  srcSet={shot.srcSet}
+                  width={shot.width}
+                  height={shot.height}
+                  alt={shot.alt}
+                  loading="lazy"
+                  decoding="async"
+                  className="block size-full rounded-research-shot-inner"
+                />
+              </picture>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
 }
 
 /**
@@ -158,7 +250,8 @@ function Insight({ insight }: { insight: CaseInsight }) {
  * Мазки — фон inline-текста с box-decoration-break: clone: на каждой строке
  * свои, по её длине, с выходом за края текста (поле + такой же отрицательный
  * отступ, чтобы сам текст остался на месте).
- * accent — idpay (Figma 7499:3069): два мазка #765CFF, 9px влево.
+ * accent — idpay (Figma 7499:3069) и idpay. Пополнение (Figma 7530:4793):
+ * два мазка #765CFF, 9px влево.
  * violet — МТС Музыка (Figma 7525:4433): плоский и наклонный мазки #8F52D4.
  */
 function Summary({ text, variant = "accent" }: { text: string; variant?: "accent" | "violet" }) {

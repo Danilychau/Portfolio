@@ -494,7 +494,33 @@ export interface CaseResearchStatsContent {
   summary: string;
 }
 
-export type CaseResearchContent = CaseResearchCardsContent | CaseResearchStatsContent;
+/** Инсайт бенчмарка: заголовок, абзац и ряд скриншотов 177.856×165.839. */
+export interface CaseBenchmarkInsight {
+  title: string;
+  text: RichText;
+  /** Подпись ряда скриншотов для скринридеров (ряд листается на узких экранах). */
+  label: string;
+  /** Кадры @2x/@3x (PNG + WebP); width/height — размер кадра в макете. */
+  shots: readonly MockupImage[];
+}
+
+/**
+ * Блок «Исследование» idpay. Пополнение (Figma 7530:4763): бенчмарки,
+ * инсайты со скриншотами и итоговый вывод с маркером.
+ */
+export interface CaseResearchBenchmarksContent {
+  layout: "benchmarks";
+  title: string;
+  benchmarks: { title: string; text: RichText };
+  insights: readonly CaseBenchmarkInsight[];
+  /** Итоговый вывод с маркерным выделением. */
+  summary: string;
+}
+
+export type CaseResearchContent =
+  | CaseResearchCardsContent
+  | CaseResearchStatsContent
+  | CaseResearchBenchmarksContent;
 
 /**
  * Экран в карточке 550×488 блока «Решение»: видимая часть телефона,

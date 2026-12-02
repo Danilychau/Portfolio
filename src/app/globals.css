@@ -305,6 +305,14 @@
   --spacing-marker-violet-top: 10.65px; /* рамка мазков: 9.15px над строкой (контентная область 17px) */
   --spacing-marker-violet-bottom: 6px; /* и 4.5px под ней — итого 33.65px */
 
+  /* «Исследование» idpay. Пополнение (Figma 7530:4763) */
+  --spacing-research-heading: 22px; /* gap-research-heading: заголовок блока → контент */
+  --spacing-research-shots: 32px; /* gap-research-shots: текст инсайта → скриншоты */
+  --spacing-research-shot-gap: 8px; /* gap-research-shot-gap: между скриншотами */
+  --spacing-research-shot-w: 177.856px; /* w-research-shot-w: карточка скриншота 177.856×165.839 */
+  --spacing-research-shot-h: 165.839px; /* h-research-shot-h */
+  --spacing-research-shot-pad: 4.807px; /* p-research-shot-pad: поле подложки вокруг скриншота */
+
   /* Блок «Проблема» (Figma 7499:3281) */
   --spacing-problem: 40px; /* gap-problem: текст → карусель → воронка */
   --spacing-problem-text: 16px; /* gap-problem-text: тезис → абзац */
@@ -380,6 +388,8 @@
   --radius-pill: 100px; /* плашка заголовка «Кейсы» */
   --radius-button: 13.333px; /* кнопки-иконки 32×32 в шапке */
   --radius-card: 28px; /* карточки и плашки с метриками на странице кейса */
+  --radius-research-shot: 28.842px; /* подложка скриншота в «Исследовании» idpay. Пополнение */
+  --radius-research-shot-inner: 24px; /* сам скриншот внутри подложки */
   --radius-indicator: 4px; /* точки карусели */
 
   /*
