@@ -1,5 +1,7 @@
+import { Suspense } from "react";
+
 import { CaseNav } from "@/components/CaseNav";
-import { caseNav } from "@/data/case-page";
+import { getCaseNav } from "@/data/case-page";
 
 /**
  * Каркас внутренней страницы кейса (Figma 7499:2999).
@@ -11,12 +13,17 @@ import { caseNav } from "@/data/case-page";
  * Колонка стоит по центру, как на главной, а меню не наезжает на неё.
  * Меню липкое: top-page-top держит его в 80px от верха окна — там же,
  * где оно стоит в начале страницы (Figma: nav y=80).
+ * Пункты меню — свои у каждого кейса (getCaseNav). params читаются
+ * внутри <Suspense>, как на странице; для slug из generateStaticParams
+ * меню всё равно попадает в статический HTML.
  */
-export default function CaseLayout({ children }: LayoutProps<"/cases/[slug]">) {
+export default function CaseLayout({ children, params }: LayoutProps<"/cases/[slug]">) {
   return (
     <div className="flex flex-1 justify-center bg-background px-page-gutter pt-page-top pb-page-bottom lg:grid lg:grid-cols-case-page lg:items-start lg:px-0">
       <aside data-slot="case-nav" className="hidden lg:sticky lg:top-page-top lg:ml-nav-offset lg:block lg:w-nav">
-        <CaseNav nav={caseNav} />
+        <Suspense fallback={null}>
+          <Nav params={params} />
+        </Suspense>
       </aside>
 
       <main data-slot="case-content" className="w-full max-w-column">
@@ -24,4 +31,9 @@ export default function CaseLayout({ children }: LayoutProps<"/cases/[slug]">) {
       </main>
     </div>
   );
+}
+
+async function Nav({ params }: Pick<LayoutProps<"/cases/[slug]">, "params">) {
+  const { slug } = await params;
+  return <CaseNav nav={getCaseNav(slug)} />;
 }

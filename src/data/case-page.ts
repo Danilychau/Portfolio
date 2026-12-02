@@ -1,11 +1,12 @@
 import { idpayOnboarding } from "./case-idpay";
+import { idpayTopUp } from "./case-idpay-top-up";
 import { mtsMusicPaywall } from "./case-mts-music";
 import { TELEGRAM_URL } from "./portfolio";
 import type { CaseContactsContent, CaseContent, CaseNavContent } from "./types";
 
 /**
  * Боковое меню страницы кейса (Figma 7499:3230).
- * Разделы общие для всех кейсов; порядок — как в макете и на странице.
+ * Разделы по умолчанию; кейс может задать свои (CaseContent.sections).
  */
 export const caseNav: CaseNavContent = {
   back: { label: "Назад", href: "/" },
@@ -29,5 +30,15 @@ export const caseContacts: CaseContactsContent = {
   ],
 };
 
-/** Контент страниц кейсов: idpay «Онбординг» и МТС Музыка «Пейволл» (в работе). */
-export const caseContents: readonly CaseContent[] = [idpayOnboarding, mtsMusicPaywall];
+/** Контент страниц кейсов: idpay «Онбординг», МТС Музыка «Пейволл» и idpay «Пополнение и СБП» (каркас). */
+export const caseContents: readonly CaseContent[] = [idpayOnboarding, mtsMusicPaywall, idpayTopUp];
+
+/** Контент кейса по slug. */
+export const getCaseContent = (slug: string): CaseContent | undefined =>
+  caseContents.find((item) => item.slug === slug);
+
+/** Меню кейса: «← Назад» общее, пункты — свои у кейса или общие caseNav.sections. */
+export const getCaseNav = (slug: string): CaseNavContent => ({
+  back: caseNav.back,
+  sections: getCaseContent(slug)?.sections ?? caseNav.sections,
+});

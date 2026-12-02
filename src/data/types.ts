@@ -210,6 +210,8 @@ export interface SectionHeading {
 /** Якорь раздела кейса — id секции на странице и в боковом меню. */
 export type CaseSectionId =
   | "product"
+  /** «О продукте» в кейсах с новым макетом (idpay «Пополнение и СБП»); у старых — "product". */
+  | "info"
   | "context"
   | "problem"
   | "task"
@@ -538,6 +540,11 @@ export interface CaseContactsContent {
 export interface CaseContent {
   /** slug из src/data/cases.ts */
   slug: string;
+  /**
+   * Пункты бокового меню и порядок разделов на странице. Не задано —
+   * общий список caseNav.sections (src/data/case-page.ts).
+   */
+  sections?: readonly CaseSectionLink[];
   /** Блок «О продукте» (Figma 7499:3091). */
   about?: CaseAboutContent;
   /** Блок «Контекст» (Figma 7499:3002). */

@@ -6,13 +6,14 @@ import { CaseContext } from "@/components/CaseContext";
 import { CaseProblem } from "@/components/CaseProblem";
 import { CaseResearch } from "@/components/CaseResearch";
 import { CaseResult } from "@/components/CaseResult";
+import { CaseSectionStub } from "@/components/CaseSectionStub";
 import { CaseSolution } from "@/components/CaseSolution";
 import { CaseTask } from "@/components/CaseTask";
 import { Footer } from "@/components/Footer";
 import { cases } from "@/data/cases";
-import { caseContacts, caseContents, caseNav } from "@/data/case-page";
+import { caseContacts, getCaseContent, getCaseNav } from "@/data/case-page";
 import { profile } from "@/data/portfolio";
-import type { CaseSectionId } from "@/data/types";
+import type { CaseContent, CaseSectionLink } from "@/data/types";
 
 export function generateStaticParams() {
   return cases.map(({ slug }) => ({ slug }));
@@ -20,9 +21,10 @@ export function generateStaticParams() {
 
 /**
  * Разделы кейса друг за другом, шаг gap-block 56px (Figma 7499:2999).
- * Блоки берутся из caseContents по slug; блок, которого у кейса ещё нет, не выводится
- * (idpay сверстан целиком, МТС Музыка — по блокам). После них — «Контакты»
- * и футер с живым временем, как на главной.
+ * Состав и порядок разделов — пункты меню кейса (getCaseNav), блоки — из
+ * caseContents по slug. Блок, которого у кейса ещё нет, выводится заглушкой
+ * (CaseSectionStub), чтобы якорь и scroll-spy уже работали.
+ * После разделов — «Контакты» (#contacts) и футер с живым временем, как на главной.
  * id секций — якоря бокового меню; scroll-mt-page-top ставит раздел
  * после перехода по якорю в 80px от верха — на уровень меню.
  *
@@ -35,17 +37,12 @@ export default function CasePage({ params }: PageProps<"/cases/[slug]">) {
   return (
     <div className="flex flex-col gap-footer">
       <div className="flex flex-col gap-block">
-        {caseNav.sections.map(({ id }) => (
-          // empty:hidden — блок, которого у кейса ещё нет, не оставляет пустой шаг gap-block.
-          <section key={id} id={id} data-slot={`case-${id}`} className="scroll-mt-page-top empty:hidden">
-            <Suspense fallback={null}>
-              <Section id={id} params={params} />
-            </Suspense>
-          </section>
-        ))}
+        <Suspense fallback={null}>
+          <Sections params={params} />
+        </Suspense>
 
         {/* Контакты (Figma 7499:3088): через gap-block 56px после «Результата» */}
-        <div data-slot="case-contacts">
+        <div id="contacts" data-slot="case-contacts" className="scroll-mt-page-top">
           <CaseContacts content={caseContacts} />
         </div>
       </div>
@@ -57,29 +54,45 @@ export default function CasePage({ params }: PageProps<"/cases/[slug]">) {
   );
 }
 
-/** Блок кейса по якорю. Нет контента для блока — ничего не выводит. */
-async function Section({
-  id,
-  params,
-}: { id: CaseSectionId } & Pick<PageProps<"/cases/[slug]">, "params">) {
+/** Разделы кейса в порядке его меню. */
+async function Sections({ params }: Pick<PageProps<"/cases/[slug]">, "params">) {
   const { slug } = await params;
-  const content = caseContents.find((item) => item.slug === slug);
-  if (!content) return null;
+  const content = getCaseContent(slug);
 
-  switch (id) {
-    case "product":
-      return content.about ? <CaseAbout content={content.about} /> : null;
-    case "context":
-      return content.context ? <CaseContext content={content.context} /> : null;
-    case "problem":
-      return content.problem ? <CaseProblem content={content.problem} /> : null;
-    case "task":
-      return content.task ? <CaseTask content={content.task} /> : null;
-    case "research":
-      return content.research ? <CaseResearch content={content.research} /> : null;
-    case "solution":
-      return content.solution ? <CaseSolution content={content.solution} /> : null;
-    case "result":
-      return content.result ? <CaseResult content={content.result} /> : null;
-  }
+  return getCaseNav(slug).sections.map((section) => (
+    // empty:hidden — у неизвестного slug секция пустая и не оставляет пустой шаг gap-block.
+    <section
+      key={section.id}
+      id={section.id}
+      data-slot={`case-${section.id}`}
+      className="scroll-mt-page-top empty:hidden"
+    >
+      {content ? <Section section={section} content={content} /> : null}
+    </section>
+  ));
+}
+
+/** Блок кейса по якорю; блока ещё нет — заглушка. */
+function Section({ section, content }: { section: CaseSectionLink; content: CaseContent }) {
+  const block = (() => {
+    switch (section.id) {
+      case "product":
+      case "info":
+        return content.about ? <CaseAbout content={content.about} /> : null;
+      case "context":
+        return content.context ? <CaseContext content={content.context} /> : null;
+      case "problem":
+        return content.problem ? <CaseProblem content={content.problem} /> : null;
+      case "task":
+        return content.task ? <CaseTask content={content.task} /> : null;
+      case "research":
+        return content.research ? <CaseResearch content={content.research} /> : null;
+      case "solution":
+        return content.solution ? <CaseSolution content={content.solution} /> : null;
+      case "result":
+        return content.result ? <CaseResult content={content.result} /> : null;
+    }
+  })();
+
+  return block ?? <CaseSectionStub label={section.label} />;
 }
