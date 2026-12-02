@@ -1,6 +1,10 @@
 <svg width="247" height="73.0004" viewBox="0 0 247 73.0004" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path id="Vector 437" d="M2.00041 71C2.00041 71 20.9453 63.9048 34.8652 62.6808C51.1168 61.2518 60.5938 68.3936 76.693 66.5957C98.6029 64.1489 103.662 51.3696 127.484 50.9361C143.462 50.6453 154.43 56.9239 171.304 54.851C203.173 50.9361 220.302 2.39149 245 2" stroke-width="3" stroke-linecap="round" stroke="url(#paint0_linear_0_4)"/>
+<!-- Layer blur 0.2 (как в Figma): stdDeviation = радиус / 2 -->
+<path id="Vector 437" filter="url(#line_blur)" d="M2.00041 71C2.00041 71 20.9453 63.9048 34.8652 62.6808C51.1168 61.2518 60.5938 68.3936 76.693 66.5957C98.6029 64.1489 103.662 51.3696 127.484 50.9361C143.462 50.6453 154.43 56.9239 171.304 54.851C203.173 50.9361 220.302 2.39149 245 2" stroke-width="3" stroke-linecap="round" stroke="url(#paint0_linear_0_4)"/>
 <defs>
+<filter id="line_blur" x="0" y="0" width="247" height="73.0004" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feGaussianBlur stdDeviation="0.1"/>
+</filter>
 <linearGradient id="paint0_linear_0_4" x1="245" y1="-6.83883" x2="93.2315" y2="149.414" gradientUnits="userSpaceOnUse">
 <stop stop-color="#5E02C5"/>
 <stop offset="0.519163" stop-color="white"/>
