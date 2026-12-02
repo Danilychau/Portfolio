@@ -40,10 +40,10 @@ export const idpayTopUp: CaseContent = {
         title: "СБП",
         text: "новый способ пополнения",
         phone: {
-          // Figma 7530:4732 img_phone 246.586×501, исходник 2016×4096 → @2x/@3x
+          // Figma 7530:4732 img_phone 246.586×501, исходник 2016×4096 → @2x/@3x/@4x
           src: `${ASSETS}/phone@2x.png`,
-          srcSet: `${ASSETS}/phone@2x.png 2x, ${ASSETS}/phone@3x.png 3x`,
-          webpSrcSet: `${ASSETS}/phone@2x.webp 2x, ${ASSETS}/phone@3x.webp 3x`,
+          srcSet: `${ASSETS}/phone@2x.png 2x, ${ASSETS}/phone@3x.png 3x, ${ASSETS}/phone@4x.png 4x`,
+          webpSrcSet: `${ASSETS}/phone@2x.webp 2x, ${ASSETS}/phone@3x.webp 3x, ${ASSETS}/phone@4x.webp 4x`,
           width: 246.586,
           height: 501,
           alt: "Экран перевода в приложении idpay с кнопкой «Пополнить через СБП»",

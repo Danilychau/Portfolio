@@ -54,10 +54,10 @@ function PhoneCard({ title, text, phone, account }: CaseAboutPhoneGrid["hero"]) 
 
       <AccountSheet {...account} />
 
-      {/* Заголовок в 24px сверху и 20px слева, подзаголовок через 8px */}
+      {/* Заголовок в 24px сверху и 20px слева, подзаголовок 14/20 через 8px */}
       <div className="relative box-content w-[228px] pt-6 pl-5">
         <p className="text-card-headline text-on-dark italic">{title}</p>
-        <p className="mt-2 w-[217px] text-card-lead text-on-dark-muted">{text}</p>
+        <p className="mt-2 w-[217px] text-card-body text-on-dark-muted">{text}</p>
       </div>
     </div>
   );
