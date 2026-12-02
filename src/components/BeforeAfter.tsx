@@ -25,6 +25,7 @@ function Shot({ shot }: { shot: BeforeAfterShot }) {
       <div className="relative h-before-after overflow-hidden rounded-card bg-surface">
         <ScreenImage
           image={image}
+          sizes="448px"
           className="absolute top-before-after-top left-1/2 w-before-after-screen -translate-x-1/2"
         />
       </div>

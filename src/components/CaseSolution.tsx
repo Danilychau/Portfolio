@@ -83,6 +83,7 @@ function PhoneCard({ shot }: { shot: PhoneCardShot }) {
       <div className="relative h-solution-shot overflow-hidden rounded-card bg-surface">
         <ScreenImage
           image={shot.image}
+          sizes="574px"
           className="absolute left-1/2 w-sbp-phone -translate-x-1/2"
           // Положение телефона в карточке — как в макете.
           style={{ top: shot.top }}
@@ -108,6 +109,7 @@ function SuccessCard({ content }: { content: CaseSolutionRedesignContent["sbp"][
         <div className="relative h-sbp-success-mobile sm:absolute sm:inset-0 sm:h-auto">
           <ScreenImage
             image={image}
+            sizes="574px"
             className="absolute bottom-0 left-1/2 w-sbp-phone -translate-x-1/2 sm:top-sbp-success-top sm:bottom-auto sm:left-[calc(50%+var(--spacing-sbp-success-left))] sm:translate-x-0"
           />
         </div>
