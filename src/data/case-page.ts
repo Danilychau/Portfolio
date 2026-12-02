@@ -30,7 +30,7 @@ export const caseContacts: CaseContactsContent = {
   ],
 };
 
-/** Контент страниц кейсов: idpay «Онбординг», МТС Музыка «Пейволл» и idpay «Пополнение и СБП» (каркас). */
+/** Контент страниц кейсов: idpay «Онбординг», МТС Музыка «Пейволл» и idpay «Пополнение и СБП». */
 export const caseContents: readonly CaseContent[] = [idpayOnboarding, mtsMusicPaywall, idpayTopUp];
 
 /** Контент кейса по slug. */

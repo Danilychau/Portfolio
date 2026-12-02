@@ -53,8 +53,7 @@ const sbpScreen = (name: string, alt: string) => solutionImage(name, [574, 860, 
 
 /**
  * Кейс «idpay. Пополнение счёта и СБП» (Figma 7530:4689).
- * Пока каркас: меню (Figma 7530:4874) и пустые разделы-заглушки.
- * Блоки добавляются по одному, по порядку макета.
+ * Меню — Figma 7530:4874, блоки — по порядку макета.
  */
 export const idpayTopUp: CaseContent = {
   slug: "idpay-top-up",
@@ -284,5 +283,27 @@ export const idpayTopUp: CaseContent = {
         caption: "«Success Screen»",
       },
     },
+  },
+
+  // Figma 7530:4852
+  result: {
+    title: "Результат",
+    titleWeight: "medium",
+    lead: "После запуска:",
+    items: [
+      [
+        "Конверсия в пополнение: ",
+        { text: "+16%", weight: "medium" },
+        " ",
+        // Неразрывные пробелы: приписка переносится целиком
+        { text: "(до/после\u00a0за\u00a01\u00a0мес)", muted: true, italic: true },
+      ],
+      [
+        "Retention: ",
+        { text: "+4%", weight: "medium" },
+        " ",
+        { text: "(период\u00a0за\u00a01\u00a0мес)", muted: true, italic: true },
+      ],
+    ],
   },
 };

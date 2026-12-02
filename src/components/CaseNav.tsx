@@ -10,8 +10,6 @@ import type { CaseNavContent, CaseSectionId } from "@/data/types";
  * rootMargin −60% сообщает ровно о пересечениях этой линии.
  */
 const SPY_ROOT_MARGIN = "0px 0px -60% 0px";
-/** Запасной таймаут, если браузер не шлёт scrollend. */
-const SCROLL_LOCK_FALLBACK_MS = 1000;
 
 /**
  * Боковое меню страницы кейса (Figma 7499:3230): «← Назад» и якоря
@@ -23,9 +21,11 @@ const SCROLL_LOCK_FALLBACK_MS = 1000;
  */
 export function CaseNav({ nav }: { nav: CaseNavContent }) {
   const [active, setActive] = useState<CaseSectionId | null>(null);
-  // Во время плавного скролла по клику scroll-spy молчит, иначе пункты
-  // по пути мигают подсветкой.
-  const scrollLock = useRef(false);
+  // После клика по пункту scroll-spy молчит, пока человек сам не прокрутит
+  // страницу: иначе пункты по пути мигают подсветкой, а у коротких разделов
+  // («Контекст», «Задача») подсветка после прокрутки уходит на следующий —
+  // его верх тоже оказывается выше линии.
+  const pinned = useRef(false);
 
   useEffect(() => {
     const sections = nav.sections
@@ -36,7 +36,7 @@ export function CaseNav({ nav }: { nav: CaseNavContent }) {
     const spyLine = () => window.innerHeight * 0.4;
 
     const update = () => {
-      if (scrollLock.current) return;
+      if (pinned.current) return;
       // Долистали до конца — активен последний раздел, даже если он
       // короткий и не дотянулся до линии.
       const atBottom =
@@ -59,17 +59,22 @@ export function CaseNav({ nav }: { nav: CaseNavContent }) {
     });
     sections.forEach((el) => observer.observe(el));
 
-    // Конец скролла: снимаем блокировку после клика и проверяем, не
-    // долистали ли до низа (короткий последний раздел линию не пересекает).
-    const onScrollEnd = () => {
-      scrollLock.current = false;
-      update();
+    // Конец скролла: проверяем, не долистали ли до низа (короткий последний
+    // раздел линию не пересекает).
+    window.addEventListener("scrollend", update);
+
+    // Человек сам взялся за прокрутку — колесо, касание, перетаскивание
+    // полосы, клавиши — scroll-spy снова ведёт подсветку.
+    const unpin = () => {
+      pinned.current = false;
     };
-    window.addEventListener("scrollend", onScrollEnd);
+    const unpinEvents = ["wheel", "pointerdown", "keydown"] as const;
+    unpinEvents.forEach((type) => window.addEventListener(type, unpin, { passive: true }));
 
     return () => {
       observer.disconnect();
-      window.removeEventListener("scrollend", onScrollEnd);
+      window.removeEventListener("scrollend", update);
+      unpinEvents.forEach((type) => window.removeEventListener(type, unpin));
     };
   }, [nav.sections]);
 
@@ -79,17 +84,11 @@ export function CaseNav({ nav }: { nav: CaseNavContent }) {
     event.preventDefault();
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    scrollLock.current = !reduceMotion;
+    pinned.current = true;
     setActive(id);
     // Отступ сверху задаёт scroll-margin секции (scroll-mt-page-top).
     target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
     history.replaceState(null, "", `#${id}`);
-
-    if (!reduceMotion) {
-      window.setTimeout(() => {
-        scrollLock.current = false;
-      }, SCROLL_LOCK_FALLBACK_MS);
-    }
   };
 
   return (
