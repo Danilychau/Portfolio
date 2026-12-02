@@ -9,4 +9,30 @@ import type { CaseContent } from "./types";
  */
 export const mtsMusicPaywall: CaseContent = {
   slug: "mts-music-paywall",
+
+  // Figma 7525:4488
+  about: {
+    title: "МТС Музыка. Пейволл при отмене подписки",
+    date: "Февраль 2025",
+    facts: [
+      { label: "Роль", value: "Product designer, команда монетизации" },
+      { label: "Команда", value: "1 PD, 1 PM, 1QA, 2 DEV" },
+      { label: "Срок", value: "14 дней" },
+      { label: "Платформа", value: "iOS, Android" },
+    ],
+    description:
+      "МТС Музыка — стриминговый сервис, который зарабатывает на подписках. Каждый сохранённый подписчик продолжает приносить выручку, поэтому удержание — один из главных рычагов роста продукта.",
+    // Figma 7525:4514
+    highlights: {
+      layout: "chart",
+      chart: {
+        title: "Показатель Delta CLV вырос",
+        text: "за счет увеличения количества подписок",
+      },
+      metrics: [
+        { value: "~₽7 млн", caption: ["выручки в год с нового paywall"] },
+        { value: "−8%", caption: ["снижение общего числа отписок за 2 месяца"] },
+      ],
+    },
+  },
 };

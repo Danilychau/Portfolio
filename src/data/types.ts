@@ -274,7 +274,39 @@ export interface CaseShowcase {
   image: MockupImage;
 }
 
-/** Блок «О продукте» (Figma 7499:3091). */
+/** Сетка карточек idpay «Онбординг» (Figma 7499:3091): четыре карточки, две с экранами. */
+export interface CaseAboutShowcaseGrid {
+  layout: "showcase";
+  /** Большая карточка слева: «Регистрация отделена от идентификации». */
+  hero: CaseShowcase;
+  /** Две метрики справа сверху: «+12%», «500+». */
+  metrics: readonly [CaseMetric, CaseMetric];
+  /** Карточка «9 → 3 экрана до входа в приложение». */
+  steps: {
+    from: string;
+    to: string;
+    caption: string;
+  };
+  /** Карточка справа снизу: «Быстрая идентификация». */
+  feature: CaseShowcase;
+}
+
+/**
+ * Сетка карточек МТС Музыки «Пейволл» (Figma 7525:4514): слева тёмная
+ * карточка 271×300 с кривой графика, справа две метрики 271×146.
+ */
+export interface CaseAboutChartGrid {
+  layout: "chart";
+  /** «Показатель Delta CLV вырос» и подпись под ним. */
+  chart: {
+    title: string;
+    text: string;
+  };
+  /** Метрики справа сверху вниз: «~₽7 млн», «−8%». */
+  metrics: readonly [CaseMetric, CaseMetric];
+}
+
+/** Блок «О продукте»: шапка, таблица и описание общие, сетка карточек у кейса своя. */
 export interface CaseAboutContent {
   title: string;
   /** «Сентябрь 2026» — как в макете, без запятой. */
@@ -282,20 +314,7 @@ export interface CaseAboutContent {
   facts: readonly CaseFact[];
   description: string;
   /** Сетка карточек под описанием. */
-  highlights: {
-    /** Большая карточка слева: «Регистрация отделена от идентификации». */
-    hero: CaseShowcase;
-    /** Две метрики справа сверху: «+12%», «500+». */
-    metrics: readonly [CaseMetric, CaseMetric];
-    /** Карточка «9 → 3 экрана до входа в приложение». */
-    steps: {
-      from: string;
-      to: string;
-      caption: string;
-    };
-    /** Карточка справа снизу: «Быстрая идентификация». */
-    feature: CaseShowcase;
-  };
+  highlights: CaseAboutShowcaseGrid | CaseAboutChartGrid;
 }
 
 /** Текстовый блок кейса: заголовок с линией (SectionTitle) и абзац. */

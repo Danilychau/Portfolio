@@ -1,11 +1,20 @@
 import { Fragment, type CSSProperties } from "react";
 
+import { AboutChartGrid } from "@/components/AboutChartGrid";
 import { RichText } from "@/components/RichText";
-import type { CaseAboutContent, CaseMetric, CaseShowcase, MockupImage as MockupImageData } from "@/data/types";
+import type {
+  CaseAboutContent,
+  CaseAboutShowcaseGrid,
+  CaseMetric,
+  CaseShowcase,
+  MockupImage as MockupImageData,
+} from "@/data/types";
 
 /**
  * Блок «О продукте» (Figma 7499:3091): название и дата, таблица
  * «Роль / Команда / Срок / Платформа», описание и сетка карточек.
+ * Шапка, таблица и описание общие для кейсов; сетка — по highlights.layout:
+ * «showcase» у idpay, «chart» у МТС Музыки (Figma 7525:4514).
  */
 export function CaseAbout({ content }: { content: CaseAboutContent }) {
   const { title, date, facts, description, highlights } = content;
@@ -34,22 +43,27 @@ export function CaseAbout({ content }: { content: CaseAboutContent }) {
 
       <p className="text-body-medium">{description}</p>
 
-      {/*
-        Сетка карточек: две колонки по 271px через 8px (с sm колонка контента всегда 550px).
-        Ниже sm — одна колонка, карточки во всю ширину; мокапы прижаты к правому краю,
-        как в макете (экраны уходят за край карточки).
-      */}
-      <div className="flex flex-col gap-bento sm:flex-row">
-        <div className="flex flex-col gap-bento sm:flex-1">
-          <HeroCard card={highlights.hero} />
-          <StepsCard {...highlights.steps} />
-        </div>
-        <div className="flex flex-col gap-bento sm:flex-1">
-          {highlights.metrics.map((metric) => (
-            <MetricCard key={metric.value} metric={metric} />
-          ))}
-          <FeatureCard card={highlights.feature} />
-        </div>
+      {highlights.layout === "chart" ? <AboutChartGrid grid={highlights} /> : <ShowcaseGrid grid={highlights} />}
+    </div>
+  );
+}
+
+/** Сетка карточек idpay «Онбординг» (Figma 7499:3091). */
+function ShowcaseGrid({ grid: highlights }: { grid: CaseAboutShowcaseGrid }) {
+  return (
+    // Две колонки по 271px через 8px (с sm колонка контента всегда 550px).
+    // Ниже sm — одна колонка, карточки во всю ширину; мокапы прижаты к правому краю,
+    // как в макете (экраны уходят за край карточки).
+    <div className="flex flex-col gap-bento sm:flex-row">
+      <div className="flex flex-col gap-bento sm:flex-1">
+        <HeroCard card={highlights.hero} />
+        <StepsCard {...highlights.steps} />
+      </div>
+      <div className="flex flex-col gap-bento sm:flex-1">
+        {highlights.metrics.map((metric) => (
+          <MetricCard key={metric.value} metric={metric} />
+        ))}
+        <FeatureCard card={highlights.feature} />
       </div>
     </div>
   );
@@ -69,7 +83,7 @@ function MetricCard({ metric }: { metric: CaseMetric }) {
 }
 
 /** «9 → 3 / Экрана до входа в приложение» (Figma 7499:3160). */
-function StepsCard({ from, to, caption }: CaseAboutContent["highlights"]["steps"]) {
+function StepsCard({ from, to, caption }: CaseAboutShowcaseGrid["steps"]) {
   return (
     <div className="relative h-bento-short overflow-hidden rounded-card bg-card">
       {/* В макете строка отцентрована по точке 50% − 48.5px = 87px от левого края карточки 271px */}

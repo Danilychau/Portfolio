@@ -104,6 +104,16 @@
   --research-marker:
     url("/assets/images/cases/idpay-onboarding-research/marker-top.svg") top / 100% 23px no-repeat,
     url("/assets/images/cases/idpay-onboarding-research/marker-bottom.svg") bottom / 100% 21px no-repeat;
+
+  /* МТС Музыка «Пейволл», блок «О продукте» (Figma 7525:4514) */
+  /* Тёмная карточка «Показатель Delta CLV вырос» */
+  --card-ink: #111111;
+  /*
+   * Заливка текста метрик (bg-clip-text), углы — из макета для каждого
+   * текстового блока. У «−8%» в Figma два слоя, верхний непрозрачный — берём его.
+   */
+  --gradient-metric-revenue: linear-gradient(44.78deg, #9761d5 44.322%, #6c11d4 96.439%);
+  --gradient-metric-churn: linear-gradient(63.58deg, #9761d5 44.322%, #6c11d4 96.439%);
 }
 
 @theme inline {
@@ -124,6 +134,7 @@
   --color-on-dark-muted: var(--on-dark-muted);
   --color-card-subtle: var(--card-subtle);
   --color-insight-rule: var(--insight-rule);
+  --color-card-ink: var(--card-ink);
 
   --font-sans: var(--font-inter);
 
@@ -188,6 +199,9 @@
   /* Мобильный макет (Figma 7500:3659, до 639px): тёмные карточки ниже, телефон по центру */
   --spacing-bento-tall-mobile: 360px; /* h-bento-tall-mobile: «Регистрация отделена…» */
   --spacing-bento-feature-mobile: 324px; /* h-bento-feature-mobile: «Быстрая идентификация» (в макете 320; +4px, чтобы телефон опустить без потери кадра) */
+  /* Сетка МТС Музыки «Пейволл» (Figma 7525:4514) */
+  --spacing-bento-chart: 300px; /* h-bento-chart: «Показатель Delta CLV вырос» */
+  --spacing-bento-stat: 146px; /* h-bento-stat: «~₽7 млн», «−8%» */
 
   /* Блок «Задача» (Figma 7499:3218) */
   --spacing-task-heading: 22px; /* gap-task-heading: заголовок блока → контент (в этом блоке 22, а не 24) */
@@ -406,6 +420,18 @@
   --text-card-title-sm--line-height: 18.48px;
   --text-card-title-sm--letter-spacing: 0;
   --text-card-title-sm--font-weight: 400;
+
+  /* «Показатель Delta CLV вырос» (Figma 7525:4521): 32/36 Medium Italic, −4% */
+  --text-card-headline: 32px;
+  --text-card-headline--line-height: 36px;
+  --text-card-headline--letter-spacing: -0.04em;
+  --text-card-headline--font-weight: 500;
+
+  /* «за счет увеличения количества подписок» (Figma 7525:4522): 16/24 Regular */
+  --text-card-lead: 16px;
+  --text-card-lead--line-height: 24px;
+  --text-card-lead--letter-spacing: 0;
+  --text-card-lead--font-weight: 400;
 
   /* Подзаголовок тёмных карточек: 12/16 Regular */
   --text-card-note: 12px;
