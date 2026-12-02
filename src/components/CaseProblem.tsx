@@ -1,11 +1,22 @@
+import { CaseContext } from "@/components/CaseContext";
 import { ProblemCarousel } from "@/components/ProblemCarousel";
 import { ScreenStrip } from "@/components/ScreenStrip";
 import { SectionTitle } from "@/components/SectionTitle";
 import type { CaseProblemCarouselContent, CaseProblemContent, CaseProblemStripContent } from "@/data/types";
 
-/** Блок «Проблема»: у idpay — карусель и воронка, у МТС Музыки — лента экранов. */
+/**
+ * Блок «Проблема»: у idpay — карусель и воронка, у МТС Музыки — лента экранов,
+ * у idpay. Пополнение — заголовок и абзац, как «Контекст».
+ */
 export function CaseProblem({ content }: { content: CaseProblemContent }) {
-  return content.layout === "strip" ? <StripProblem content={content} /> : <CarouselProblem content={content} />;
+  switch (content.layout) {
+    case "text":
+      return <CaseContext content={content} />;
+    case "strip":
+      return <StripProblem content={content} />;
+    default:
+      return <CarouselProblem content={content} />;
+  }
 }
 
 /**

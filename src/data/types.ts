@@ -415,7 +415,12 @@ export interface CaseProblemStripContent {
   strip: CaseScreenStrip;
 }
 
-export type CaseProblemContent = CaseProblemCarouselContent | CaseProblemStripContent;
+/** Блок «Проблема» только из заголовка и абзаца — idpay. Пополнение (Figma 7530:4757). */
+export interface CaseProblemTextContent extends CaseTextSection {
+  layout: "text";
+}
+
+export type CaseProblemContent = CaseProblemCarouselContent | CaseProblemStripContent | CaseProblemTextContent;
 
 /** Блок «Задача» с подзаголовком и маркированным списком — idpay (Figma 7499:3218). */
 export interface CaseTaskLeadContent {
