@@ -6,13 +6,15 @@ import type { CSSProperties } from "react";
  * трансформация и размер самого вектора; SVG шире вектора на величину
  * размытия (отрицательный inset).
  */
-const GLOWS: ReadonlyArray<{
+export interface Glow {
   src: string;
   frame: { left: number; top: number; width: number; height: number };
   transform: string;
   vector: { width: number; height: number };
   inset: string;
-}> = [
+}
+
+const DEFAULT_GLOWS: readonly Glow[] = [
   {
     src: "/images/cases/idpay-onboarding-about/glow-1.svg",
     frame: { left: 212.88, top: -238.34, width: 277.714, height: 643.708 },
@@ -36,10 +38,10 @@ const GLOWS: ReadonlyArray<{
   },
 ];
 
-export function CardGlow() {
+export function CardGlow({ glows = DEFAULT_GLOWS }: { glows?: readonly Glow[] }) {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-      {GLOWS.map(({ src, frame, transform, vector, inset }) => (
+      {glows.map(({ src, frame, transform, vector, inset }) => (
         <div key={src} className="absolute flex items-center justify-center" style={frame}>
           <div className="relative shrink-0" style={{ ...vector, transform } satisfies CSSProperties}>
             <div className="absolute" style={{ inset }}>

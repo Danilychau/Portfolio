@@ -338,6 +338,27 @@ export interface CaseAboutPhoneGrid {
   };
 }
 
+/**
+ * Сетка карточек МТС Музыки «Вместе с Premium» (Figma 7542:8204): слева чёрная
+ * карточка 271×333 с логотипом, справа «A/B» 271×139 и «4 шага» 271×186.
+ */
+export interface CaseAboutLogoGrid {
+  layout: "logo";
+  /** «2% → 4%» и подпись под ним. */
+  hero: {
+    title: string;
+    text: string;
+  };
+  /** Карточка справа сверху: «A/B». */
+  test: CaseMetric;
+  /** Карточка справа снизу: «4» крупно, «шага» мельче и таймлайн шагов. */
+  steps: {
+    value: string;
+    unit: string;
+    items: readonly string[];
+  };
+}
+
 /** Блок «О продукте»: шапка, таблица и описание общие, сетка карточек у кейса своя. */
 export interface CaseAboutContent {
   title: string;
@@ -346,7 +367,7 @@ export interface CaseAboutContent {
   facts: readonly CaseFact[];
   description: string;
   /** Сетка карточек под описанием. */
-  highlights: CaseAboutShowcaseGrid | CaseAboutChartGrid | CaseAboutPhoneGrid;
+  highlights: CaseAboutShowcaseGrid | CaseAboutChartGrid | CaseAboutPhoneGrid | CaseAboutLogoGrid;
 }
 
 /** Текстовый блок кейса: заголовок с линией (SectionTitle) и абзац. */
@@ -420,7 +441,22 @@ export interface CaseProblemTextContent extends CaseTextSection {
   layout: "text";
 }
 
-export type CaseProblemContent = CaseProblemCarouselContent | CaseProblemStripContent | CaseProblemTextContent;
+/** Блок «Проблема»: абзац, список и сетка скриншотов 3×2 — МТС Музыка «Вместе с Premium» (Figma 7542:8239). */
+export interface CaseProblemGridContent {
+  layout: "grid";
+  title: string;
+  text: string;
+  items: readonly string[];
+  shots: readonly MockupImage[];
+  /** Подпись под сеткой по центру: «До». */
+  caption: string;
+}
+
+export type CaseProblemContent =
+  | CaseProblemCarouselContent
+  | CaseProblemStripContent
+  | CaseProblemTextContent
+  | CaseProblemGridContent;
 
 /** Блок «Задача» с подзаголовком и маркированным списком — idpay (Figma 7499:3218). */
 export interface CaseTaskLeadContent {
@@ -440,7 +476,17 @@ export interface CaseTaskListContent {
   compact?: boolean;
 }
 
-export type CaseTaskContent = CaseTaskLeadContent | CaseTaskListContent;
+/** Блок «Задача»: абзац, список и строка про метрику — МТС Музыка «Вместе с Premium» (Figma 7542:8229). */
+export interface CaseTaskMetricContent {
+  layout: "metric";
+  title: string;
+  text: string;
+  items: readonly string[];
+  /** «Метрика: …» под списком. */
+  metric: string;
+}
+
+export type CaseTaskContent = CaseTaskLeadContent | CaseTaskListContent | CaseTaskMetricContent;
 
 /** Инсайт интервью: наблюдение и вывод из него (вывод начинается со «→»). */
 export interface CaseInsight {
@@ -517,10 +563,32 @@ export interface CaseResearchBenchmarksContent {
   summary: string;
 }
 
+/**
+ * Блок «Исследование» МТС Музыки «Вместе с Premium» (Figma 7542:8278):
+ * абзац, карточки «3 формата» и «8 респондентов», инсайты.
+ */
+export interface CaseResearchRespondentsContent {
+  layout: "respondents";
+  title: string;
+  text: string;
+  /** Светлая карточка: «3» и подпись. */
+  formats: { value: string; caption: string };
+  /** Тёмная карточка: «8», аватары внахлёст, «+5» и подпись. */
+  respondents: {
+    value: string;
+    /** Аватары 28×28 (@4x), декоративные. */
+    avatars: readonly string[];
+    more: string;
+    caption: string;
+  };
+  insights: readonly CaseTextSection[];
+}
+
 export type CaseResearchContent =
   | CaseResearchCardsContent
   | CaseResearchStatsContent
-  | CaseResearchBenchmarksContent;
+  | CaseResearchBenchmarksContent
+  | CaseResearchRespondentsContent;
 
 /**
  * Экран в карточке 550×488 блока «Решение»: видимая часть телефона,
@@ -617,19 +685,29 @@ export interface CaseSolutionRedesignContent {
 }
 
 /**
- * Телефон в карточке 550×488 (Figma 7530:4833): по центру, top — смещение
+ * Телефон в карточке 550×488 (Figma 7530:4833) или 550×400 (7542:8331): по центру, top — смещение
  * от верха карточки в px (отрицательное — телефон выступает за рамку).
  */
 export interface PhoneCardShot {
   image: MockupImage;
   top: number;
-  caption: string;
+  caption?: string;
+}
+
+/** Блок «Решение» МТС Музыки «Вместе с Premium» (Figma 7542:8313): «До / Сейчас» и три пункта с экранами. */
+export interface CaseSolutionBlocksContent {
+  layout: "blocks";
+  title: string;
+  comparison: BeforeAfterPair;
+  /** Пункт: заголовок, текст и карточки 550×400 с обрезанным телефоном. */
+  blocks: ReadonlyArray<CaseTextSection & { shots: readonly PhoneCardShot[] }>;
 }
 
 export type CaseSolutionContent =
   | CaseSolutionStepsContent
   | CaseSolutionPaywallContent
-  | CaseSolutionRedesignContent;
+  | CaseSolutionRedesignContent
+  | CaseSolutionBlocksContent;
 
 /** Блок «Результат» (Figma 7499:3077): подзаголовок и показатели с выделенными числами. */
 export interface CaseResultContent {
@@ -664,6 +742,8 @@ export interface CaseContent {
    * общий список caseNav.sections (src/data/case-page.ts).
    */
   sections?: readonly CaseSectionLink[];
+  /** Между первым и вторым разделом 40px вместо 56px — МТС Музыка «Вместе с Premium» (Figma 7542:8175). */
+  tightFirstGap?: boolean;
   /** Блок «О продукте» (Figma 7499:3091). */
   about?: CaseAboutContent;
   /** Блок «Контекст» (Figma 7499:3002). */

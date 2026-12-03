@@ -1,3 +1,4 @@
+import { PremiumResearch } from "@/components/PremiumResearch";
 import { ResearchShotRow } from "@/components/ResearchShotRow";
 import { RichText } from "@/components/RichText";
 import { SectionTitle } from "@/components/SectionTitle";
@@ -13,7 +14,8 @@ import type {
 
 /**
  * Блок «Исследование»: idpay — карточки анализа, МТС Музыка — цифры,
- * idpay. Пополнение — бенчмарки со скриншотами.
+ * idpay. Пополнение — бенчмарки со скриншотами,
+ * МТС Музыка «Вместе с Premium» — респонденты и инсайты.
  */
 export function CaseResearch({ content }: { content: CaseResearchContent }) {
   switch (content.layout) {
@@ -21,6 +23,8 @@ export function CaseResearch({ content }: { content: CaseResearchContent }) {
       return <StatsResearch content={content} />;
     case "benchmarks":
       return <BenchmarksResearch content={content} />;
+    case "respondents":
+      return <PremiumResearch content={content} />;
     default:
       return <CardsResearch content={content} />;
   }

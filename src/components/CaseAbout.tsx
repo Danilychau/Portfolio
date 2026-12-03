@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 
 import { AboutChartGrid } from "@/components/AboutChartGrid";
+import { AboutLogoGrid } from "@/components/AboutLogoGrid";
 import { AboutPhoneGrid } from "@/components/AboutPhoneGrid";
 import { CardGlow } from "@/components/CardGlow";
 import { RichText } from "@/components/RichText";
@@ -17,7 +18,8 @@ import type {
  * «Роль / Команда / Срок / Платформа», описание и сетка карточек.
  * Шапка, таблица и описание общие для кейсов; сетка — по highlights.layout:
  * «showcase» у idpay «Онбординг», «chart» у МТС Музыки (Figma 7525:4514),
- * «phone» у idpay «Пополнение» (Figma 7530:4717).
+ * «phone» у idpay «Пополнение» (Figma 7530:4717),
+ * «logo» у МТС Музыки «Вместе с Premium» (Figma 7542:8204).
  */
 export function CaseAbout({ content }: { content: CaseAboutContent }) {
   const { title, date, facts, description, highlights } = content;
@@ -50,6 +52,8 @@ export function CaseAbout({ content }: { content: CaseAboutContent }) {
         <AboutChartGrid grid={highlights} />
       ) : highlights.layout === "phone" ? (
         <AboutPhoneGrid grid={highlights} />
+      ) : highlights.layout === "logo" ? (
+        <AboutLogoGrid grid={highlights} />
       ) : (
         <ShowcaseGrid grid={highlights} />
       )}

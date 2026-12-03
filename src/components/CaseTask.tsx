@@ -1,9 +1,25 @@
 import { SectionTitle } from "@/components/SectionTitle";
-import type { CaseTaskContent, CaseTaskLeadContent, CaseTaskListContent } from "@/data/types";
+import { TextWithList } from "@/components/TextWithList";
+import type {
+  CaseTaskContent,
+  CaseTaskLeadContent,
+  CaseTaskListContent,
+  CaseTaskMetricContent,
+} from "@/data/types";
 
-/** Блок «Задача»: у idpay — подзаголовок и список, у МТС Музыки — только список. */
+/**
+ * Блок «Задача»: у idpay — подзаголовок и список, у МТС Музыки — только список,
+ * у МТС Музыки «Вместе с Premium» — абзац, список и строка про метрику.
+ */
 export function CaseTask({ content }: { content: CaseTaskContent }) {
-  return content.layout === "list" ? <ListTask content={content} /> : <LeadTask content={content} />;
+  switch (content.layout) {
+    case "list":
+      return <ListTask content={content} />;
+    case "metric":
+      return <MetricTask content={content} />;
+    default:
+      return <LeadTask content={content} />;
+  }
 }
 
 /**
@@ -49,6 +65,22 @@ function LeadTask({ content }: { content: CaseTaskLeadContent }) {
       <div className="flex flex-col gap-task">
         <p className="text-body-medium">{content.lead}</p>
         <TaskList items={content.items} />
+      </div>
+    </div>
+  );
+}
+
+/** МТС Музыка «Вместе с Premium» (Figma 7542:8229): абзац со списком, через 24px — метрика. */
+function MetricTask({ content }: { content: CaseTaskMetricContent }) {
+  const { title, text, items, metric } = content;
+
+  return (
+    <div className="flex flex-col gap-block-heading">
+      <SectionTitle>{title}</SectionTitle>
+
+      <div className="flex flex-col gap-task">
+        <TextWithList text={text} items={items} />
+        <p className="text-body-medium">{metric}</p>
       </div>
     </div>
   );

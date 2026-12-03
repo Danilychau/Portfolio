@@ -1,6 +1,7 @@
 import { idpayOnboarding } from "./case-idpay";
 import { idpayTopUp } from "./case-idpay-top-up";
 import { mtsMusicPaywall } from "./case-mts-music";
+import { mtsMusicPremium } from "./case-mts-music-premium";
 import { TELEGRAM_URL } from "./portfolio";
 import type { CaseContactsContent, CaseContent, CaseNavContent } from "./types";
 
@@ -30,8 +31,13 @@ export const caseContacts: CaseContactsContent = {
   ],
 };
 
-/** Контент страниц кейсов: idpay «Онбординг», МТС Музыка «Пейволл» и idpay «Пополнение и СБП». */
-export const caseContents: readonly CaseContent[] = [idpayOnboarding, mtsMusicPaywall, idpayTopUp];
+/** Контент страниц кейсов: idpay «Онбординг», МТС Музыка «Пейволл», idpay «Пополнение и СБП», МТС Музыка «Вместе с Premium». */
+export const caseContents: readonly CaseContent[] = [
+  idpayOnboarding,
+  mtsMusicPaywall,
+  idpayTopUp,
+  mtsMusicPremium,
+];
 
 /** Контент кейса по slug. */
 export const getCaseContent = (slug: string): CaseContent | undefined =>

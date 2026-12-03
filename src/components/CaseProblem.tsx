@@ -1,12 +1,20 @@
 import { CaseContext } from "@/components/CaseContext";
 import { ProblemCarousel } from "@/components/ProblemCarousel";
+import { ScreenImage } from "@/components/ScreenImage";
 import { ScreenStrip } from "@/components/ScreenStrip";
 import { SectionTitle } from "@/components/SectionTitle";
-import type { CaseProblemCarouselContent, CaseProblemContent, CaseProblemStripContent } from "@/data/types";
+import { TextWithList } from "@/components/TextWithList";
+import type {
+  CaseProblemCarouselContent,
+  CaseProblemContent,
+  CaseProblemGridContent,
+  CaseProblemStripContent,
+} from "@/data/types";
 
 /**
  * Блок «Проблема»: у idpay — карусель и воронка, у МТС Музыки — лента экранов,
- * у idpay. Пополнение — заголовок и абзац, как «Контекст».
+ * у idpay. Пополнение — заголовок и абзац, как «Контекст»,
+ * у МТС Музыки «Вместе с Premium» — список и сетка скриншотов.
  */
 export function CaseProblem({ content }: { content: CaseProblemContent }) {
   switch (content.layout) {
@@ -14,6 +22,8 @@ export function CaseProblem({ content }: { content: CaseProblemContent }) {
       return <CaseContext content={content} />;
     case "strip":
       return <StripProblem content={content} />;
+    case "grid":
+      return <GridProblem content={content} />;
     default:
       return <CarouselProblem content={content} />;
   }
@@ -33,6 +43,41 @@ function StripProblem({ content }: { content: CaseProblemStripContent }) {
       <div className="flex flex-col gap-problem">
         <p className="text-body-medium">{text}</p>
         <ScreenStrip {...strip} />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * МТС Музыка «Вместе с Premium» (Figma 7542:8239): абзац и список 14/20 Medium,
+ * через 40px сетка скриншотов 3×2 и через 16px подпись «До» по центру колонки.
+ * Карточка — 177.856px, светлая подложка с полем 4.8px. До sm (мобильного
+ * макета нет) — две колонки во всю ширину.
+ */
+function GridProblem({ content }: { content: CaseProblemGridContent }) {
+  const { title, text, items, shots, caption } = content;
+
+  return (
+    <div className="flex flex-col gap-block-heading">
+      <SectionTitle>{title}</SectionTitle>
+
+      <div className="flex flex-col gap-problem">
+        <TextWithList text={text} items={items} />
+
+        <figure className="flex flex-col gap-strip-gap">
+          <div className="grid grid-cols-2 gap-x-problem-shot-x gap-y-problem-shot-y sm:grid-cols-[repeat(3,var(--spacing-research-shot-w))]">
+            {shots.map((shot) => (
+              <div key={shot.src} className="rounded-research-shot bg-card p-research-shot-pad">
+                <ScreenImage
+                  image={shot}
+                  sizes="337px"
+                  className="aspect-640/736 w-full rounded-research-shot-inner object-cover"
+                />
+              </div>
+            ))}
+          </div>
+          <figcaption className="text-center text-body text-muted">{caption}</figcaption>
+        </figure>
       </div>
     </div>
   );

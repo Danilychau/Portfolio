@@ -4,6 +4,7 @@ import { ScreenImage } from "@/components/ScreenImage";
 import { SectionTitle } from "@/components/SectionTitle";
 import { SolutionShot } from "@/components/SolutionShot";
 import type {
+  CaseSolutionBlocksContent,
   CaseSolutionContent,
   CaseSolutionPaywallContent,
   CaseSolutionRedesignContent,
@@ -13,13 +14,15 @@ import type {
   RichText as RichTextValue,
 } from "@/data/types";
 
-/** Блок «Решение»: этапы idpay, пейвол МТС Музыки или редизайн idpay. Пополнение. */
+/** Блок «Решение»: этапы idpay, пейвол МТС Музыки, редизайн idpay. Пополнение или пункты МТС Музыки «Вместе с Premium». */
 export function CaseSolution({ content }: { content: CaseSolutionContent }) {
   switch (content.layout) {
     case "paywall":
       return <PaywallSolution content={content} />;
     case "redesign":
       return <RedesignSolution content={content} />;
+    case "blocks":
+      return <BlocksSolution content={content} />;
     default:
       return <StepsSolution content={content} />;
   }
@@ -61,6 +64,35 @@ function RedesignSolution({ content }: { content: CaseSolutionRedesignContent })
   );
 }
 
+/**
+ * «Решение» МТС Музыки «Вместе с Premium» (Figma 7542:8313): «До / Сейчас»,
+ * затем три пункта — текст и карточки 550×400 с телефоном. Всё через 40px.
+ */
+function BlocksSolution({ content }: { content: CaseSolutionBlocksContent }) {
+  const { title, comparison, blocks } = content;
+
+  return (
+    <div className="flex flex-col gap-block-heading">
+      <SectionTitle>{title}</SectionTitle>
+
+      <div className="flex flex-col gap-solution-shots">
+        <BeforeAfter pair={comparison} compact />
+        {blocks.map((block) => (
+          <div key={block.title} className="flex flex-col gap-solution-shots">
+            <div className="flex flex-col gap-solution-text">
+              <h3 className="text-body-medium text-black">{block.title}</h3>
+              <p className="text-body">{block.text}</p>
+            </div>
+            {block.shots.map((shot) => (
+              <PhoneCard key={shot.image.src} shot={shot} height="h-solution-crop" />
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** Заголовок части решения и абзац под ним через 6px. */
 function PartText({ title, text }: { title: string; text: RichTextValue }) {
   return (
@@ -75,12 +107,18 @@ function PartText({ title, text }: { title: string; text: RichTextValue }) {
 
 /**
  * Карточка 550×488 с телефоном 286.67px (Figma 7530:4833): по центру,
- * на shot.top от верха; что выходит за рамку — обрезано. Подпись через 16px.
+ * на shot.top от верха; что выходит за рамку — обрезано. Подпись, если есть, через 16px.
  */
-function PhoneCard({ shot }: { shot: PhoneCardShot }) {
+function PhoneCard({
+  shot,
+  height = "h-solution-shot",
+}: {
+  shot: PhoneCardShot;
+  height?: "h-solution-shot" | "h-solution-crop";
+}) {
   return (
     <figure className="flex flex-col gap-solution-caption">
-      <div className="relative h-solution-shot overflow-hidden rounded-card bg-surface">
+      <div className={`relative ${height} overflow-hidden rounded-card bg-surface`}>
         <ScreenImage
           image={shot.image}
           sizes="574px"
@@ -89,7 +127,7 @@ function PhoneCard({ shot }: { shot: PhoneCardShot }) {
           style={{ top: shot.top }}
         />
       </div>
-      <figcaption className="text-center text-body text-muted">{shot.caption}</figcaption>
+      {shot.caption && <figcaption className="text-center text-body text-muted">{shot.caption}</figcaption>}
     </figure>
   );
 }

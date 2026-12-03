@@ -145,6 +145,31 @@
     linear-gradient(146.4deg, rgb(255 255 255 / 0.65) 5.11%, rgb(115 115 115 / 0.078) 28.71%),
     linear-gradient(357.41deg, rgb(255 255 255 / 0.65) -6.05%, rgb(115 115 115 / 0.078) 17.55%);
 
+  /* МТС Музыка «Вместе с Premium», блок «О продукте» (Figma 7542:8204) */
+  --on-dark-soft: rgb(255 255 255 / 0.8); /* подпись «конверсия в подписку» */
+  /* Заливка цифр (bg-clip-text): стопы общие, угол у каждого текста свой */
+  --premium-stops: #9bd5ff 6.25%, #9b93ff 44.271%, #9a8dff 58.333%, #7c86fe 84.896%;
+  --gradient-premium-test: linear-gradient(31.5deg, var(--premium-stops));
+  --gradient-premium-steps: linear-gradient(58.02deg, var(--premium-stops));
+  --gradient-premium-steps-unit: linear-gradient(45.54deg, var(--premium-stops));
+  /* Линия таймлайна «4 шага» (Figma 7565:3262) */
+  --gradient-timeline: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0) 0%,
+    rgb(255 255 255 / 0.3) 15%,
+    rgb(255 255 255 / 0.3) 85%,
+    rgb(255 255 255 / 0) 100%
+  );
+
+  /* МТС Музыка «Вместе с Premium», блок «Исследование» (Figma 7542:8278) */
+  --gradient-premium-formats: linear-gradient(58.76deg, var(--premium-stops));
+  --gradient-premium-respondents: linear-gradient(57.94deg, var(--premium-stops));
+  /* Тёмная карточка «8»: затемнение сверху и свечение accent справа */
+  --premium-respondents-bg:
+    linear-gradient(180deg, #171717 2.717%, rgb(23 23 23 / 0) 50%),
+    linear-gradient(26.62deg, rgb(114 91 255 / 0) 33.079%, #725bff 108.33%),
+    var(--card-ink);
+
   /* МТС Музыка «Пейволл», блок «Исследование» (Figma 7525:4401) */
   /* Заливка цифр «6» и «~80%» (bg-clip-text), углы из макета */
   --gradient-research-stat-light: linear-gradient(80.47deg, #9761d5 44.322%, #6c11d4 96.439%);
@@ -185,6 +210,7 @@
   --color-card-dark: var(--card-dark);
   --color-on-dark: var(--on-dark);
   --color-on-dark-muted: var(--on-dark-muted);
+  --color-on-dark-soft: var(--on-dark-soft);
   --color-card-subtle: var(--card-subtle);
   --color-insight-rule: var(--insight-rule);
   --color-card-ink: var(--card-ink);
@@ -195,7 +221,8 @@
   --color-sheet-button: var(--sheet-button);
   --color-marker-violet: var(--marker-violet);
 
-  --font-sans: var(--font-inter);
+  /* Первым — шрифт с одним символом «→» (unicode-range), остальное рисует Inter */
+  --font-sans: var(--font-inter-arrow), var(--font-inter);
   /* Текст UI приложения в мокапах — SF Pro Display, как в макете; вне Apple — Inter */
   --font-app: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-inter), sans-serif;
 
@@ -242,6 +269,7 @@
 
   /* Ритм блоков кейса («Контекст», «Проблема», …) */
   --spacing-block: 56px; /* gap-block: между блоками */
+  --spacing-block-first: 40px; /* первый → второй блок, МТС Музыка «Вместе с Premium» (tightFirstGap) */
   --spacing-block-heading: 24px; /* gap-block-heading: заголовок блока → контент */
   --spacing-block-rule: 8px; /* gap-block-rule: текст заголовка → линия */
 
@@ -266,6 +294,10 @@
   /* Сетка idpay «Пополнение» (Figma 7530:4717) */
   --spacing-bento-phone: 471px; /* h-bento-phone: карточка «СБП» с телефоном */
   --spacing-bento-lead: 163px; /* h-bento-lead: «+16%» (две нижние — h-bento-stat) */
+  /* Сетка МТС Музыки «Вместе с Premium» (Figma 7542:8204) */
+  --spacing-bento-logo: 333px; /* h-bento-logo: «2% → 4%» с логотипом */
+  --spacing-bento-test: 139px; /* h-bento-test: «A/B» */
+  --spacing-bento-steps: 186px; /* h-bento-steps: «4 шага» */
 
   /* Блок «Задача» (Figma 7499:3218) */
   --spacing-task-heading: 22px; /* gap-task-heading: заголовок блока → контент (в этом блоке 22, а не 24) */
@@ -305,6 +337,10 @@
   --spacing-marker-violet-top: 10.65px; /* рамка мазков: 9.15px над строкой (контентная область 17px) */
   --spacing-marker-violet-bottom: 6px; /* и 4.5px под ней — итого 33.65px */
 
+  /* «Исследование» МТС Музыки «Вместе с Premium» (Figma 7542:8278) */
+  --spacing-premium-research-card: 150px; /* h-premium-research-card: карточки «3» и «8» */
+  --spacing-premium-insights: 39px; /* gap-premium-insights: между инсайтами */
+
   /* «Исследование» idpay. Пополнение (Figma 7530:4763) */
   --spacing-research-heading: 22px; /* gap-research-heading: заголовок блока → контент */
   --spacing-research-shots: 32px; /* gap-research-shots: текст инсайта → скриншоты */
@@ -316,6 +352,10 @@
   /* Блок «Проблема» (Figma 7499:3281) */
   --spacing-problem: 40px; /* gap-problem: текст → карусель → воронка */
   --spacing-problem-text: 16px; /* gap-problem-text: тезис → абзац */
+  /* «Проблема» МТС Музыки «Вместе с Premium» (Figma 7542:8239) */
+  --spacing-text-list: 12px; /* gap-text-list: абзац → список, также в «Задаче» (Figma 7542:8235) */
+  --spacing-problem-shot-x: 5px; /* gap-x-problem-shot-x: между колонками скриншотов */
+  --spacing-problem-shot-y: 6px; /* gap-y-problem-shot-y: между рядами скриншотов */
   --spacing-carousel-slide: 175px; /* w-carousel-slide: экран 175×362 (aspect-case-screen) */
   --spacing-carousel-dots: 24px; /* gap-carousel-dots: экраны → точки */
   --spacing-carousel-nav: 159px; /* top-carousel-nav: кнопки «Назад» / «Вперёд» по центру экрана 362px */
@@ -343,11 +383,14 @@
   --spacing-solution-shot: 488px; /* h-solution-shot: карточка с экраном 550×488 */
   --spacing-solution-caption: 16px; /* gap-solution-caption: карточка → подпись */
 
+  --spacing-solution-crop: 400px; /* h-solution-crop: карточка 550×400, МТС Музыка «Вместе с Premium» (Figma 7542:8331) */
+
   /* Сравнение «До / Сейчас» (BeforeAfter, Figma 7530:4810) */
   --spacing-before-after: 511px; /* h-before-after: карточка 271×511 */
   --spacing-before-after-screen: 224px; /* w-before-after-screen: телефон 224×462 */
   --spacing-before-after-top: 24px; /* top-before-after-top: телефон от верха карточки */
   --spacing-before-after-caption: 20px; /* gap-before-after-caption: карточка → подпись */
+  --spacing-before-after-caption-tight: 12px; /* то же у МТС Музыки «Вместе с Premium» (Figma 7542:8320) */
 
   /* Блок «Решение» idpay. Пополнение, «2. СБП» (Figma 7530:4832–7530:4845) */
   --spacing-sbp-phone: 286.671px; /* w-sbp-phone: телефон 286.67×592 */

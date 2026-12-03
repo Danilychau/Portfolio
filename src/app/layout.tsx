@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
 const inter = Inter({
@@ -9,6 +10,22 @@ const inter = Inter({
   style: ["normal", "italic"],
 });
 
+/**
+ * Стрелка «→» из Inter: в наборах next/font/google этого символа нет, и браузер
+ * брал её из Arial. Файлы — Google Fonts, Inter с параметром text=→.
+ */
+const interArrow = localFont({
+  variable: "--font-inter-arrow",
+  src: [
+    { path: "./fonts/inter-arrow.woff2", weight: "100 900", style: "normal" },
+    { path: "./fonts/inter-arrow-italic.woff2", weight: "100 900", style: "italic" },
+  ],
+  declarations: [{ prop: "unicode-range", value: "U+2192" }],
+  // Без запасного Arial: иначе он встанет в стеке раньше Inter.
+  adjustFontFallback: false,
+  preload: false,
+});
+
 export const metadata: Metadata = {
   title: "Портфолио",
   description: "Сайт-портфолио",
@@ -16,7 +33,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ru" className={`${inter.variable} h-full antialiased`}>
+    <html lang="ru" className={`${inter.variable} ${interArrow.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col font-sans text-body">
         {children}
       </body>

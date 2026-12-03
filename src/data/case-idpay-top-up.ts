@@ -1,3 +1,4 @@
+import { phoneScreen } from "./phone-screen";
 import type { CaseContent, MockupImage } from "./types";
 
 /** Картинки и иконки кейса, экспорт из Figma. */
@@ -22,34 +23,11 @@ function researchShot(name: string, alt: string): MockupImage {
   };
 }
 
-/**
- * Экран «Решения»: @2x, @3x, @4x и исходник заливки из Figma 1985×4096 («4K»),
- * PNG и WebP q95. Описатели ширины (w); компонент ставит sizes = двойная
- * ширина экрана, поэтому на ретине и при увеличении страницы грузится до 4K.
- */
-function solutionImage(
-  name: string,
-  [x2, x3, x4]: readonly [number, number, number],
-  [width, height]: readonly [number, number],
-  alt: string,
-): MockupImage {
-  const base = `${ASSETS}/solution/${name}`;
-  const widths = [
-    ["@2x", x2],
-    ["@3x", x3],
-    ["@4x", x4],
-    ["-4k", 1985],
-  ] as const;
-  const srcSet = (ext: "png" | "webp") => widths.map(([suffix, w]) => `${base}${suffix}.${ext} ${w}w`).join(", ");
-
-  return { src: `${base}@2x.png`, srcSet: srcSet("png"), webpSrcSet: srcSet("webp"), width, height, alt };
-}
-
 /** Экран «До / Сейчас» (Figma 7530:4813 и соседние): телефон 224×462 в карточке 271×511. */
-const solutionScreen = (name: string, alt: string) => solutionImage(name, [448, 672, 896], [224, 462.2], alt);
+const solutionScreen = (name: string, alt: string) => phoneScreen(`${ASSETS}/solution/${name}`, "pair", alt);
 
 /** Телефон «2. СБП» (Figma 7530:4834 и соседние): 286.67×592. Ширины файлов — как при экспорте. */
-const sbpScreen = (name: string, alt: string) => solutionImage(name, [574, 860, 1147], [286.671, 591.5], alt);
+const sbpScreen = (name: string, alt: string) => phoneScreen(`${ASSETS}/solution/${name}`, "card", alt);
 
 /**
  * Кейс «idpay. Пополнение счёта и СБП» (Figma 7530:4689).

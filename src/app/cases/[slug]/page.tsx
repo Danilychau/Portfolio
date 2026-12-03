@@ -59,13 +59,18 @@ async function Sections({ params }: Pick<PageProps<"/cases/[slug]">, "params">) 
   const { slug } = await params;
   const content = getCaseContent(slug);
 
-  return getCaseNav(slug).sections.map((section) => (
+  return getCaseNav(slug).sections.map((section, index) => (
     // empty:hidden — у неизвестного slug секция пустая и не оставляет пустой шаг gap-block.
     <section
       key={section.id}
       id={section.id}
       data-slot={`case-${section.id}`}
-      className="scroll-mt-page-top empty:hidden"
+      className={
+        content?.tightFirstGap && index === 0
+          ? // Отступ после раздела — block-first 40px: вычитаем разницу с gap-block.
+            "mb-[calc(var(--spacing-block-first)-var(--spacing-block))] scroll-mt-page-top empty:hidden"
+          : "scroll-mt-page-top empty:hidden"
+      }
     >
       {content ? <Section section={section} content={content} /> : null}
     </section>
