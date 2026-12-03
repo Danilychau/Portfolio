@@ -437,7 +437,7 @@
   --spacing-before-after-caption-tight: 12px; /* то же у МТС Музыки «Вместе с Premium» (Figma 7542:8320) */
 
   /* Блок «Решение» idpay. Пополнение, «2. СБП» (Figma 7530:4832–7530:4845) */
-  --spacing-sbp-phone: 286.671px; /* w-sbp-phone: телефон 286.67×592 */
+  --spacing-sbp-phone: 287px; /* w-sbp-phone: телефон, в макете 286.67×592 — целые пиксели, чтобы не мылился */
   --spacing-sbp-success: 400px; /* h-sbp-success: карточка «Что дальше» 550×400 */
   --spacing-sbp-success-top: -225px; /* top-sbp-success-top: телефон выступает вверх за рамку */
   --spacing-sbp-success-left: 43px; /* левый край телефона — 50% + 43px (в макете центр 50% + 186.34) */

@@ -16,22 +16,25 @@ export function ScreenCarousel({ label, slides, caption }: CaseScreenCarousel) {
         label={label}
         items={slides.map(({ image, caption: note }, index) => (
           <div key={image.src} className="flex flex-col items-center">
-            <picture className="block aspect-case-screen w-full">
+            <picture
+              // Экраны phoneScreenSharp — целой ширины, иначе браузер сглаживает их и текст мылится
+              className={`block aspect-case-screen ${image.sizes ? "w-[round(down,100%,1px)]" : "w-full"}`}
+            >
               {/* sizes — двойная ширина экрана: для srcSet с описателями ширины (350w … 1985w)
-                  берётся файл с запасом, мелкий текст остаётся чётким */}
-              {image.webpSrcSet && <source type="image/webp" srcSet={image.webpSrcSet} sizes="350px" />}
+                  берётся файл с запасом. У phoneScreenSharp sizes свои — файл ровно под пиксели экрана */}
+              {image.webpSrcSet && <source type="image/webp" srcSet={image.webpSrcSet} sizes={image.sizes ?? "350px"} />}
               {/* Мимо next/image: точный экспорт из макета, без оптимизатора */}
               <img
                 src={image.src}
                 srcSet={image.srcSet}
-                sizes="350px"
+                sizes={image.sizes ?? "350px"}
                 width={image.width}
                 height={image.height}
                 alt={image.alt}
                 loading={index < EAGER_SLIDES ? "eager" : "lazy"}
                 decoding="async"
                 draggable={false}
-                className="block size-full"
+                className={image.sizes ? "block h-auto w-full" : "block size-full"}
               />
             </picture>
             {note && (

@@ -1,4 +1,4 @@
-import { phoneScreen4k } from "./phone-screen";
+import { phoneScreenSharp } from "./phone-screen";
 import type { CaseContent, MockupImage } from "./types";
 
 /**
@@ -125,7 +125,7 @@ export const mtsMusicPremium: CaseContent = {
     title: "Решение",
     comparison: [
       {
-        image: phoneScreen4k(
+        image: phoneScreenSharp(
           solution("page-before"),
           "pair",
           "Страница подписки до редизайна: заголовок «Подписка МТС Premium» и крупная карточка преимущества",
@@ -133,7 +133,7 @@ export const mtsMusicPremium: CaseContent = {
         caption: "«До»",
       },
       {
-        image: phoneScreen4k(
+        image: phoneScreenSharp(
           solution("page-after"),
           "pair",
           "Страница подписки сейчас: логотип МТС Premium, кнопка «Подключить бесплатно» и сетка преимуществ",
@@ -148,7 +148,7 @@ export const mtsMusicPremium: CaseContent = {
         text: "Обновил первый блок: сделал его более премиальным, заголовок стал понятнее, а цена читается как стоимость подписки.",
         shots: [
           {
-            image: phoneScreen4k(
+            image: phoneScreenSharp(
               solution("hero"),
               "card",
               "Первый блок: логотип, заголовок «МТС Premium», кнопка и цена «1 месяц бесплатно, далее 249 ₽/мес.»",
@@ -162,7 +162,7 @@ export const mtsMusicPremium: CaseContent = {
         text: "Полностью переработал карточки преимуществ. Сетка 2×2 и меньшая высота: преимущества видны вместе, читаются за один взгляд и лучше запоминаются.",
         shots: [
           {
-            image: phoneScreen4k(
+            image: phoneScreenSharp(
               solution("benefits"),
               "card",
               "Раздел «Преимущества подписки»: широкая карточка и сетка 2×2 под ней",
@@ -176,7 +176,7 @@ export const mtsMusicPremium: CaseContent = {
         text: "Обновил дизайн карточек сервисов и добавил новые. Пагинатор показывает, что карточек несколько, и помогает листать карусель.",
         shots: [
           {
-            image: phoneScreen4k(
+            image: phoneScreenSharp(
               solution("services"),
               "card",
               "Раздел «Что ещё может МТС Premium»: карусель с карточкой KION и пагинатором",
@@ -184,7 +184,7 @@ export const mtsMusicPremium: CaseContent = {
             top: -95.29,
           },
           {
-            image: phoneScreen4k(
+            image: phoneScreenSharp(
               solution("plans"),
               "card",
               "Раздел «Если нужна только музыка»: тариф МТС Музыка за 169 ₽/мес",

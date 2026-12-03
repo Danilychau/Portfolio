@@ -254,6 +254,8 @@ export interface ImageVariant {
  */
 export interface MockupImage extends ImageVariant {
   alt: string;
+  /** Своё значение sizes для srcSet; не задано — его выбирает компонент. */
+  sizes?: string;
   mobile?: ImageVariant;
 }
 
@@ -705,6 +707,9 @@ export interface BeforeAfterShot {
 /** Пара экранов для сравнения: слева — как было, справа — как стало. */
 export type BeforeAfterPair = readonly [before: BeforeAfterShot, after: BeforeAfterShot];
 
+/** Отступ подписей и положение телефонов в сравнении — по макету кейса. */
+export type BeforeAfterVariant = "default" | "compact" | "medium";
+
 /**
  * Блок «Решение» idpay. Пополнение (Figma 7530:4801).
  * «1. Структура страницы»: заголовок, абзац и пара «До / Сейчас»,
@@ -753,6 +758,8 @@ export interface CaseSolutionBlocksContent {
   layout: "blocks";
   title: string;
   comparison: BeforeAfterPair;
+  /** По умолчанию compact. */
+  comparisonVariant?: BeforeAfterVariant;
   /** Пункт: заголовок, текст и карточки 550×400 с обрезанным телефоном. */
   blocks: ReadonlyArray<CaseTextSection & { shots: readonly PhoneCardShot[] }>;
 }

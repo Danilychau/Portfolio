@@ -1,12 +1,16 @@
-import { phoneScreen4k } from "./phone-screen";
+import { phoneScreenSharp } from "./phone-screen";
 import type { CaseContent } from "./types";
 
 /** SVG блока «Исследование» из макета. */
 const RESEARCH = "/images/cases/kant-listing-research";
 
-/** Экран «Проблемы» в исходном качестве. */
+/** Экран «Проблемы» под пиксели экрана, до 4K при увеличении. */
 const problemScreen = (name: string, alt: string) =>
-  phoneScreen4k(`/images/cases/kant-listing-problem/${name}`, "strip", alt);
+  phoneScreenSharp(`/images/cases/kant-listing-problem/${name}`, "strip", alt);
+
+/** Экран «Решения» под пиксели экрана, до 4K при увеличении. */
+const solutionScreen = (name: string, alt: string) =>
+  phoneScreenSharp(`/images/cases/kant-listing-solution/${name}`, "pair", alt);
 
 /**
  * Кейс «Кант. Редизайн страницы листинга» (Figma 7572:3450).
@@ -127,5 +131,26 @@ export const kantListing: CaseContent = {
       },
     ],
     summary: "Эти паттерны покупателям уже знакомы, поэтому мы взяли их за основу.",
+  },
+
+  // Figma 7572:3550
+  solution: {
+    layout: "blocks",
+    title: "Решение",
+    comparison: [
+      {
+        image: solutionScreen("page-before", "Листинг «Распродажа» до редизайна: карточки товаров сливаются друг с другом"),
+        caption: "«До»",
+      },
+      {
+        image: solutionScreen(
+          "page-after",
+          "Новый листинг «Распродажа»: категории чипсами, быстрые фильтры и карточки товаров с отступами",
+        ),
+        caption: "«После»",
+      },
+    ],
+    comparisonVariant: "medium",
+    blocks: [],
   },
 };

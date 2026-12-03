@@ -14,7 +14,7 @@ import type {
   RichText as RichTextValue,
 } from "@/data/types";
 
-/** Блок «Решение»: этапы idpay, пейвол МТС Музыки, редизайн idpay. Пополнение или пункты МТС Музыки «Вместе с Premium». */
+/** Блок «Решение»: этапы idpay, пейвол МТС Музыки, редизайн idpay. Пополнение или пункты МТС Музыки «Вместе с Premium» и Канта. */
 export function CaseSolution({ content }: { content: CaseSolutionContent }) {
   switch (content.layout) {
     case "paywall":
@@ -67,16 +67,17 @@ function RedesignSolution({ content }: { content: CaseSolutionRedesignContent })
 /**
  * «Решение» МТС Музыки «Вместе с Premium» (Figma 7542:8313): «До / Сейчас»,
  * затем три пункта — текст и карточки 550×400 с телефоном. Всё через 40px.
+ * Та же раскладка у Канта (Figma 7572:3550), пока без пунктов.
  */
 function BlocksSolution({ content }: { content: CaseSolutionBlocksContent }) {
-  const { title, comparison, blocks } = content;
+  const { title, comparison, comparisonVariant = "compact", blocks } = content;
 
   return (
     <div className="flex flex-col gap-block-heading">
       <SectionTitle>{title}</SectionTitle>
 
       <div className="flex flex-col gap-solution-shots">
-        <BeforeAfter pair={comparison} compact />
+        <BeforeAfter pair={comparison} variant={comparisonVariant} />
         {blocks.map((block) => (
           <div key={block.title} className="flex flex-col gap-solution-shots">
             <div className="flex flex-col gap-solution-text">
@@ -122,7 +123,8 @@ function PhoneCard({
         <ScreenImage
           image={shot.image}
           sizes="574px"
-          className="absolute left-1/2 w-sbp-phone -translate-x-1/2"
+          // Центр через поля, а не translate: сдвиг на долю пикселя мылит картинку.
+          className="absolute inset-x-0 mx-auto w-sbp-phone"
           // Положение телефона в карточке — как в макете.
           style={{ top: shot.top }}
         />

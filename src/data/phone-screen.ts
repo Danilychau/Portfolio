@@ -30,10 +30,32 @@ export function phoneScreen(base: string, size: keyof typeof SIZES, alt: string)
 }
 
 /**
- * Экран только в исходном качестве: 1985×4096 без потерь (WebP lossless и PNG)
- * при любой плотности экрана. Файлы: <base>-4k.webp и <base>-4k.png.
+ * Ширина @1x-файла и sizes. Экран на странице стоит по целым пикселям и ровно
+ * такой ширины — иначе браузер сглаживает картинку и текст мылится.
  */
-export function phoneScreen4k(base: string, size: keyof typeof SIZES, alt: string): MockupImage {
+const DISPLAY: Record<keyof typeof SIZES, { width: number; sizes: string }> = {
+  pair: { width: 224, sizes: "224px" },
+  card: { width: 287, sizes: "287px" },
+  // До sm экран занимает половину карусели; 55vw — с запасом, чтобы файл не растягивался
+  strip: { width: 174, sizes: "(min-width: 640px) 174px, 55vw" },
+};
+
+/**
+ * Экран, уменьшенный заранее ровно под пиксели экрана: @1x–@4x (WebP lossless, lanczos3)
+ * и исходник 4K для увеличенной страницы. Один 4K-файл браузер сжимает в 4–9 раз
+ * грубым фильтром, и мелкий текст мылится. PNG 4K — для браузеров без WebP.
+ */
+export function phoneScreenSharp(base: string, size: keyof typeof SIZES, alt: string): MockupImage {
   const { width, height } = SIZES[size];
-  return { src: `${base}-4k.png`, webpSrcSet: `${base}-4k.webp`, width, height, alt };
+  const display = DISPLAY[size];
+  const files = [1, 2, 3, 4].map((density) => `${base}@${density}x.webp ${display.width * density}w`);
+
+  return {
+    src: `${base}-4k.png`,
+    webpSrcSet: [...files, `${base}-4k.webp 1985w`].join(", "),
+    sizes: display.sizes,
+    width,
+    height,
+    alt,
+  };
 }
