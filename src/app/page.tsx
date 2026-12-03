@@ -11,7 +11,7 @@ const casesWithPage = new Set(caseContents.map(({ slug }) => slug));
 
 export default function Home() {
   return (
-    <main className="flex flex-1 justify-center bg-background px-page-gutter pt-page-top pb-page-bottom">
+    <main className="flex flex-1 justify-center bg-background px-page-gutter pt-page-top-mobile sm:pt-page-top pb-page-bottom">
       {/* Центральная колонка: 550px на десктопе, 100% минус поля 20px на мобильных */}
       <div className="flex w-full max-w-column flex-col gap-footer">
         <div className="flex flex-col gap-section">

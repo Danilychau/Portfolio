@@ -263,7 +263,8 @@
    * это ошибка макета, везде используем 550.
    */
   --container-column: 550px; /* max-w-column */
-  --spacing-page-top: 80px; /* pt-page-top: верх страницы → первый блок */
+  --spacing-page-top: 80px; /* pt-page-top: верх страницы → первый блок (sm+) */
+  --spacing-page-top-mobile: 32px; /* pt-page-top-mobile: то же до sm, на всех страницах */
   --spacing-page-gutter: 20px; /* px-page-gutter: боковые поля на мобильных */
   --spacing-section: 72px; /* gap-section: шапка → «Кейсы» */
   --spacing-footer: 100px; /* gap-footer: последний кейс → футер (в макете 104, по решению — 100) */

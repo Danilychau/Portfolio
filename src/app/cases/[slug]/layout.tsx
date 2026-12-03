@@ -19,7 +19,7 @@ import { getCaseNav } from "@/data/case-page";
  */
 export default function CaseLayout({ children, params }: LayoutProps<"/cases/[slug]">) {
   return (
-    <div className="flex flex-1 justify-center bg-background px-page-gutter pt-page-top pb-page-bottom lg:grid lg:grid-cols-case-page lg:items-start lg:px-0">
+    <div className="flex flex-1 justify-center bg-background px-page-gutter pt-page-top-mobile sm:pt-page-top pb-page-bottom lg:grid lg:grid-cols-case-page lg:items-start lg:px-0">
       <aside data-slot="case-nav" className="hidden lg:sticky lg:top-page-top lg:ml-nav-offset lg:block lg:w-nav">
         <Suspense fallback={null}>
           <Nav params={params} />

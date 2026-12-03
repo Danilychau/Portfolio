@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function StyleguidePage() {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-12 px-4 py-10 sm:px-6 lg:px-8">
+    <main className="mx-auto flex w-full max-w-5xl flex-col gap-12 px-4 pt-page-top-mobile pb-10 sm:px-6 sm:pt-10 lg:px-8">
       <header className="flex flex-col gap-1">
         <h1 className="text-display">Styleguide</h1>
         <p className="text-body text-muted">
