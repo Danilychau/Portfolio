@@ -1,6 +1,9 @@
 import { phoneScreen4k } from "./phone-screen";
 import type { CaseContent } from "./types";
 
+/** SVG блока «Исследование» из макета. */
+const RESEARCH = "/images/cases/kant-listing-research";
+
 /** Экран «Проблемы» в исходном качестве. */
 const problemScreen = (name: string, alt: string) =>
   phoneScreen4k(`/images/cases/kant-listing-problem/${name}`, "strip", alt);
@@ -11,6 +14,7 @@ const problemScreen = (name: string, alt: string) =>
  */
 export const kantListing: CaseContent = {
   slug: "kant-listing",
+  indicatorGradient: "--gradient-indicator-kant",
 
   // Figma 7572:3451
   about: {
@@ -82,5 +86,46 @@ export const kantListing: CaseContent = {
       "Переработать карточки товаров: сделать их более акцентными.",
       "Вынести популярные фильтры на страницу листинга.",
     ],
+  },
+  // Figma 7572:3635
+  research: {
+    layout: "marketplaces",
+    title: "Исследование",
+    benchmarks: {
+      title: "Бенчмарки",
+      text: "Чтобы понять, какие решения покупателям уже привычны, я разобрал мобильные листинги других популярных приложений.",
+    },
+    compared: {
+      title: "Что сравнивал:",
+      items: [
+        { icon: `${RESEARCH}/icon-cards.svg`, text: "Карточки товаров" },
+        { icon: `${RESEARCH}/icon-filters.svg`, text: "Фильтры" },
+        { icon: `${RESEARCH}/icon-navigation.svg`, text: "Навигацию" },
+      ],
+    },
+    marketplaces: {
+      logos: [
+        `${RESEARCH}/competitor-1.svg`,
+        `${RESEARCH}/competitor-2.svg`,
+        `${RESEARCH}/competitor-3.svg`,
+        `${RESEARCH}/competitor-4.svg`,
+      ],
+      text: "Я.Маркет, МегаМаркет, Wildberries, Ozon",
+    },
+    insights: [
+      {
+        title: "Наблюдение 1. Карточки читаются как отдельные товары",
+        text: "В мобильных листингах конкурентов соседние карточки не сливаются в один блок: у каждой есть собственные поля, а между карточками есть отступы. Видно, где кончается один товар и начинается другой.",
+      },
+      {
+        title: "Наблюдение 2. Фильтры всегда под рукой",
+        text: "У конкурентов быстрые фильтры стоят над списком, и покупателю не нужно уходить в отдельный раздел. Особенно это заметно у Wildberries, МегаМаркет, Я.Маркет.",
+      },
+      {
+        title: "Наблюдение 3. Категории крупными чипсами",
+        text: "Навигацию по категориям конкуренты показывают крупными чипсами. Этот паттерн покупателям уже знаком.",
+      },
+    ],
+    summary: "Эти паттерны покупателям уже знакомы, поэтому мы взяли их за основу.",
   },
 };

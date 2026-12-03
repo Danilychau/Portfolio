@@ -1,5 +1,7 @@
+import { MarketplacesResearch } from "@/components/MarketplacesResearch";
 import { PremiumResearch } from "@/components/PremiumResearch";
 import { ResearchShotRow } from "@/components/ResearchShotRow";
+import { ResearchSummary } from "@/components/ResearchSummary";
 import { RichText } from "@/components/RichText";
 import { SectionTitle } from "@/components/SectionTitle";
 import { StatCard } from "@/components/StatCard";
@@ -15,7 +17,8 @@ import type {
 /**
  * Блок «Исследование»: idpay — карточки анализа, МТС Музыка — цифры,
  * idpay. Пополнение — бенчмарки со скриншотами,
- * МТС Музыка «Вместе с Premium» — респонденты и инсайты.
+ * МТС Музыка «Вместе с Premium» — респонденты и инсайты,
+ * Кант — сравнение маркетплейсов.
  */
 export function CaseResearch({ content }: { content: CaseResearchContent }) {
   switch (content.layout) {
@@ -25,6 +28,8 @@ export function CaseResearch({ content }: { content: CaseResearchContent }) {
       return <BenchmarksResearch content={content} />;
     case "respondents":
       return <PremiumResearch content={content} />;
+    case "marketplaces":
+      return <MarketplacesResearch content={content} />;
     default:
       return <CardsResearch content={content} />;
   }
@@ -54,7 +59,7 @@ function BenchmarksResearch({ content }: { content: CaseResearchBenchmarksConten
           <BenchmarkInsight key={insight.title} insight={insight} />
         ))}
 
-        <Summary text={summary} />
+        <ResearchSummary text={summary} />
       </div>
     </div>
   );
@@ -115,7 +120,7 @@ function StatsResearch({ content }: { content: CaseResearchStatsContent }) {
               ))}
             </div>
 
-            <Summary text={summary} variant="violet" />
+            <ResearchSummary text={summary} variant="violet" />
           </div>
         </div>
       </div>
@@ -186,7 +191,7 @@ function CardsResearch({ content }: { content: CaseResearchCardsContent }) {
               ))}
             </div>
 
-            <Summary text={summary} />
+            <ResearchSummary text={summary} />
           </div>
         </div>
       </div>
@@ -213,41 +218,5 @@ function Insight({ insight }: { insight: CaseInsight }) {
         </div>
       </div>
     </div>
-  );
-}
-
-/**
- * Итоговый вывод: белый текст 14/20 Medium на мазках маркера.
- * Мазки — фон inline-текста с box-decoration-break: clone: на каждой строке
- * свои, по её длине, с выходом за края текста (поле + такой же отрицательный
- * отступ, чтобы сам текст остался на месте).
- * accent — idpay (Figma 7499:3069) и idpay. Пополнение (Figma 7530:4793):
- * два мазка #765CFF, 9px влево.
- * violet — МТС Музыка (Figma 7525:4433): плоский и наклонный мазки #8F52D4.
- */
-function Summary({ text, variant = "accent" }: { text: string; variant?: "accent" | "violet" }) {
-  if (variant === "violet") {
-    // Мазки соседних строк перекрываются, а браузер рисует фон и текст построчно —
-    // мазок второй строки лёг бы на низ букв первой. Поэтому мазки — отдельный слой
-    // с прозрачной копией текста (переносится так же), а текст лежит поверх в той же
-    // ячейке; relative — чтобы он был выше слоя с маской (маска создаёт контекст наложения).
-    return (
-      <div className="grid py-summary-violet-y text-body-medium text-on-dark">
-        <p aria-hidden="true" className="col-start-1 row-start-1 text-transparent select-none">
-          <span className="-ml-marker-violet-l -mr-marker-violet-r box-decoration-clone bg-marker-violet pt-marker-violet-top pr-marker-violet-r pb-marker-violet-bottom pl-marker-violet-l [mask:var(--research-marker-violet-mask)]">
-            {text}
-          </span>
-        </p>
-        <p className="relative col-start-1 row-start-1">{text}</p>
-      </div>
-    );
-  }
-
-  return (
-    <p className="pt-summary-top pb-summary-bottom text-body-medium text-on-dark">
-      <span className="-mx-marker-x box-decoration-clone px-marker-x pt-marker-top pb-marker-bottom [background:var(--research-marker)]">
-        {text}
-      </span>
-    </p>
   );
 }

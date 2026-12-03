@@ -617,11 +617,32 @@ export interface CaseResearchRespondentsContent {
   insights: readonly CaseTextSection[];
 }
 
+/**
+ * Блок «Исследование» Канта (Figma 7572:3635): бенчмарки, карточки
+ * «Что сравнивал» и маркетплейсы, наблюдения и вывод.
+ */
+export interface CaseResearchMarketplacesContent {
+  layout: "marketplaces";
+  title: string;
+  benchmarks: CaseTextSection;
+  /** Светлая карточка: заголовок и пункты с иконками 16×16 (SVG, декоративные). */
+  compared: {
+    title: string;
+    items: readonly { icon: string; text: string }[];
+  };
+  /** Тёмная карточка: логотипы внахлёст (SVG 32×32, декоративные) и список названий. */
+  marketplaces: { logos: readonly string[]; text: string };
+  insights: readonly CaseTextSection[];
+  /** Итоговый вывод с маркерным выделением. */
+  summary: string;
+}
+
 export type CaseResearchContent =
   | CaseResearchCardsContent
   | CaseResearchStatsContent
   | CaseResearchBenchmarksContent
-  | CaseResearchRespondentsContent;
+  | CaseResearchRespondentsContent
+  | CaseResearchMarketplacesContent;
 
 /**
  * Экран в карточке 550×488 блока «Решение»: видимая часть телефона,
@@ -777,6 +798,8 @@ export interface CaseContent {
   sections?: readonly CaseSectionLink[];
   /** Между первым и вторым разделом 40px вместо 56px — МТС Музыка «Вместе с Premium» (Figma 7542:8175). */
   tightFirstGap?: boolean;
+  /** Градиент активной точки каруселей кейса — CSS-переменная; по умолчанию --gradient-indicator. */
+  indicatorGradient?: `--${string}`;
   /** Блок «О продукте» (Figma 7499:3091). */
   about?: CaseAboutContent;
   /** Блок «Контекст» (Figma 7499:3002). */

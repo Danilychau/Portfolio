@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, type CSSProperties } from "react";
 
 import { CaseAbout } from "@/components/CaseAbout";
 import { CaseContacts } from "@/components/CaseContacts";
@@ -58,6 +58,10 @@ export default function CasePage({ params }: PageProps<"/cases/[slug]">) {
 async function Sections({ params }: Pick<PageProps<"/cases/[slug]">, "params">) {
   const { slug } = await params;
   const content = getCaseContent(slug);
+  // Свой цвет активной точки каруселей: переопределяем токен внутри разделов кейса.
+  const style = content?.indicatorGradient
+    ? ({ "--gradient-indicator": `var(${content.indicatorGradient})` } as CSSProperties)
+    : undefined;
 
   return getCaseNav(slug).sections.map((section, index) => (
     // empty:hidden — у неизвестного slug секция пустая и не оставляет пустой шаг gap-block.
@@ -65,6 +69,7 @@ async function Sections({ params }: Pick<PageProps<"/cases/[slug]">, "params">) 
       key={section.id}
       id={section.id}
       data-slot={`case-${section.id}`}
+      style={style}
       className={
         content?.tightFirstGap && index === 0
           ? // Отступ после раздела — block-first 40px: вычитаем разницу с gap-block.

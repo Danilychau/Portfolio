@@ -1,0 +1,34 @@
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="-">
+<g id="5Block">
+<g id="Content">
+<g id="cards">
+<g id="card">
+<g id="text">
+<g id="iconText">
+<g id="filter">
+<g id="vuesax/bold/filter">
+<g id="filter_2">
+<path id="Vector" d="M13.7333 2.73324V4.1999C13.7333 4.73324 13.4 5.3999 13.0667 5.73324L10.2 8.26657C9.80001 8.5999 9.53334 9.26657 9.53334 9.7999V12.6666C9.53334 13.0666 9.26667 13.5999 8.93334 13.7999L8.00001 14.3999C7.13334 14.9332 5.93334 14.3332 5.93334 13.2666V9.73324C5.93334 9.26657 5.66667 8.66657 5.40001 8.33324L5.08667 8.00657C4.88001 7.78657 4.84001 7.45324 5.00667 7.19324L8.42001 1.71324C8.54001 1.5199 8.75334 1.3999 8.98667 1.3999H12.4C13.1333 1.3999 13.7333 1.9999 13.7333 2.73324Z" fill="url(#paint0_linear_7475_4367)"/>
+<path id="Vector_2" d="M6.9 2.4199L4.53333 6.21324C4.30666 6.5799 3.78666 6.63324 3.48666 6.3199L2.86666 5.66657C2.53333 5.33324 2.26666 4.73324 2.26666 4.33324V2.7999C2.26666 1.9999 2.86666 1.3999 3.6 1.3999H6.33333C6.85333 1.3999 7.17333 1.97324 6.9 2.4199Z" fill="url(#paint1_linear_7475_4367)"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_7475_4367" x1="9.31821" y1="1.3999" x2="9.31821" y2="14.5979" gradientUnits="userSpaceOnUse">
+<stop stop-color="#111111"/>
+<stop offset="1" stop-color="#777777"/>
+</linearGradient>
+<linearGradient id="paint1_linear_7475_4367" x1="4.63328" y1="1.3999" x2="4.63328" y2="6.52509" gradientUnits="userSpaceOnUse">
+<stop stop-color="#111111"/>
+<stop offset="1" stop-color="#777777"/>
+</linearGradient>
+</defs>
+</svg>
