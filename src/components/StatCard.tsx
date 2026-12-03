@@ -1,4 +1,4 @@
-import { RichText } from "@/components/RichText";
+import { StatCaption } from "@/components/StatCaption";
 import type { CaseMetric } from "@/data/types";
 
 /**
@@ -7,6 +7,7 @@ import type { CaseMetric } from "@/data/types";
  * «~₽7 млн» в «О продукте» МТС (Figma 7525:4515) и «6» / «~80%»
  * в «Исследовании» (Figma 7525:4407). Отступ сверху, высота и фон —
  * в className, заливка числа — CSS-переменная градиента.
+ * До sm высота по содержимому, поля сверху и снизу 24px.
  */
 export function StatCard({
   metric,
@@ -24,7 +25,7 @@ export function StatCard({
   captionClassName?: string;
 }) {
   return (
-    <div className={`overflow-hidden rounded-card pl-5 ${tone === "dark" ? "text-on-dark" : ""} ${className}`}>
+    <div className={`overflow-hidden rounded-card pl-5 max-md:pr-5 max-sm:h-auto max-sm:py-6 ${tone === "dark" ? "text-on-dark" : ""} ${className}`}>
       {/*
         Курсив выступает за ширину строки справа, а bg-clip-text красит только
         бокс элемента — хвост «6» или «%» обрезался бы. Поле справа расширяет
@@ -37,9 +38,10 @@ export function StatCard({
         {metric.value}
       </p>
       {/* Подпись в 8.02px под строкой числа 46.98px — ровно 55px от его верха; справа поле 20px */}
-      <p className={`mt-[8.02px] max-w-[calc(100%-20px)] text-card-body ${captionClassName}`}>
-        <RichText value={metric.caption} />
-      </p>
+      <StatCaption
+        value={metric.caption}
+        className={`mt-[8.02px] max-w-[calc(100%-20px)] text-card-body ${captionClassName}`}
+      />
     </div>
   );
 }

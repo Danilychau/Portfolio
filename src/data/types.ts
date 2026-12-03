@@ -359,6 +359,22 @@ export interface CaseAboutLogoGrid {
   };
 }
 
+/**
+ * Сетка карточек Кант «Листинг» (Figma 7572:3477): слева тёмная карточка
+ * 271×313 с фото, справа метрики 271×142 и 271×163.
+ */
+export interface CaseAboutPhotoGrid {
+  layout: "photo";
+  /** «15–30 тыс.», подпись и фото с прозрачным фоном. */
+  hero: {
+    title: string;
+    text: string;
+    photo: MockupImage;
+  };
+  /** Метрики справа сверху вниз: «75%+», «+5%». */
+  metrics: readonly [CaseMetric, CaseMetric];
+}
+
 /** Блок «О продукте»: шапка, таблица и описание общие, сетка карточек у кейса своя. */
 export interface CaseAboutContent {
   title: string;
@@ -367,7 +383,12 @@ export interface CaseAboutContent {
   facts: readonly CaseFact[];
   description: string;
   /** Сетка карточек под описанием. */
-  highlights: CaseAboutShowcaseGrid | CaseAboutChartGrid | CaseAboutPhoneGrid | CaseAboutLogoGrid;
+  highlights:
+    | CaseAboutShowcaseGrid
+    | CaseAboutChartGrid
+    | CaseAboutPhoneGrid
+    | CaseAboutLogoGrid
+    | CaseAboutPhotoGrid;
 }
 
 /** Текстовый блок кейса: заголовок с линией (SectionTitle) и абзац. */

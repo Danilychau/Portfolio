@@ -1,5 +1,6 @@
 import { CardGlow } from "@/components/CardGlow";
 import { GradientText } from "@/components/GradientText";
+import { StatCaption } from "@/components/StatCaption";
 import { StatCard } from "@/components/StatCard";
 import type { CaseAboutLogoGrid } from "@/data/types";
 
@@ -48,7 +49,7 @@ function LogoCard({ title, text }: CaseAboutLogoGrid["hero"]) {
       />
 
       {/* Заголовок в 24px сверху и 20px слева, подпись 14/20 через 8px */}
-      <div className="relative pt-6 pl-5">
+      <div className="relative px-5 pt-6">
         <p className="text-card-headline whitespace-nowrap text-on-dark italic">
           {/* В Figma Inter 3, на сайте Inter 4: у него поля «%» шире на 2.6px с каждой стороны */}
           {title.split(/(%)/).map((part, index) =>
@@ -61,7 +62,7 @@ function LogoCard({ title, text }: CaseAboutLogoGrid["hero"]) {
             ),
           )}
         </p>
-        <p className="mt-2 w-[217px] text-card-body text-on-dark-soft">{text}</p>
+        <StatCaption value={text} className="mt-2 w-[217px] text-card-body text-on-dark-soft" />
       </div>
     </div>
   );
@@ -70,7 +71,7 @@ function LogoCard({ title, text }: CaseAboutLogoGrid["hero"]) {
 /** «4 шага» (Figma 7565:3258): цифра и слово — отдельные слои макета, у каждого своя заливка. */
 function StepsCard({ value, unit, items }: CaseAboutLogoGrid["steps"]) {
   return (
-    <div className="relative h-bento-steps overflow-hidden rounded-card bg-card-ink">
+    <div className="relative h-bento-steps overflow-hidden rounded-card bg-card-ink max-sm:h-auto">
       {/* Оба слоя отцентрованы по своим точкам: 50% − 98px = 37.5px и 50% − 46px = 89.5px */}
       <p className="absolute top-6 left-[37.5px] -translate-x-1/2 text-metric leading-metric-steps whitespace-nowrap italic">
         <GradientText gradient="--gradient-premium-steps">{value}</GradientText>
@@ -86,7 +87,7 @@ function StepsCard({ value, unit, items }: CaseAboutLogoGrid["steps"]) {
 /** Таймлайн 231×88 (Figma 7565:3261): шаг 22px, последний пункт — текущий, с ореолом. */
 function Timeline({ items }: Pick<CaseAboutLogoGrid["steps"], "items">) {
   return (
-    <div className="absolute top-[82px] left-5 h-[88px] w-[231px]">
+    <div className="absolute top-[82px] left-5 h-[88px] w-[231px] max-sm:relative max-sm:top-0 max-sm:mt-[82px] max-sm:mb-6">
       <div aria-hidden="true" className="absolute -top-1 left-[7px] h-24 w-0.5 bg-(image:--gradient-timeline)" />
       <ol>
         {items.map((item, index) => {

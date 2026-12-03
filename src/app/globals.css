@@ -161,6 +161,14 @@
     rgb(255 255 255 / 0) 100%
   );
 
+  /* Кант «Листинг», блок «О продукте» (Figma 7572:3477) */
+  --kant: #f95721; /* цифры «75%+», «+5%» */
+  /* Карточка «15–30 тыс.»: свечение под фото и затемнение поверх него */
+  --gradient-kant-glow: linear-gradient(180deg, rgb(249 87 33 / 0) 37.5%, #f95721 104.35%);
+  --gradient-kant-fade: linear-gradient(180deg, #171717 2.717%, rgb(23 23 23 / 0) 50%);
+  /* До 639px текст лежит на фото: лёгкое затемнение под ним */
+  --gradient-kant-scrim: linear-gradient(180deg, rgb(23 23 23 / 0.52) 60%, rgb(23 23 23 / 0) 100%);
+
   /* МТС Музыка «Вместе с Premium», блок «Исследование» (Figma 7542:8278) */
   --gradient-premium-formats: linear-gradient(58.76deg, var(--premium-stops));
   --gradient-premium-respondents: linear-gradient(57.94deg, var(--premium-stops));
@@ -220,6 +228,7 @@
   --color-sheet-icon: var(--sheet-icon);
   --color-sheet-button: var(--sheet-button);
   --color-marker-violet: var(--marker-violet);
+  --color-kant: var(--kant);
 
   /* Первым — шрифт с одним символом «→» (unicode-range), остальное рисует Inter */
   --font-sans: var(--font-inter-arrow), var(--font-inter);
@@ -298,6 +307,9 @@
   --spacing-bento-logo: 333px; /* h-bento-logo: «2% → 4%» с логотипом */
   --spacing-bento-test: 139px; /* h-bento-test: «A/B» */
   --spacing-bento-steps: 186px; /* h-bento-steps: «4 шага» */
+  /* Сетка Кант «Листинг» (Figma 7572:3477) */
+  --spacing-bento-photo: 313px; /* h-bento-photo: «15–30 тыс.» с фото */
+  --spacing-bento-traffic: 142px; /* h-bento-traffic: «75%+» («+5%» — h-bento-lead) */
 
   /* Блок «Задача» (Figma 7499:3218) */
   --spacing-task-heading: 22px; /* gap-task-heading: заголовок блока → контент (в этом блоке 22, а не 24) */

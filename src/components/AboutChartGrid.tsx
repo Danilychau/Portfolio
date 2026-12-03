@@ -1,5 +1,5 @@
 import { GrowthWave } from "@/components/GrowthWave";
-import { RichText } from "@/components/RichText";
+import { StatCaption } from "@/components/StatCaption";
 import { StatCard } from "@/components/StatCard";
 import type { CaseAboutChartGrid, CaseMetric } from "@/data/types";
 
@@ -25,9 +25,9 @@ function ChartCard({ title, text }: CaseAboutChartGrid["chart"]) {
   return (
     <div className="relative isolate h-bento-chart overflow-hidden rounded-card bg-card-ink sm:row-span-2">
       {/* Заголовок в 24px сверху и 20px слева; подпись в 144px от верха: 24 + 3 × 36 + 12 */}
-      <div className="pt-6 pl-5">
+      <div className="px-5 pt-6">
         <p className="w-[228px] text-card-headline text-on-dark italic">{title}</p>
-        <p className="mt-3 w-[217px] text-card-lead text-on-dark-muted">{text}</p>
+        <StatCaption value={text} className="mt-3 w-[217px] text-card-lead text-on-dark-muted" />
       </div>
 
       {/*
@@ -56,14 +56,14 @@ function RevenueCard({ metric }: { metric: CaseMetric }) {
 /** «−8% / снижение общего числа отписок за 2 месяца» (Figma 7525:4525). */
 function ChurnCard({ metric }: { metric: CaseMetric }) {
   return (
-    <div className="relative h-bento-stat overflow-hidden rounded-card bg-surface">
+    <div className="relative h-bento-stat overflow-hidden rounded-card bg-surface max-sm:h-auto">
       {/* В макете число отцентровано по точке 50% − 65px = 70.5px от левого края карточки 271px */}
       <p className="absolute top-6 left-[70.5px] -translate-x-1/2 bg-(image:--gradient-metric-churn) bg-clip-text text-center text-metric leading-metric-steps whitespace-nowrap text-transparent italic">
         {metric.value}
       </p>
-      <p className="absolute top-[82px] left-5 w-[228px] max-w-[calc(100%-40px)] text-card-body">
-        <RichText value={metric.caption} />
-      </p>
+      <div className="absolute inset-x-5 top-[82px] max-sm:static max-sm:mx-5 max-sm:mt-[82px] max-sm:mb-6">
+        <StatCaption value={metric.caption} className="w-[228px] max-w-full text-card-body" />
+      </div>
     </div>
   );
 }

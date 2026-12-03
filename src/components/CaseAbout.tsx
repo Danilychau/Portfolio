@@ -3,8 +3,9 @@ import { Fragment } from "react";
 import { AboutChartGrid } from "@/components/AboutChartGrid";
 import { AboutLogoGrid } from "@/components/AboutLogoGrid";
 import { AboutPhoneGrid } from "@/components/AboutPhoneGrid";
+import { AboutPhotoGrid } from "@/components/AboutPhotoGrid";
 import { CardGlow } from "@/components/CardGlow";
-import { RichText } from "@/components/RichText";
+import { StatCaption } from "@/components/StatCaption";
 import type {
   CaseAboutContent,
   CaseAboutShowcaseGrid,
@@ -19,7 +20,8 @@ import type {
  * Шапка, таблица и описание общие для кейсов; сетка — по highlights.layout:
  * «showcase» у idpay «Онбординг», «chart» у МТС Музыки (Figma 7525:4514),
  * «phone» у idpay «Пополнение» (Figma 7530:4717),
- * «logo» у МТС Музыки «Вместе с Premium» (Figma 7542:8204).
+ * «logo» у МТС Музыки «Вместе с Premium» (Figma 7542:8204),
+ * «photo» у Кант «Листинг» (Figma 7572:3477).
  */
 export function CaseAbout({ content }: { content: CaseAboutContent }) {
   const { title, date, facts, description, highlights } = content;
@@ -54,6 +56,8 @@ export function CaseAbout({ content }: { content: CaseAboutContent }) {
         <AboutPhoneGrid grid={highlights} />
       ) : highlights.layout === "logo" ? (
         <AboutLogoGrid grid={highlights} />
+      ) : highlights.layout === "photo" ? (
+        <AboutPhotoGrid grid={highlights} />
       ) : (
         <ShowcaseGrid grid={highlights} />
       )}
@@ -85,12 +89,13 @@ function ShowcaseGrid({ grid: highlights }: { grid: CaseAboutShowcaseGrid }) {
 /** «+12%», «500+» (Figma 7499:3118, 7499:3121). */
 function MetricCard({ metric }: { metric: CaseMetric }) {
   return (
-    <div className="h-bento-metric overflow-hidden rounded-card bg-card pt-[23px] pl-5">
+    <div className="h-bento-metric overflow-hidden rounded-card bg-card px-5 pt-[23px] max-sm:h-auto max-sm:py-6">
       <p className="text-metric text-accent italic">{metric.value}</p>
       {/* Подпись в 78px от верха: 23 + 46.98 + 8.02 */}
-      <p className="mt-[8.02px] w-[219.24px] max-w-[calc(100%-20px)] text-card-body whitespace-pre-line">
-        <RichText value={metric.caption} />
-      </p>
+      <StatCaption
+        value={metric.caption}
+        className="mt-[8.02px] w-[219.24px] max-w-full text-card-body whitespace-pre-line"
+      />
     </div>
   );
 }
@@ -98,12 +103,14 @@ function MetricCard({ metric }: { metric: CaseMetric }) {
 /** «9 → 3 / Экрана до входа в приложение» (Figma 7499:3160). */
 function StepsCard({ from, to, caption }: CaseAboutShowcaseGrid["steps"]) {
   return (
-    <div className="relative h-bento-short overflow-hidden rounded-card bg-card">
+    <div className="relative h-bento-short overflow-hidden rounded-card bg-card max-sm:h-auto">
       {/* В макете строка отцентрована по точке 50% − 48.5px = 87px от левого края карточки 271px */}
-      <p className="absolute top-[21px] left-[87px] -translate-x-1/2 text-center text-metric leading-metric-steps whitespace-nowrap text-accent italic">
+      <p className="absolute top-[21px] left-[87px] max-sm:top-6 -translate-x-1/2 text-center text-metric leading-metric-steps whitespace-nowrap text-accent italic">
         <span className="text-accent/45">{from}</span> → {to}
       </p>
-      <p className="absolute top-[79px] left-5 text-card-body whitespace-pre-line">{caption}</p>
+      <div className="absolute inset-x-5 top-[79px] max-sm:static max-sm:mx-5 max-sm:mt-[82px] max-sm:mb-6">
+        <StatCaption value={caption} className="text-card-body whitespace-pre-line" />
+      </div>
     </div>
   );
 }

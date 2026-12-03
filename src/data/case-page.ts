@@ -1,5 +1,6 @@
 import { idpayOnboarding } from "./case-idpay";
 import { idpayTopUp } from "./case-idpay-top-up";
+import { kantListing } from "./case-kant-listing";
 import { mtsMusicPaywall } from "./case-mts-music";
 import { mtsMusicPremium } from "./case-mts-music-premium";
 import { TELEGRAM_URL } from "./portfolio";
@@ -31,12 +32,13 @@ export const caseContacts: CaseContactsContent = {
   ],
 };
 
-/** Контент страниц кейсов: idpay «Онбординг», МТС Музыка «Пейволл», idpay «Пополнение и СБП», МТС Музыка «Вместе с Premium». */
+/** Контент страниц кейсов: idpay «Онбординг», МТС Музыка «Пейволл», idpay «Пополнение и СБП», МТС Музыка «Вместе с Premium», Кант «Листинг». */
 export const caseContents: readonly CaseContent[] = [
   idpayOnboarding,
   mtsMusicPaywall,
   idpayTopUp,
   mtsMusicPremium,
+  kantListing,
 ];
 
 /** Контент кейса по slug. */

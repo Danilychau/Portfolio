@@ -1,5 +1,5 @@
 import { CardGlow } from "@/components/CardGlow";
-import { RichText } from "@/components/RichText";
+import { StatCaption } from "@/components/StatCaption";
 import type { CaseAboutPhoneGrid, CaseMetric } from "@/data/types";
 
 const ASSETS = "/cases/idpay-top-up";
@@ -55,9 +55,9 @@ function PhoneCard({ title, text, phone, account }: CaseAboutPhoneGrid["hero"]) 
       <AccountSheet {...account} />
 
       {/* Заголовок в 24px сверху и 20px слева, подзаголовок 14/20 через 8px */}
-      <div className="relative box-content w-[228px] pt-6 pl-5">
+      <div className="relative px-5 pt-6">
         <p className="text-card-headline text-on-dark italic">{title}</p>
-        <p className="mt-2 w-[217px] text-card-body text-on-dark-muted">{text}</p>
+        <StatCaption value={text} className="mt-2 w-[217px] text-card-body text-on-dark-muted" />
       </div>
     </div>
   );
@@ -106,11 +106,9 @@ function AccountSheet({ name, balanceLabel, balance, action }: CaseAboutPhoneGri
 /** «+16% / Конверсия в пополнение…» (Figma 7530:4718): число в 24px от верха, подпись в 79px. */
 function LeadMetricCard({ metric }: { metric: CaseMetric }) {
   return (
-    <div className="h-bento-lead overflow-hidden rounded-card bg-card pt-6 pl-5">
+    <div className="h-bento-lead overflow-hidden rounded-card bg-card px-5 pt-6 max-sm:h-auto max-sm:pb-6">
       <p className="text-metric whitespace-nowrap text-accent italic">{metric.value}</p>
-      <p className="mt-[8.02px] w-[216px] max-w-[calc(100%-20px)] text-card-body">
-        <RichText value={metric.caption} />
-      </p>
+      <StatCaption value={metric.caption} className="mt-[8.02px] w-[216px] max-w-full text-card-body" />
     </div>
   );
 }
@@ -118,14 +116,14 @@ function LeadMetricCard({ metric }: { metric: CaseMetric }) {
 /** «+4% / к Retention…» (Figma 7530:4721). */
 function CenteredMetricCard({ metric }: { metric: CaseMetric }) {
   return (
-    <div className="relative h-bento-stat overflow-hidden rounded-card bg-card">
+    <div className="relative h-bento-stat overflow-hidden rounded-card bg-card max-sm:h-auto">
       {/* В макете число отцентровано по точке 50% − 61.5px = 74px от левого края карточки 271px */}
       <p className="absolute top-6 left-[74px] -translate-x-1/2 text-center text-metric leading-metric-steps whitespace-nowrap text-accent italic">
         {metric.value}
       </p>
-      <p className="absolute top-[82px] left-5 w-[224px] max-w-[calc(100%-40px)] text-body">
-        <RichText value={metric.caption} />
-      </p>
+      <div className="absolute inset-x-5 top-[82px] max-sm:static max-sm:mx-5 max-sm:mt-[82px] max-sm:mb-6">
+        <StatCaption value={metric.caption} className="w-[224px] max-w-full text-body" />
+      </div>
     </div>
   );
 }
@@ -133,7 +131,7 @@ function CenteredMetricCard({ metric }: { metric: CaseMetric }) {
 /** «3 клика / и успешное пополнение…» (Figma 7530:4724). */
 function ClicksCard({ value, unit, caption }: CaseAboutPhoneGrid["clicks"]) {
   return (
-    <div className="relative h-bento-stat overflow-hidden rounded-card bg-card">
+    <div className="relative h-bento-stat overflow-hidden rounded-card bg-card max-sm:h-auto">
       {/*
         Цифра и слово — отдельные слои макета, оба отцентрованы по своим точкам:
         «3» — 50% − 98.5px = 37px, «клика» — 50% − 46.5px = 89px, на 10px ниже.
@@ -144,7 +142,9 @@ function ClicksCard({ value, unit, caption }: CaseAboutPhoneGrid["clicks"]) {
       <p className="absolute top-[34px] left-[89px] -translate-x-1/2 text-center text-metric-unit whitespace-nowrap text-accent italic">
         {unit}
       </p>
-      <p className="absolute top-[82px] left-5 w-[224px] max-w-[calc(100%-40px)] text-body">{caption}</p>
+      <div className="absolute inset-x-5 top-[82px] max-sm:static max-sm:mx-5 max-sm:mt-[82px] max-sm:mb-6">
+        <StatCaption value={caption} className="w-[224px] max-w-full text-body" />
+      </div>
     </div>
   );
 }

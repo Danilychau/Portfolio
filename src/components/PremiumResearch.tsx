@@ -1,6 +1,7 @@
 import { CardGlow, type Glow } from "@/components/CardGlow";
 import { GradientText } from "@/components/GradientText";
 import { SectionTitle } from "@/components/SectionTitle";
+import { StatCaption } from "@/components/StatCaption";
 import type { CaseResearchRespondentsContent } from "@/data/types";
 
 const ASSETS = "/images/cases/mts-music-premium-research";
@@ -66,12 +67,14 @@ export function PremiumResearch({ content }: { content: CaseResearchRespondentsC
 /** Светлая карточка «3 формата» (Figma 7542:8286). */
 function FormatsCard({ value, caption }: CaseResearchRespondentsContent["formats"]) {
   return (
-    <div className="relative h-premium-research-card overflow-hidden rounded-card bg-card">
+    <div className="relative h-premium-research-card overflow-hidden rounded-card max-sm:h-auto bg-card">
       {/* В макете цифра отцентрована по точке 50% − 98.5px = 37px */}
       <p className="absolute top-6 left-[37px] -translate-x-1/2 text-metric leading-metric-steps whitespace-nowrap italic">
         <GradientText gradient="--gradient-premium-formats">{value}</GradientText>
       </p>
-      <p className="absolute top-[90px] left-5 w-[224px] text-body">{caption}</p>
+      <div className="absolute inset-x-5 top-[90px] max-sm:static max-sm:mx-5 max-sm:mt-[90px] max-sm:mb-6">
+        <StatCaption value={caption} className="w-[224px] text-body" />
+      </div>
     </div>
   );
 }
@@ -79,15 +82,15 @@ function FormatsCard({ value, caption }: CaseResearchRespondentsContent["formats
 /** Тёмная карточка «8 респондентов» (Figma 7542:8289). */
 function RespondentsCard({ value, avatars, more, caption }: CaseResearchRespondentsContent["respondents"]) {
   return (
-    <div className="relative isolate h-premium-research-card overflow-hidden rounded-card text-on-dark [background:var(--premium-respondents-bg)]">
+    <div className="relative isolate h-premium-research-card overflow-hidden rounded-card max-sm:h-auto text-on-dark [background:var(--premium-respondents-bg)]">
       <CardGlow glows={GLOWS} />
 
-      <p className="absolute top-[23px] left-5 text-metric whitespace-nowrap italic">
+      <p className="absolute top-[23px] left-5 text-metric max-sm:top-6 whitespace-nowrap italic">
         <GradientText gradient="--gradient-premium-respondents">{value}</GradientText>
       </p>
 
       {/* Аватары 28×28 с шагом 16px, подпись через 6px */}
-      <div className="absolute top-[102px] left-5 flex items-center gap-1.5">
+      <div className="absolute top-[102px] left-5 flex max-sm:relative max-sm:top-0 max-sm:mt-[103px] max-sm:mb-6 items-center gap-1.5">
         <div aria-hidden="true" className="flex -space-x-3">
           {avatars.map((src) => (
             // eslint-disable-next-line @next/next/no-img-element -- точный экспорт из макета, без оптимизатора
