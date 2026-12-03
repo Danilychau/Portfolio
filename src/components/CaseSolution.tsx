@@ -1,5 +1,6 @@
 import { BeforeAfter } from "@/components/BeforeAfter";
 import { RichText } from "@/components/RichText";
+import { ScaledCard } from "@/components/ScaledCard";
 import { ScreenImage } from "@/components/ScreenImage";
 import { SectionTitle } from "@/components/SectionTitle";
 import { SolutionShot } from "@/components/SolutionShot";
@@ -67,7 +68,7 @@ function RedesignSolution({ content }: { content: CaseSolutionRedesignContent })
 /**
  * «Решение» МТС Музыки «Вместе с Premium» (Figma 7542:8313): «До / Сейчас»,
  * затем три пункта — текст и карточки 550×400 с телефоном. Всё через 40px.
- * Та же раскладка у Канта (Figma 7572:3550), пока без пунктов.
+ * Та же раскладка у Канта (Figma 7572:3550), но карточки — ScaledCard.
  */
 function BlocksSolution({ content }: { content: CaseSolutionBlocksContent }) {
   const { title, comparison, comparisonVariant = "compact", blocks } = content;
@@ -84,9 +85,13 @@ function BlocksSolution({ content }: { content: CaseSolutionBlocksContent }) {
               <h3 className="text-body-medium text-black">{block.title}</h3>
               <p className="text-body">{block.text}</p>
             </div>
-            {block.shots.map((shot) => (
-              <PhoneCard key={shot.image.src} shot={shot} height="h-solution-crop" />
-            ))}
+            {"card" in block ? (
+              <ScaledCard card={block.card} />
+            ) : (
+              block.shots.map((shot) => (
+                <PhoneCard key={shot.image.src} shot={shot} height="h-solution-crop" />
+              ))
+            )}
           </div>
         ))}
       </div>

@@ -1,5 +1,5 @@
 import { phoneScreenSharp } from "./phone-screen";
-import type { CaseContent } from "./types";
+import type { CaseContent, MockupImage } from "./types";
 
 /** SVG блока «Исследование» из макета. */
 const RESEARCH = "/images/cases/kant-listing-research";
@@ -11,6 +11,25 @@ const problemScreen = (name: string, alt: string) =>
 /** Экран «Решения» под пиксели экрана, до 4K при увеличении. */
 const solutionScreen = (name: string, alt: string) =>
   phoneScreenSharp(`/images/cases/kant-listing-solution/${name}`, "pair", alt);
+
+/**
+ * Картинка пункта «Решения»: экспорт ноды из Figma в PNG 3x и WebP @1x–@3x из него.
+ * Figma обрезает телефон по подложке — невидимая часть дополнена прозрачностью до 593px.
+ */
+const solutionPhone = (name: string, alt: string): MockupImage => {
+  const base = `/images/cases/kant-listing-solution/${name}`;
+  const width = 287; // в макете 286.67, целая ширина — чтобы не мылился
+
+  return {
+    src: `${base}@3x.png`,
+    webpSrcSet: [1, 2, 3].map((density) => `${base}@${density}x.webp ${width * density}w`).join(", "),
+    // До 590px подложка уже 550px, и картинка уменьшается вместе с ней
+    sizes: `(min-width: 590px) ${width}px, 53vw`,
+    width,
+    height: 593,
+    alt,
+  };
+};
 
 /**
  * Кейс «Кант. Редизайн страницы листинга» (Figma 7572:3450).
@@ -151,7 +170,50 @@ export const kantListing: CaseContent = {
       },
     ],
     comparisonVariant: "medium",
-    blocks: [],
+    blocks: [
+      {
+        title: "Карточка товара",
+        text: "Главный элемент листинга: сделал её чище и информативнее: сразу видны фото, цена со скидкой, рассрочка и доступные цвета, галерею можно листать прямо в карточке.",
+        card: {
+          height: 488,
+          image: solutionPhone("card", "Новые карточки товаров: фото, скидка, цена, рассрочка, рейтинг и доступные цвета"),
+          top: -137,
+        },
+      },
+      {
+        title: "Шапка каталога",
+        // Неразрывный пробел переносит «над списком» на вторую строку, как в макете
+        text: "Категории стали чипсами с иконками, а быстрые фильтры вынесены над\u00a0списком.",
+        card: {
+          height: 400,
+          image: solutionPhone("header", "Шапка каталога: категории чипсами с иконками и быстрые фильтры над списком"),
+          top: 32,
+        },
+      },
+      {
+        title: "Фильтры",
+        text: "Полностью переработал экран фильтров: навёл чистоту и убрал лишнее",
+        card: {
+          height: 488,
+          image: solutionPhone("filters", "Новый экран фильтров: выбранные цвета, цена, переключатели и бренды"),
+          top: 32,
+        },
+      },
+      {
+        title: "Таббар",
+        text: "Обновил нижнюю навигацию: добавил раздел «Избранное» (по инсайту), заменил иконки на новые и убрал логотип из меню.",
+        card: {
+          height: 122,
+          image: {
+            ...solutionPhone("tabbar", "Новый таббар: каталог, корзина, избранное и профиль"),
+            sizes: "287px", // на мобильном телефон не уменьшается
+          },
+          top: -503,
+          left: 231,
+          label: "Новый таббар",
+        },
+      },
+    ],
   },
 
   // Figma 7572:3527

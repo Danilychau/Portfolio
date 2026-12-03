@@ -753,15 +753,30 @@ export interface PhoneCardShot {
   caption?: string;
 }
 
-/** Блок «Решение» МТС Музыки «Вместе с Premium» (Figma 7542:8313): «До / Сейчас» и три пункта с экранами. */
+/**
+ * Подложка 550px с обрезанным телефоном, Кант (Figma 7572:3569, 7575:3985).
+ * Все размеры — px макета; на узких экранах карточка уменьшается целиком.
+ */
+export interface ScaledCardContent {
+  height: number;
+  image: MockupImage;
+  /** Смещение картинки от верха подложки; отрицательное — верх обрезан. */
+  top: number;
+  /** Смещение картинки от левого края с sm; не задано — по центру. */
+  left?: number;
+  /** Подпись внутри подложки, слева вверху; до sm скрыта. */
+  label?: string;
+}
+
+/** Блок «Решение» МТС Музыки «Вместе с Premium» (Figma 7542:8313) и Канта (7572:3550): «До / Сейчас» и пункты с экранами. */
 export interface CaseSolutionBlocksContent {
   layout: "blocks";
   title: string;
   comparison: BeforeAfterPair;
   /** По умолчанию compact. */
   comparisonVariant?: BeforeAfterVariant;
-  /** Пункт: заголовок, текст и карточки 550×400 с обрезанным телефоном. */
-  blocks: ReadonlyArray<CaseTextSection & { shots: readonly PhoneCardShot[] }>;
+  /** Пункт: заголовок, текст и карточки 550×400 с обрезанным телефоном (shots) или подложка своей высоты (card). */
+  blocks: ReadonlyArray<CaseTextSection & ({ shots: readonly PhoneCardShot[] } | { card: ScaledCardContent })>;
 }
 
 export type CaseSolutionContent =
