@@ -25,6 +25,8 @@
    * Утилита: w-(--carousel-slide-paged).
    */
   --carousel-slide-paged: calc((100% - 2 * 13px) / 3);
+  /* То же до sm: два экрана через 13px. Утилита: w-(--carousel-slide-mobile). */
+  --carousel-slide-mobile: calc((100% - 13px) / 2);
   /* Круглые кнопки «Назад» / «Вперёд» 44×44 поверх карусели (Figma 7499:3332) */
   --control: #0a0a0a;
   /* Неактивные точки карусели 8×8 */
@@ -368,8 +370,8 @@
   --spacing-text-list: 12px; /* gap-text-list: абзац → список, также в «Задаче» (Figma 7542:8235) */
   --spacing-problem-shot-x: 5px; /* gap-x-problem-shot-x: между колонками скриншотов */
   --spacing-problem-shot-y: 6px; /* gap-y-problem-shot-y: между рядами скриншотов */
-  --spacing-carousel-slide: 175px; /* w-carousel-slide: экран 175×362 (aspect-case-screen) */
   --spacing-carousel-dots: 24px; /* gap-carousel-dots: экраны → точки */
+  --spacing-carousel-nav-out: 12px; /* -left-carousel-nav-out: кнопки до sm выступают за край карусели */
   --spacing-carousel-nav: 159px; /* top-carousel-nav: кнопки «Назад» / «Вперёд» по центру экрана 362px */
   --spacing-funnel-title: 24px; /* gap-funnel-title: «Воронка потерь» → шапка таблицы */
   --spacing-funnel-reason: 345px; /* w-funnel-reason: колонка «Причина» (sm+) */
@@ -449,6 +451,7 @@
   --spacing-tag-y: 4px; /* py-tag-y: 4 + 16 + 4 = 24 */
   --spacing-case-logo: 40px; /* size-case-logo */
   --aspect-case-screen: 175 / 362; /* aspect-case-screen: экран 175×362 */
+  --aspect-research-shot: 177.856 / 165.839; /* aspect-research-shot: карточка скриншота */
 
   /* Скругления из макета */
   --radius-tag: 8px; /* теги кейсов */

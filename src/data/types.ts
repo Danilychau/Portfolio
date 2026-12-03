@@ -405,6 +405,15 @@ export interface CaseCarouselSlide {
   caption?: { text: string; width: number; offset: number };
 }
 
+/** Карусель телефонов блока «Проблема» — общая для idpay, МТС Музыки и Канта. */
+export interface CaseScreenCarousel {
+  /** Подпись области карусели для скринридеров. */
+  label: string;
+  slides: readonly CaseCarouselSlide[];
+  /** Подпись под каруселью по центру: «До». */
+  caption?: string;
+}
+
 /** Строка таблицы «Воронка потерь». */
 export interface CaseFunnelRow {
   reason: string;
@@ -419,14 +428,7 @@ export interface CaseProblemCarouselContent {
   /** Заголовок-тезис над абзацем, 14/20 Medium. */
   lead: string;
   text: string;
-  carousel: {
-    /** Подпись области карусели для скринридеров. */
-    label: string;
-    /** aria-label кнопок «Назад» и «Вперёд». */
-    prevLabel: string;
-    nextLabel: string;
-    slides: readonly CaseCarouselSlide[];
-  };
+  carousel: CaseScreenCarousel;
   funnel: {
     title: string;
     /** Шапка: «Причина», «Человек», «Доля от потерь». */
@@ -437,24 +439,12 @@ export interface CaseProblemCarouselContent {
   };
 }
 
-/**
- * Лента экранов — МТС Музыка (Figma 7525:4675): экраны 175×362 через 13px
- * во всю колонку, под ними подпись.
- */
-export interface CaseScreenStrip {
-  /** Подпись области ленты для скринридеров. */
-  label: string;
-  screens: readonly MockupImage[];
-  /** Подпись под лентой по центру: «До». */
-  caption: string;
-}
-
-/** Блок «Проблема»: абзац и лента экранов — МТС Музыка (Figma 7525:4687). */
+/** Блок «Проблема»: абзац и карусель экранов — МТС Музыка (Figma 7525:4687). */
 export interface CaseProblemStripContent {
   layout: "strip";
   title: string;
   text: string;
-  strip: CaseScreenStrip;
+  carousel: CaseScreenCarousel;
 }
 
 /** Блок «Проблема» только из заголовка и абзаца — idpay. Пополнение (Figma 7530:4757). */
@@ -473,11 +463,21 @@ export interface CaseProblemGridContent {
   caption: string;
 }
 
+/** Блок «Проблема»: абзац, список и карусель экранов с подписью — Кант (Figma 7572:3494). */
+export interface CaseProblemScreensContent {
+  layout: "screens";
+  title: string;
+  text: string;
+  items: readonly string[];
+  carousel: CaseScreenCarousel;
+}
+
 export type CaseProblemContent =
   | CaseProblemCarouselContent
   | CaseProblemStripContent
   | CaseProblemTextContent
-  | CaseProblemGridContent;
+  | CaseProblemGridContent
+  | CaseProblemScreensContent;
 
 /** Блок «Задача» с подзаголовком и маркированным списком — idpay (Figma 7499:3218). */
 export interface CaseTaskLeadContent {
@@ -507,7 +507,19 @@ export interface CaseTaskMetricContent {
   metric: string;
 }
 
-export type CaseTaskContent = CaseTaskLeadContent | CaseTaskListContent | CaseTaskMetricContent;
+/** Блок «Задача»: абзац и список, как в «Проблеме» — Кант (Figma 7572:3516). */
+export interface CaseTaskTextContent {
+  layout: "text";
+  title: string;
+  text: string;
+  items: readonly string[];
+}
+
+export type CaseTaskContent =
+  | CaseTaskLeadContent
+  | CaseTaskListContent
+  | CaseTaskMetricContent
+  | CaseTaskTextContent;
 
 /** Инсайт интервью: наблюдение и вывод из него (вывод начинается со «→»). */
 export interface CaseInsight {

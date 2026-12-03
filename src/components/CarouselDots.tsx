@@ -6,13 +6,11 @@ import { useCallback, useEffect, useState, type RefObject } from "react";
 const EDGE_TOLERANCE = 2;
 
 export interface CarouselScrollState {
-  /** Сколько точек: число позиций ленты либо заданное число карточек. */
+  /** Сколько точек — страниц у ленты. */
   positions: number;
   active: number;
   atStart: boolean;
   atEnd: boolean;
-  /** Лента шире окна и прокручивается. */
-  scrollable: boolean;
 }
 
 /**
@@ -21,31 +19,23 @@ export interface CarouselScrollState {
  * для кликов, свайпа, трекпада, колеса и клавиатуры.
  *
  * getStep — шаг ленты, px: расстояние между началами соседних позиций.
- * count — число точек задано (по точке на карточку); без него точек столько,
- * сколько у ленты позиций. Активная — ближайшая к scrollLeft позиция,
+ * Точек столько, сколько у ленты позиций. Активная — ближайшая к scrollLeft,
  * в конце ленты — последняя.
  * initialPositions — сколько точек рендерить до первого замера (на сервере),
- * чтобы при гидрации ничего не прыгало; по умолчанию count или 1.
- * initialScrollable — считать ленту прокручиваемой до первого замера (точки,
- * которые показываются только у прокручиваемой ленты, есть уже на сервере).
+ * чтобы при гидрации ничего не прыгало.
  *
  * Возвращает состояние, onScroll для ленты и прокрутку к позиции и на шаг.
  */
 export function useCarouselScroll(
   trackRef: RefObject<HTMLElement | null>,
   getStep: () => number,
-  {
-    count,
-    initialPositions,
-    initialScrollable = false,
-  }: { count?: number; initialPositions?: number; initialScrollable?: boolean } = {},
+  initialPositions: number,
 ) {
   const [state, setState] = useState<CarouselScrollState>({
-    positions: count ?? initialPositions ?? 1,
+    positions: initialPositions,
     active: 0,
     atStart: true,
     atEnd: false,
-    scrollable: initialScrollable,
   });
 
   const update = useCallback(() => {
@@ -55,7 +45,7 @@ export function useCarouselScroll(
     const max = track.scrollWidth - track.clientWidth;
     const left = track.scrollLeft;
     const scrollable = max > EDGE_TOLERANCE;
-    const positions = count ?? (scrollable ? Math.ceil((max - EDGE_TOLERANCE) / step) + 1 : 1);
+    const positions = scrollable ? Math.ceil((max - EDGE_TOLERANCE) / step) + 1 : 1;
     const atStart = left <= EDGE_TOLERANCE;
     const atEnd = !scrollable || left >= max - EDGE_TOLERANCE;
     const active = atEnd ? positions - 1 : Math.min(positions - 1, Math.round(left / step));
@@ -63,12 +53,11 @@ export function useCarouselScroll(
       prev.positions === positions &&
       prev.active === active &&
       prev.atStart === atStart &&
-      prev.atEnd === atEnd &&
-      prev.scrollable === scrollable
+      prev.atEnd === atEnd
         ? prev
-        : { positions, active, atStart, atEnd, scrollable },
+        : { positions, active, atStart, atEnd },
     );
-  }, [trackRef, getStep, count]);
+  }, [trackRef, getStep]);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -100,24 +89,23 @@ export function useCarouselScroll(
 /**
  * Точки карусели (Figma 7499:3290): неактивная 8×8 #d9d9d9, активная 30×8
  * с градиентом, между точками 8px; ширина меняется плавно. Точка — кнопка,
- * клик прокручивает ленту к своей позиции.
+ * клик прокручивает ленту к своей позиции. До sm зона нажатия увеличена
+ * до 44px по высоте (before:).
  */
 export function CarouselDots({
   count,
   active,
   onSelect,
   itemLabel,
-  className = "",
 }: {
   count: number;
   active: number;
   onSelect: (index: number) => void;
   /** Подпись кнопки для скринридеров: «Страница 1 из 4». */
   itemLabel: (index: number, count: number) => string;
-  className?: string;
 }) {
   return (
-    <div className={`flex items-center gap-2 ${className}`}>
+    <div className="flex items-center gap-2">
       {Array.from({ length: count }, (_, index) => (
         <button
           key={index}
@@ -125,7 +113,7 @@ export function CarouselDots({
           onClick={() => onSelect(index)}
           aria-label={itemLabel(index, count)}
           aria-current={index === active ? "true" : undefined}
-          className={`h-indicator rounded-indicator transition-[width,background-color] duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground motion-reduce:transition-none ${
+          className={`relative h-indicator rounded-indicator transition-[width,background-color] duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground motion-reduce:transition-none max-sm:before:absolute max-sm:before:-inset-x-1 max-sm:before:-inset-y-[18px] ${
             index === active ? "w-indicator-active bg-(image:--gradient-indicator)" : "w-indicator bg-indicator"
           }`}
         />

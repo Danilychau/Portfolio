@@ -1,20 +1,21 @@
 import { CaseContext } from "@/components/CaseContext";
-import { ProblemCarousel } from "@/components/ProblemCarousel";
+import { ScreenCarousel } from "@/components/ScreenCarousel";
 import { ScreenImage } from "@/components/ScreenImage";
-import { ScreenStrip } from "@/components/ScreenStrip";
 import { SectionTitle } from "@/components/SectionTitle";
 import { TextWithList } from "@/components/TextWithList";
 import type {
   CaseProblemCarouselContent,
   CaseProblemContent,
   CaseProblemGridContent,
+  CaseProblemScreensContent,
   CaseProblemStripContent,
 } from "@/data/types";
 
 /**
- * Блок «Проблема»: у idpay — карусель и воронка, у МТС Музыки — лента экранов,
+ * Блок «Проблема»: у idpay — карусель и воронка, у МТС Музыки — абзац и карусель,
  * у idpay. Пополнение — заголовок и абзац, как «Контекст»,
- * у МТС Музыки «Вместе с Premium» — список и сетка скриншотов.
+ * у МТС Музыки «Вместе с Premium» — список и сетка скриншотов,
+ * у Канта — список и карусель.
  */
 export function CaseProblem({ content }: { content: CaseProblemContent }) {
   switch (content.layout) {
@@ -24,17 +25,19 @@ export function CaseProblem({ content }: { content: CaseProblemContent }) {
       return <StripProblem content={content} />;
     case "grid":
       return <GridProblem content={content} />;
+    case "screens":
+      return <ScreensProblem content={content} />;
     default:
       return <CarouselProblem content={content} />;
   }
 }
 
 /**
- * МТС Музыка (Figma 7525:4687): абзац 14/20 Medium и через 40px лента
+ * МТС Музыка (Figma 7525:4687): абзац 14/20 Medium и через 40px карусель
  * из трёх экранов с подписью «До».
  */
 function StripProblem({ content }: { content: CaseProblemStripContent }) {
-  const { title, text, strip } = content;
+  const { title, text, carousel } = content;
 
   return (
     <div className="flex flex-col gap-block-heading">
@@ -42,7 +45,7 @@ function StripProblem({ content }: { content: CaseProblemStripContent }) {
 
       <div className="flex flex-col gap-problem">
         <p className="text-body-medium">{text}</p>
-        <ScreenStrip {...strip} />
+        <ScreenCarousel {...carousel} />
       </div>
     </div>
   );
@@ -84,6 +87,25 @@ function GridProblem({ content }: { content: CaseProblemGridContent }) {
 }
 
 /**
+ * Кант (Figma 7572:3494): абзац со списком, через 40px карусель экранов
+ * с подписью «До». Подложку и полосу прокрутки из макета не берём.
+ */
+function ScreensProblem({ content }: { content: CaseProblemScreensContent }) {
+  const { title, text, items, carousel } = content;
+
+  return (
+    <div className="flex flex-col gap-block-heading">
+      <SectionTitle>{title}</SectionTitle>
+
+      <div className="flex flex-col gap-problem">
+        <TextWithList text={text} items={items} spaced />
+        <ScreenCarousel {...carousel} />
+      </div>
+    </div>
+  );
+}
+
+/**
  * idpay (Figma 7499:3281): тезис и абзац, карусель экранов,
  * таблица «Воронка потерь». Между частями 40px.
  */
@@ -100,7 +122,7 @@ function CarouselProblem({ content }: { content: CaseProblemCarouselContent }) {
           <p className="text-body">{text}</p>
         </div>
 
-        <ProblemCarousel {...carousel} />
+        <ScreenCarousel {...carousel} />
 
         <div className="flex flex-col gap-funnel-title">
           <h3 className="text-body-medium">{funnel.title}</h3>

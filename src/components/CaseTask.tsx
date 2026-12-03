@@ -5,11 +5,13 @@ import type {
   CaseTaskLeadContent,
   CaseTaskListContent,
   CaseTaskMetricContent,
+  CaseTaskTextContent,
 } from "@/data/types";
 
 /**
  * Блок «Задача»: у idpay — подзаголовок и список, у МТС Музыки — только список,
- * у МТС Музыки «Вместе с Premium» — абзац, список и строка про метрику.
+ * у МТС Музыки «Вместе с Premium» — абзац, список и строка про метрику,
+ * у Канта — абзац и список.
  */
 export function CaseTask({ content }: { content: CaseTaskContent }) {
   switch (content.layout) {
@@ -17,6 +19,8 @@ export function CaseTask({ content }: { content: CaseTaskContent }) {
       return <ListTask content={content} />;
     case "metric":
       return <MetricTask content={content} />;
+    case "text":
+      return <TextTask content={content} />;
     default:
       return <LeadTask content={content} />;
   }
@@ -82,6 +86,21 @@ function MetricTask({ content }: { content: CaseTaskMetricContent }) {
         <TextWithList text={text} items={items} />
         <p className="text-body-medium">{metric}</p>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Кант (Figma 7572:3516): абзац со списком, как в «Проблеме». Отступ после
+ * заголовка — общие 24px (в макете этого блока 27px).
+ */
+function TextTask({ content }: { content: CaseTaskTextContent }) {
+  const { title, text, items } = content;
+
+  return (
+    <div className="flex flex-col gap-block-heading">
+      <SectionTitle>{title}</SectionTitle>
+      <TextWithList text={text} items={items} spaced />
     </div>
   );
 }
