@@ -153,4 +153,11 @@ export const kantListing: CaseContent = {
     comparisonVariant: "medium",
     blocks: [],
   },
+
+  // Figma 7572:3527
+  result: {
+    title: "Результат",
+    titleWeight: "medium", // в макете Semibold, по решению — Medium
+    lead: "К сожалению, из-за высокой загрузки и новых бизнес-приоритетов задача была перенесена в бэклог\u00a0:(",
+  },
 };

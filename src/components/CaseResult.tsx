@@ -7,6 +7,7 @@ import type { CaseResultContent } from "@/data/types";
  * «После запуска:» (14/20 Medium), через 16px — показатели через 10px.
  * Текст показателя 14/20 Regular, числа — 15/20 Medium (text-figure),
  * пояснение «(период за 1 мес)» — курсив цвета muted.
+ * Показателей может не быть — тогда только текст (Кант, Figma 7572:3527).
  * Заголовок Semibold, у МТС Музыки (7525:4460) — Medium.
  */
 export function CaseResult({ content }: { content: CaseResultContent }) {
@@ -16,13 +17,15 @@ export function CaseResult({ content }: { content: CaseResultContent }) {
 
       <div className="flex flex-col gap-result">
         <p className="text-body-medium">{content.lead}</p>
-        <ul className="flex flex-col gap-result-item text-body [&_strong]:text-figure">
-          {content.items.map((item, index) => (
-            <li key={index}>
-              <RichText value={item} />
-            </li>
-          ))}
-        </ul>
+        {content.items ? (
+          <ul className="flex flex-col gap-result-item text-body [&_strong]:text-figure">
+            {content.items.map((item, index) => (
+              <li key={index}>
+                <RichText value={item} />
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </div>
     </div>
   );

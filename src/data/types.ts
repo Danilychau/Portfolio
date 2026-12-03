@@ -775,10 +775,13 @@ export interface CaseResultContent {
   title: string;
   /** Начертание заголовка: у idpay Semibold (по умолчанию), у МТС Музыки (7525:4460) — Medium. */
   titleWeight?: "medium" | "semibold";
-  /** «После запуска:» */
+  /** «После запуска:» или весь текст блока, если показателей нет. */
   lead: string;
-  /** Показатели; числа — сегменты weight: "medium" (в блоке — 15/20 Medium). */
-  items: readonly RichText[];
+  /**
+   * Показатели; числа — сегменты weight: "medium" (в блоке — 15/20 Medium).
+   * У Канта (Figma 7572:3527) их нет.
+   */
+  items?: readonly RichText[];
 }
 
 /**
