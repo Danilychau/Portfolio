@@ -1,5 +1,6 @@
 import Image from "next/image";
 
+import { GooeyTooltip } from "@/components/GooeyTooltip";
 import { RichText } from "@/components/RichText";
 import { RotatingWords } from "@/components/RotatingWords";
 import { contacts, profile } from "@/data/portfolio";
@@ -83,13 +84,15 @@ export function Intro() {
       <div className="flex flex-col items-start gap-intro-links">
         <RotatingWords {...availability} />
         <nav aria-label="Контакты">
-          <ul className="flex items-center gap-intro-links-gap">
-            {links.map((link) => (
-              <li key={link.label}>
-                <ContactButton link={link} />
-              </li>
-            ))}
-          </ul>
+          <GooeyTooltip labels={links.map((link) => link.tooltip)}>
+            <ul className="flex items-center gap-intro-links-gap">
+              {links.map((link) => (
+                <li key={link.label}>
+                  <ContactButton link={link} />
+                </li>
+              ))}
+            </ul>
+          </GooeyTooltip>
         </nav>
       </div>
     </header>

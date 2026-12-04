@@ -169,6 +169,8 @@ export interface ContactLink {
   label: string;
   /** Подпись для скринридеров. */
   ariaLabel: string;
+  /** Текст подсказки при наведении. */
+  tooltip: string;
   href: string;
   /** Без иконки в кнопке показывается label, например «CV». */
   icon?: IconAsset;

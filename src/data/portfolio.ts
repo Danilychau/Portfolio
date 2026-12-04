@@ -84,18 +84,21 @@ export const contacts: Contacts = {
   cv: {
     label: "CV",
     ariaLabel: "Резюме (CV)",
+    tooltip: "Резюме",
     href: CV_URL,
   },
   links: [
     {
       label: "Telegram",
       ariaLabel: "Telegram",
+      tooltip: "Telegram",
       href: TELEGRAM_URL,
       icon: { src: "/images/intro/telegram.svg", width: 16.0596, height: 13.9395, x: 7.24, y: 9.03 },
     },
     {
       label: "LinkedIn",
       ariaLabel: "LinkedIn",
+      tooltip: "LinkedIn",
       href: LINKEDIN_URL,
       icon: { src: "/images/intro/linkedin.svg", width: 32, height: 32, x: 0, y: 0, hasBackground: true },
     },
