@@ -50,7 +50,10 @@ export const profile: Profile = {
       ".",
     ],
   ],
-  availability: "Открыт к предложениям full-time",
+  availability: {
+    text: "Открыт к предложениям",
+    words: ["full-time", "part-time", "project-based"],
+  },
 };
 
 // TODO: даты начала и окончания работы — в макете их нет.

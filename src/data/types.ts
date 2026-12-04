@@ -52,6 +52,13 @@ export interface ImageAsset {
   alt: string;
 }
 
+/** Строка, в которой по кругу меняется последнее слово. */
+export interface RotatingText {
+  text: string;
+  /** Ровно три слова: на них рассчитана анимация. */
+  words: readonly [string, string, string];
+}
+
 export interface Profile {
   name: string;
   role: string;
@@ -72,8 +79,8 @@ export interface Profile {
   };
   /** Абзацы о себе. */
   bio: RichText[];
-  /** «Открыт к предложениям full-time» */
-  availability: string;
+  /** «Открыт к предложениям full-time», последнее слово меняется */
+  availability: RotatingText;
 }
 
 export interface Job {

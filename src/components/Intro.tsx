@@ -1,6 +1,7 @@
 import Image from "next/image";
 
 import { RichText } from "@/components/RichText";
+import { RotatingWords } from "@/components/RotatingWords";
 import { contacts, profile } from "@/data/portfolio";
 import type { ContactLink } from "@/data/types";
 import { formatMonthYear, toDateTimeAttr } from "@/lib/format";
@@ -80,7 +81,7 @@ export function Intro() {
       ))}
 
       <div className="flex flex-col items-start gap-intro-links">
-        <p>{availability}</p>
+        <RotatingWords {...availability} />
         <nav aria-label="Контакты">
           <ul className="flex items-center gap-intro-links-gap">
             {links.map((link) => (
