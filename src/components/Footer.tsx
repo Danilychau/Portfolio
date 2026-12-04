@@ -1,7 +1,8 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useRef, useSyncExternalStore } from "react";
 
+import { ProgressiveBlur } from "@/components/ProgressiveBlur";
 import type { Profile } from "@/data/types";
 
 type Location = Profile["location"];
@@ -60,14 +61,19 @@ const getServerMinuteSnapshot = () => null;
  * Футер (Figma 7475:4369): «Москва, ЧЧ:ММ (UTC+3)», 12px Medium, строка 20px.
  * Время живое (Intl, часовой пояс из данных), обновляется раз в минуту.
  * На сервере, до гидратации и без JS — статичная строка из макета.
+ * Вместе с футером на страницу приходит блюр у нижнего края окна: над футером он скрывается.
  */
 export function Footer({ location }: { location: Location }) {
   const minute = useSyncExternalStore(subscribeToMinutes, getMinuteSnapshot, getServerMinuteSnapshot);
+  const ref = useRef<HTMLElement>(null);
   const text = minute === null ? location.fallback : formatLocalTime(location, minute * MINUTE);
 
   return (
-    <footer>
-      <p className="text-footer text-foreground">{text}</p>
-    </footer>
+    <>
+      <footer ref={ref}>
+        <p className="text-footer text-foreground">{text}</p>
+      </footer>
+      <ProgressiveBlur hideOver={ref} />
+    </>
   );
 }

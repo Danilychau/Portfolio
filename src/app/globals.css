@@ -706,3 +706,168 @@ body {
   background: var(--background);
   color: var(--foreground);
 }
+
+/*
+ * Прогрессивный блюр у нижнего края окна (компонент ProgressiveBlur).
+ * Прозрачность меняется у самих слоёв, а не у контейнера: opacity, маска или filter
+ * на контейнере отрезали бы backdrop-filter от страницы.
+ */
+@layer components {
+  .progressive-blur {
+    --blur-side: 1.5rem;
+    --blur-side-mask: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--blur-side),
+      #000 calc(100% - var(--blur-side)),
+      transparent
+    );
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    height: calc(7rem + env(safe-area-inset-bottom, 0px));
+    overflow: clip;
+    pointer-events: none;
+
+    @media (width >= 40rem) {
+      --blur-side: 2.5rem;
+    }
+  }
+
+  .progressive-blur > * {
+    position: absolute;
+    /*
+     * Слои выходят за контейнер на 2px, он их обрезает: при дробном масштабе
+     * (зум 110%, 125%) Chrome не накрывает маской крайний ряд пикселей, и там видна тонкая линия.
+     */
+    inset: -2px;
+    opacity: 0;
+    visibility: hidden;
+    /* Исчезновение: visibility выключается, когда opacity дошла до нуля */
+    transition:
+      opacity 0.5s ease-out,
+      visibility 0s 0.5s;
+  }
+
+  .progressive-blur[data-visible="true"] > * {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1) var(--blur-delay),
+      visibility 0s;
+  }
+
+  .progressive-blur-layer {
+    --blur-mask: linear-gradient(
+      to bottom,
+      transparent var(--blur-in),
+      #000 var(--blur-full),
+      #000 var(--blur-hold),
+      transparent var(--blur-out)
+    );
+    -webkit-mask-image: var(--blur-mask), var(--blur-side-mask);
+    -webkit-mask-composite: source-in;
+    mask-image: var(--blur-mask), var(--blur-side-mask);
+    mask-composite: intersect;
+  }
+
+  /* Радиусы — числами, а не переменной: -webkit-backdrop-filter в старых Safari её не понимает */
+  .progressive-blur-layer:nth-child(1) {
+    --blur-in: 0%;
+    --blur-full: 16%;
+    --blur-hold: 32%;
+    --blur-out: 48%;
+    --blur-delay: 0ms;
+    -webkit-backdrop-filter: blur(1px);
+    backdrop-filter: blur(1px);
+  }
+
+  .progressive-blur-layer:nth-child(2) {
+    --blur-in: 16%;
+    --blur-full: 32%;
+    --blur-hold: 48%;
+    --blur-out: 64%;
+    --blur-delay: 40ms;
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+  }
+
+  .progressive-blur-layer:nth-child(3) {
+    --blur-in: 32%;
+    --blur-full: 48%;
+    --blur-hold: 64%;
+    --blur-out: 80%;
+    --blur-delay: 80ms;
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+
+  .progressive-blur-layer:nth-child(4) {
+    --blur-in: 48%;
+    --blur-full: 64%;
+    --blur-hold: 80%;
+    --blur-out: 92%;
+    --blur-delay: 120ms;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  .progressive-blur-layer:nth-child(5) {
+    --blur-in: 64%;
+    --blur-full: 80%;
+    --blur-hold: 92%;
+    --blur-out: 100%;
+    --blur-delay: 160ms;
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+
+  .progressive-blur-layer:nth-child(6) {
+    --blur-in: 80%;
+    --blur-full: 92%;
+    --blur-hold: 100%;
+    --blur-out: 101%;
+    --blur-delay: 200ms;
+    -webkit-backdrop-filter: blur(28px);
+    backdrop-filter: blur(28px);
+  }
+
+  .progressive-blur-tint {
+    --blur-delay: 200ms;
+    background: linear-gradient(
+      to top,
+      color-mix(in oklab, var(--background) 35%, transparent) 0%,
+      transparent 70%
+    );
+    -webkit-mask-image: var(--blur-side-mask);
+    mask-image: var(--blur-side-mask);
+  }
+
+  /* Без backdrop-filter остаётся только тонировка */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .progressive-blur-layer {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .progressive-blur > *,
+    .progressive-blur[data-visible="true"] > * {
+      transition: none;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .progressive-blur {
+      display: none;
+    }
+  }
+
+  @media print {
+    .progressive-blur {
+      display: none;
+    }
+  }
+}
