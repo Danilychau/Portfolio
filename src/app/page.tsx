@@ -14,8 +14,8 @@ export default function Home() {
     <main className="flex flex-1 justify-center bg-background px-page-gutter pt-page-top-mobile sm:pt-page-top pb-page-bottom">
       {/* Центральная колонка: 550px на десктопе, 100% минус поля 20px на мобильных */}
       <div className="flex w-full max-w-column flex-col gap-footer">
-        <div className="flex flex-col gap-section">
-          {/* Шапка: аватар, имя, опыт, описание, ссылки */}
+        <div className="flex flex-col gap-16">
+          {/* Шапка: аватар, имя, опыт, описание, ссылки. 64px до «Кейсов» */}
           <Intro />
 
           {/* Секция «Кейсы» */}

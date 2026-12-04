@@ -5,81 +5,82 @@ import { contacts, profile } from "@/data/portfolio";
 import type { ContactLink } from "@/data/types";
 import { formatMonthYear, toDateTimeAttr } from "@/lib/format";
 
-/**
- * Подложка — как в Figma: 32×32, скругление 13.333 (corner smoothing 0),
- * линейный градиент #202020 → #000. Обводки и эффектов у узла нет.
- */
 const buttonClass =
-  "relative block size-8 overflow-hidden rounded-button bg-(image:--gradient-button) motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out hover:scale-[1.04] active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground";
+  "relative flex size-8 items-center justify-center overflow-hidden rounded-button motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out hover:scale-[1.04] active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground";
 
 function ContactButton({ link }: { link: ContactLink }) {
   const { icon } = link;
 
   return (
-    <a href={link.href} aria-label={link.ariaLabel} className={buttonClass}>
-      <Image
-        src={icon.src}
-        alt=""
-        width={icon.width}
-        height={icon.height}
-        className="absolute block max-w-none"
-        // Глиф стоит на тех же координатах, что в макете.
-        style={{ left: icon.x, top: icon.y }}
-      />
+    <a
+      href={link.href}
+      aria-label={link.ariaLabel}
+      className={icon?.hasBackground ? buttonClass : `${buttonClass} bg-(image:--gradient-button)`}
+    >
+      {icon ? (
+        <Image
+          src={icon.src}
+          alt=""
+          width={icon.width}
+          height={icon.height}
+          className="absolute block max-w-none"
+          // Размер и координаты иконки — как в макете.
+          style={{ left: icon.x, top: icon.y, width: icon.width, height: icon.height }}
+        />
+      ) : (
+        <span className="text-button text-on-dark opacity-90">{link.label}</span>
+      )}
     </a>
   );
 }
 
-/** Шапка: аватар, имя, опыт, описание, ссылки (Figma: img+content). */
+/** Шапка: аватар, имя, опыт, описание, ссылки (Figma 7580:2977). */
 export function Intro() {
-  const { name, role, photo, updatedAt, experience, bio } = profile;
+  const { name, role, photo, updatedAt, experience, bio, availability } = profile;
   const links = [contacts.cv, ...contacts.links];
 
   return (
-    <header className="flex flex-col items-start gap-intro-avatar">
-      {/* Обводка в Figma — OUTSIDE, поэтому рисуется псевдоэлементом снаружи и не влияет на раскладку. */}
-      <div className="relative h-16 w-[62px] shrink-0 rounded-avatar bg-(image:--gradient-avatar) after:pointer-events-none after:absolute after:-inset-(--avatar-stroke-width) after:bg-(image:--avatar-stroke) after:bg-size-[100%_100%] after:content-['']">
-        <div className="absolute inset-0 overflow-hidden rounded-avatar">
-          <Image
-            src={photo.src}
-            alt={photo.alt}
-            width={1045}
-            height={1505}
-            sizes="54px"
-            preload
-            // Кадрирование фото — как в макете.
-            className="absolute top-[-3.56%] left-[8.77%] h-[119.38%] w-[85.96%] max-w-none"
-          />
-        </div>
+    <header className="flex flex-col items-start gap-intro-text">
+      {/* Фото 58×58 поверх круга 60×60: видна обводка 1px */}
+      <div className="relative size-15 shrink-0">
+        <Image src="/images/intro/avatar-ring.svg" alt="" width={60} height={60} className="absolute inset-0" />
+        <Image
+          src={photo.src}
+          alt={photo.alt}
+          width={58}
+          height={58}
+          preload
+          // Файл из Figma уже в нужном размере (2x), пережимать его не нужно.
+          unoptimized
+          className="absolute top-px left-px"
+        />
       </div>
 
-      <div className="flex w-full flex-col items-start gap-intro-links">
-        <div className="flex w-full flex-col items-start gap-intro-text">
-          <div className="flex flex-col gap-intro-name">
-            <div className="flex flex-col gap-0.5">
-              <h1 className="text-body-medium">{name}</h1>
-              <p>{role}</p>
-            </div>
-            <p className="text-caption text-muted">
-              Обновлено{" "}
-              <time dateTime={toDateTimeAttr(updatedAt)}>{formatMonthYear(updatedAt)}</time>
-            </p>
-          </div>
-
-          <div className="flex flex-col">
-            <p className="text-display">{experience.value}</p>
-            <p>
-              <RichText value={experience.label} />
-            </p>
-          </div>
-
-          {bio.map((paragraph, index) => (
-            <p key={index}>
-              <RichText value={paragraph} />
-            </p>
-          ))}
+      <div className="flex flex-col gap-intro-name">
+        <div className="flex flex-col gap-0.5">
+          <h1 className="text-body-medium">{name}</h1>
+          <p>{role}</p>
         </div>
+        <p className="text-caption text-muted">
+          Обновлено <time dateTime={toDateTimeAttr(updatedAt)}>{formatMonthYear(updatedAt)}</time>
+        </p>
+      </div>
 
+      <div className="flex flex-col">
+        <p className="text-display">{experience.value}</p>
+        <p>
+          <RichText value={experience.label} />
+        </p>
+      </div>
+
+      {bio.map((paragraph, index) => (
+        <p key={index}>
+          <RichText value={paragraph} />
+        </p>
+      ))}
+
+      <div className="flex flex-col items-start gap-intro-links">
+        <p>{availability}</p>
         <nav aria-label="Контакты">
           <ul className="flex items-center gap-intro-links-gap">
             {links.map((link) => (

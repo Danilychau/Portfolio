@@ -72,6 +72,8 @@ export interface Profile {
   };
   /** Абзацы о себе. */
   bio: RichText[];
+  /** «Открыт к предложениям full-time» */
+  availability: string;
 }
 
 export interface Job {
@@ -151,6 +153,8 @@ export interface IconAsset {
   height: number;
   x: number;
   y: number;
+  /** Подложка кнопки уже нарисована в самом SVG. */
+  hasBackground?: boolean;
 }
 
 export interface ContactLink {
@@ -159,7 +163,8 @@ export interface ContactLink {
   /** Подпись для скринридеров. */
   ariaLabel: string;
   href: string;
-  icon: IconAsset;
+  /** Без иконки в кнопке показывается label, например «CV». */
+  icon?: IconAsset;
 }
 
 export interface Contacts {
