@@ -4,6 +4,7 @@ import { cases } from "@/data/cases";
 import { caseContents } from "@/data/case-page";
 import { Footer } from "@/components/Footer";
 import { Intro } from "@/components/Intro";
+import { SoundToggle } from "@/components/SoundToggle";
 import { casesHeading, profile } from "@/data/portfolio";
 import { enterIn, sectionIndex } from "@/lib/enter-in";
 
@@ -45,6 +46,15 @@ export default function Home() {
 
         {/* Футер: город и живое время (100px от последнего кейса, 20px до низа) */}
         <Footer location={profile.location} enterIndex={sectionIndex(cases.length + 1)} />
+      </div>
+
+      {/*
+        Кнопка звуков: зафиксирована в правом нижнем углу окна, в 32px от правого
+        и нижнего края — как меню кейса от левого края (nav-offset). Вне шапки:
+        анимация появления [data-in] заперла бы z-index внутри неё под блюром (z-40).
+      */}
+      <div {...enterIn(0)} className="fixed right-nav-offset bottom-nav-offset z-50">
+        <SoundToggle />
       </div>
     </main>
   );

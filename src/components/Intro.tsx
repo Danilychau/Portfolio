@@ -3,7 +3,6 @@ import Image from "next/image";
 import { GooeyTooltip } from "@/components/GooeyTooltip";
 import { RichText } from "@/components/RichText";
 import { RotatingWords } from "@/components/RotatingWords";
-import { SoundToggle } from "@/components/SoundToggle";
 import { contacts, profile } from "@/data/portfolio";
 import type { ContactLink } from "@/data/types";
 import { formatMonthYear, toDateTimeAttr } from "@/lib/format";
@@ -44,8 +43,8 @@ export function Intro() {
 
   return (
     <header className="flex flex-col items-start gap-intro-text">
-      {/* Тулбар: блок имени слева, кнопка звуков справа (на мобильных скрыта) */}
-      <div className="flex items-start justify-between gap-4 self-stretch">
+      {/* Блок имени. Кнопка звуков — в правом нижнем углу окна (SoundToggle на странице) */}
+      <div className="flex items-start self-stretch">
         {/* Имя, должность, дата (Figma 2450:11691): группа «имя + должность» с gap 2, до даты 8 */}
         <div className="flex flex-col items-start gap-intro-name">
           <div className="flex flex-col items-start gap-intro-role">
@@ -75,7 +74,6 @@ export function Intro() {
             Обновлено <time dateTime={toDateTimeAttr(updatedAt)}>{formatMonthYear(updatedAt)}</time>
           </p>
         </div>
-        <SoundToggle />
       </div>
 
       <div className="flex flex-col">
