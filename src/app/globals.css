@@ -738,6 +738,33 @@ body {
 }
 
 /*
+ * «Дыхание» стрелки в плашке «↓ Кейсы»: 0 → 3px вниз → 0, бесконечно, без пауз.
+ * Двигается только иконка; при prefers-reduced-motion анимации нет.
+ */
+@keyframes arrow-nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+@layer components {
+  .arrow-nudge {
+    animation: arrow-nudge 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    will-change: transform;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .arrow-nudge {
+      animation: none;
+    }
+  }
+}
+
+/*
  * Прогрессивный блюр у нижнего края окна (компонент ProgressiveBlur).
  * Прозрачность меняется у самих слоёв, а не у контейнера: opacity, маска или filter
  * на контейнере отрезали бы backdrop-filter от страницы.

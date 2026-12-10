@@ -12,7 +12,7 @@ export function CasesHeading({ heading }: { heading: SectionHeading }) {
     <h2 className="relative flex w-fit items-center gap-pill-gap rounded-pill px-pill-x py-pill-y text-label font-normal whitespace-nowrap text-foreground after:pointer-events-none after:absolute after:inset-0 after:bg-(image:--pill-stroke) after:bg-size-[100%_100%] after:content-['']">
       <span
         aria-hidden="true"
-        className="h-5 w-pill-arrow shrink-0 bg-current mask-(--icon-arrow-down) mask-size-[100%_100%] mask-no-repeat"
+        className="arrow-nudge h-5 w-pill-arrow shrink-0 bg-current mask-(--icon-arrow-down) mask-size-[100%_100%] mask-no-repeat"
       />
       <span>{heading.label}</span>
     </h2>
