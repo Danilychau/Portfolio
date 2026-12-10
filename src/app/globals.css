@@ -283,17 +283,17 @@
   /*
    * Каркас внутренней страницы кейса (Figma 7499:2999, фрейм 1100).
    * Контент — та же колонка 550px по центру, что на главной
-   * (на мобильных — поля page-gutter 20px). Меню 109px в 80px от
+   * (на мобильных — поля page-gutter 20px). Меню 109px в 32px от
    * левого края, видно с lg (1024px), ниже — только «Назад» над контентом.
    */
   --container-nav: 109px; /* w-nav: ширина бокового меню */
-  --spacing-nav-offset: 80px; /* ml-nav-offset: левый край экрана → меню */
+  --spacing-nav-offset: 32px; /* ml-nav-offset: левый край экрана → меню (иконка «Назад» и тексты пунктов) */
   --spacing-nav-gap: 16px; /* минимальный зазор меню → колонка контента */
   /*
    * grid-cols-case-page: [меню + зазор] [колонка 550] [остаток].
    * Крайние колонки по 1fr — колонка по центру; первая не уже
-   * 80 + 109 + 16, поэтому меню никогда не наезжает на контент.
-   * На 1024px зазор 48px, на 1100px (макет) — 86px.
+   * 32 + 109 + 16, поэтому меню никогда не наезжает на контент.
+   * С lg крайние колонки шире минимума, так что колонка контента стоит там же, где при 80px.
    */
   --grid-template-columns-case-page:
     minmax(calc(var(--spacing-nav-offset) + var(--container-nav) + var(--spacing-nav-gap)), 1fr)
@@ -302,11 +302,12 @@
 
   /* Меню: «← Назад» и список разделов */
   --spacing-nav-back: 4px; /* gap-nav-back: стрелка → «Назад» */
-  --spacing-nav-menu: 64px; /* gap-nav-menu: «Назад» → список разделов */
+  --spacing-nav-menu: 24px; /* gap-nav-menu: блок «Назад» (32px) → первый пункт списка */
+  --spacing-nav-back-row: 32px; /* lg:h-nav-back-row: высота блока «Назад», содержимое по центру */
+  --spacing-nav-item-y: 6px; /* py-nav-item-y: поля пункта меню сверху и снизу — шаг 16 + 6 + 6 = 28px */
   --spacing-nav-content: 48px; /* mb-nav-content: «Назад» → контент, ниже lg */
-  --spacing-nav-item: 8px; /* gap-nav-item: между пунктами меню */
   /* -ml-nav-icon-inset: поле слева от стрелки в back.svg (линия от x=7, скруглённый конец обводки 1.2 → 6.4px).
-     Компенсируем, чтобы рисунок стрелки стоял по левому краю пунктов меню. */
+     Ниже lg компенсируем, чтобы рисунок стрелки стоял по краю контента; с lg иконка стоит краем на 32px. */
   --spacing-nav-icon-inset: 6.4px;
 
   /* Ритм блоков кейса («Контекст», «Проблема», …) */
@@ -618,6 +619,14 @@
   --text-nav--line-height: 16px;
   --text-nav--letter-spacing: -0.005em;
   --text-nav--font-weight: 500;
+
+  /* Пункты бокового меню кейса: 13/16 Regular, трекинг -0.4px; шаг 28px задают поля py-nav-item-y */
+  --text-nav-item: 13px;
+  --text-nav-item--line-height: 16px;
+  --text-nav-item--letter-spacing: -0.4px;
+  --text-nav-item--font-weight: 400;
+  /* lg:tracking-nav-back: трекинг текста «Назад» в боковом меню (14px, как text-body) */
+  --tracking-nav-back: -0.5px;
 
   /* Цифры-метрики «+12%»: 52/46.98 Medium Italic, letter-spacing -4%; курсив — утилитой italic */
   --text-metric: 52px;

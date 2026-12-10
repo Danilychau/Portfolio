@@ -93,28 +93,28 @@ export function CaseNav({ nav }: { nav: CaseNavContent }) {
 
   return (
     <div className="flex flex-col items-start gap-nav-menu">
-      {/* «← Назад»: иконка 24×24 + 14/20 Regular */}
+      {/* «← Назад»: иконка 24×24 + 14/20 Regular; с lg — трекинг -0.5px, блок 32px, по центру */}
       <Link
         href={nav.back.href}
-        className="flex items-center gap-nav-back text-body text-muted transition-colors duration-200 hover:text-foreground focus-visible:text-foreground"
+        className="flex items-center gap-nav-back text-body text-muted lg:h-nav-back-row lg:tracking-nav-back transition-colors duration-200 hover:text-foreground focus-visible:text-foreground"
       >
         <span
           aria-hidden="true"
-          className="-ml-nav-icon-inset size-6 shrink-0 bg-current mask-(--icon-back) mask-size-[100%_100%] mask-no-repeat"
+          className="-ml-nav-icon-inset size-6 shrink-0 lg:ml-0 bg-current mask-(--icon-back) mask-size-[100%_100%] mask-no-repeat"
         />
         {nav.back.label}
       </Link>
 
-      {/* Разделы: 13/16 Regular, шаг 8px */}
+      {/* Разделы: 13/16 Regular, трекинг -0.4px, поля 6px сверху и снизу — шаг 28px */}
       <nav aria-label="Разделы кейса" className="hidden w-full lg:block">
-        <ul className="flex w-full flex-col gap-nav-item">
+        <ul className="flex w-full flex-col">
           {nav.sections.map(({ id, label }) => (
             <li key={id}>
               <a
                 href={`#${id}`}
                 onClick={(event) => handleClick(event, id)}
                 aria-current={active === id ? "location" : undefined}
-                className="block text-nav font-normal text-muted transition-colors duration-200 hover:text-foreground focus-visible:text-foreground aria-[current=location]:text-foreground"
+                className="block py-nav-item-y text-nav-item text-muted transition-colors duration-200 hover:text-foreground focus-visible:text-foreground aria-[current=location]:text-foreground"
               >
                 {label}
               </a>
