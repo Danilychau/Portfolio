@@ -5,6 +5,7 @@ import { caseContents } from "@/data/case-page";
 import { Footer } from "@/components/Footer";
 import { Intro } from "@/components/Intro";
 import { casesHeading, profile } from "@/data/portfolio";
+import { enterIn, sectionIndex } from "@/lib/enter-in";
 
 /** Кейсы, у которых уже есть своя страница — их карточки ведут на /cases/<slug>. */
 const casesWithPage = new Set(caseContents.map(({ slug }) => slug));
@@ -16,17 +17,22 @@ export default function Home() {
       <div className="flex w-full max-w-column flex-col gap-footer">
         <div className="flex flex-col gap-16">
           {/* Шапка: аватар, имя, опыт, описание, ссылки. 64px до «Кейсов» */}
-          <Intro />
+          <div {...enterIn(0)}>
+            <Intro />
+          </div>
 
           {/* Секция «Кейсы» */}
           <section id="cases" data-slot="cases" className="flex flex-col gap-heading">
             {/* Заголовок-плашка «↓ Кейсы» */}
-            <CasesHeading heading={casesHeading} />
+            {/* Появление сверху вниз: шапка, «Кейсы», карточки по одной, футер */}
+            <div {...enterIn(sectionIndex(0))}>
+              <CasesHeading heading={casesHeading} />
+            </div>
 
             {/* Список кейсов */}
             <ul className="flex flex-col gap-case">
-              {cases.map((item) => (
-                <li key={item.slug}>
+              {cases.map((item, index) => (
+                <li key={item.slug} {...enterIn(sectionIndex(index + 1))}>
                   <CaseCard
                     {...toCaseCardProps(item)}
                     href={casesWithPage.has(item.slug) ? `/cases/${item.slug}` : undefined}
@@ -38,7 +44,7 @@ export default function Home() {
         </div>
 
         {/* Футер: город и живое время (100px от последнего кейса, 20px до низа) */}
-        <Footer location={profile.location} />
+        <Footer location={profile.location} enterIndex={sectionIndex(cases.length + 1)} />
       </div>
     </main>
   );

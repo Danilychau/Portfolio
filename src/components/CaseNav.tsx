@@ -14,7 +14,7 @@ const SPY_ROOT_MARGIN = "0px 0px -60% 0px";
 /**
  * Боковое меню страницы кейса (Figma 7499:3230): «← Назад» и якоря
  * на разделы. Липкое, в 80px от верха окна — на той же высоте, где
- * стоит в начале страницы.
+ * стоит в начале страницы. Ниже lg остаётся только «← Назад».
  *
  * Состояния пунктов: в макете все пункты text-muted (#8b8b8b), hover
  * и active не нарисованы — подсвечиваем основным цветом text-foreground.
@@ -92,7 +92,7 @@ export function CaseNav({ nav }: { nav: CaseNavContent }) {
   };
 
   return (
-    <nav aria-label="Разделы кейса" className="flex flex-col items-start gap-nav-menu">
+    <div className="flex flex-col items-start gap-nav-menu">
       {/* «← Назад»: иконка 24×24 + 14/20 Regular */}
       <Link
         href={nav.back.href}
@@ -106,20 +106,22 @@ export function CaseNav({ nav }: { nav: CaseNavContent }) {
       </Link>
 
       {/* Разделы: 13/16 Regular, шаг 8px */}
-      <ul className="flex w-full flex-col gap-nav-item">
-        {nav.sections.map(({ id, label }) => (
-          <li key={id}>
-            <a
-              href={`#${id}`}
-              onClick={(event) => handleClick(event, id)}
-              aria-current={active === id ? "location" : undefined}
-              className="block text-nav font-normal text-muted transition-colors duration-200 hover:text-foreground focus-visible:text-foreground aria-[current=location]:text-foreground"
-            >
-              {label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+      <nav aria-label="Разделы кейса" className="hidden w-full lg:block">
+        <ul className="flex w-full flex-col gap-nav-item">
+          {nav.sections.map(({ id, label }) => (
+            <li key={id}>
+              <a
+                href={`#${id}`}
+                onClick={(event) => handleClick(event, id)}
+                aria-current={active === id ? "location" : undefined}
+                className="block text-nav font-normal text-muted transition-colors duration-200 hover:text-foreground focus-visible:text-foreground aria-[current=location]:text-foreground"
+              >
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
   );
 }

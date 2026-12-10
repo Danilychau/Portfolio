@@ -14,6 +14,15 @@ import { cases } from "@/data/cases";
 import { caseContacts, getCaseContent, getCaseNav } from "@/data/case-page";
 import { profile } from "@/data/portfolio";
 import type { CaseContent, CaseSectionLink } from "@/data/types";
+import { enterIn, sectionIndex } from "@/lib/enter-in";
+
+/**
+ * Появление страницы: меню (0), разделы по очереди, затем «Контакты» и футер.
+ * Контакты стоят вне <Suspense> и не знают slug — берём их место после самого
+ * длинного кейса; они далеко внизу, лишняя пауза не видна.
+ */
+const maxSections = Math.max(...cases.map(({ slug }) => getCaseNav(slug).sections.length));
+const contactsIndex = sectionIndex(maxSections);
 
 export function generateStaticParams() {
   return cases.map(({ slug }) => ({ slug }));
@@ -42,14 +51,14 @@ export default function CasePage({ params }: PageProps<"/cases/[slug]">) {
         </Suspense>
 
         {/* Контакты (Figma 7499:3088): через gap-block 56px после «Результата» */}
-        <div id="contacts" data-slot="case-contacts" className="scroll-mt-page-top">
+        <div id="contacts" data-slot="case-contacts" {...enterIn(contactsIndex)} className="scroll-mt-page-top">
           <CaseContacts content={caseContacts} />
         </div>
       </div>
 
       {/* Город и живое время (Figma 7499:3000) — тот же футер, что на главной:
           gap-footer 100px от контактов, pb-page-bottom 20px до низа (в макете 104 и 80) */}
-      <Footer location={profile.location} />
+      <Footer location={profile.location} enterIndex={sectionIndex(maxSections + 1)} />
     </div>
   );
 }
@@ -59,7 +68,7 @@ async function Sections({ params }: Pick<PageProps<"/cases/[slug]">, "params">) 
   const { slug } = await params;
   const content = getCaseContent(slug);
   // Свой цвет активной точки каруселей: переопределяем токен внутри разделов кейса.
-  const style = content?.indicatorGradient
+  const indicator = content?.indicatorGradient
     ? ({ "--gradient-indicator": `var(${content.indicatorGradient})` } as CSSProperties)
     : undefined;
 
@@ -69,7 +78,8 @@ async function Sections({ params }: Pick<PageProps<"/cases/[slug]">, "params">) 
       key={section.id}
       id={section.id}
       data-slot={`case-${section.id}`}
-      style={style}
+      {...enterIn(sectionIndex(index))}
+      style={{ ...enterIn(sectionIndex(index)).style, ...indicator }}
       className={
         content?.tightFirstGap && index === 0
           ? // Отступ после раздела — block-first 40px: вычитаем разницу с gap-block.

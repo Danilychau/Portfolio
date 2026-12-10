@@ -284,7 +284,7 @@
    * Каркас внутренней страницы кейса (Figma 7499:2999, фрейм 1100).
    * Контент — та же колонка 550px по центру, что на главной
    * (на мобильных — поля page-gutter 20px). Меню 109px в 80px от
-   * левого края, видно с lg (1024px), ниже — скрыто.
+   * левого края, видно с lg (1024px), ниже — только «Назад» над контентом.
    */
   --container-nav: 109px; /* w-nav: ширина бокового меню */
   --spacing-nav-offset: 80px; /* ml-nav-offset: левый край экрана → меню */
@@ -303,6 +303,7 @@
   /* Меню: «← Назад» и список разделов */
   --spacing-nav-back: 4px; /* gap-nav-back: стрелка → «Назад» */
   --spacing-nav-menu: 64px; /* gap-nav-menu: «Назад» → список разделов */
+  --spacing-nav-content: 48px; /* mb-nav-content: «Назад» → контент, ниже lg */
   --spacing-nav-item: 8px; /* gap-nav-item: между пунктами меню */
   /* -ml-nav-icon-inset: поле слева от стрелки в back.svg (линия от x=7, скруглённый конец обводки 1.2 → 6.4px).
      Компенсируем, чтобы рисунок стрелки стоял по левому краю пунктов меню. */
@@ -513,6 +514,9 @@
   --shadow-card-hero: inset 8.418px 7.77px 26.483px -12.95px rgb(255 255 255 / 0.3);
   --shadow-card-feature: inset 8.58px 7.92px 26.994px -13.2px rgb(255 255 255 / 0.3);
 
+  /* Появление блоков страницы ([data-in]): мягкий ease-out без отскока */
+  --ease-soft: cubic-bezier(0.2, 0.6, 0.2, 1);
+
   /* Отступы шапки (блок img+content) */
   --spacing-intro-avatar: 20px; /* аватар → текст */
   --spacing-intro-links: 32px; /* текст → ряд кнопок */
@@ -705,6 +709,32 @@
 body {
   background: var(--background);
   color: var(--foreground);
+}
+
+/*
+ * Появление страницы сверху вниз при каждой загрузке (src/lib/enter-in.ts).
+ * Блок с data-in проявляется по очереди: задержка — индекс --i × 38ms + 60ms.
+ * Только opacity — без сдвига, блюра и смены раскладки. fill-mode both держит
+ * блок невидимым до конца задержки, чтобы он не мелькнул.
+ */
+[data-in] {
+  animation: enter-in 1.1s var(--ease-soft) both;
+  animation-delay: calc(var(--i, 0) * 38ms + 60ms);
+}
+
+@keyframes enter-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-in] {
+    animation: none !important;
+  }
 }
 
 /*
