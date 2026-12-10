@@ -5,8 +5,11 @@ const weightClass: Record<NonNullable<RichTextSegment["weight"]>, string> = {
   semibold: "font-semibold",
 };
 
-/** Рендерит строку с выделениями. Выделения начертанием — <strong>. */
-export function RichText({ value }: { value: RichTextValue }) {
+/**
+ * Рендерит строку с выделениями. Выделения начертанием — <strong>.
+ * underlineLinks — ссылки подчёркнуты всегда (блок «О себе»), иначе только при hover.
+ */
+export function RichText({ value, underlineLinks = false }: { value: RichTextValue; underlineLinks?: boolean }) {
   return value.map((part, index) => {
     if (typeof part === "string") return part;
 
@@ -20,7 +23,8 @@ export function RichText({ value }: { value: RichTextValue }) {
           className={[
             color,
             part.weight && weightClass[part.weight],
-            "rounded-sm underline-offset-2 transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
+            underlineLinks ? "link-underline" : "underline-offset-2",
+            "rounded-sm transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
           ]
             .filter(Boolean)
             .join(" ")}

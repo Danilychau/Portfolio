@@ -77,7 +77,7 @@ export function Intro() {
 
       {bio.map((paragraph, index) => (
         <p key={index}>
-          <RichText value={paragraph} />
+          <RichText value={paragraph} underlineLinks />
         </p>
       ))}
 
