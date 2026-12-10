@@ -50,6 +50,8 @@ export interface ImageAsset {
   /** Путь от public, например /images/cases/idpay-onboarding-1.png */
   src: string;
   alt: string;
+  /** WebP-версии с описателями ширины (w), заранее уменьшенные под экран — для чёткости. */
+  webpSrcSet?: string;
 }
 
 /** Строка, в которой по кругу меняется последнее слово. */

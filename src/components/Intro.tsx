@@ -36,31 +36,36 @@ function ContactButton({ link }: { link: ContactLink }) {
   );
 }
 
-/** Шапка: аватар, имя, опыт, описание, ссылки (Figma 7580:2977). */
+/** Шапка: мини-аватар с именем, опыт, описание, ссылки (Figma 7580:2977, блок имени — 2450:11691). */
 export function Intro() {
   const { name, role, photo, updatedAt, experience, bio, availability } = profile;
   const links = [contacts.cv, ...contacts.links];
 
   return (
     <header className="flex flex-col items-start gap-intro-text">
-      {/* Фото 58×58 поверх круга 60×60: видна обводка 1px */}
-      <div className="relative size-15 shrink-0">
-        <Image src="/images/intro/avatar-ring.svg" alt="" width={60} height={60} className="absolute inset-0" />
-        <Image
-          src={photo.src}
-          alt={photo.alt}
-          width={58}
-          height={58}
-          preload
-          // Файл из Figma уже в нужном размере (2x), пережимать его не нужно.
-          unoptimized
-          className="absolute top-px left-px"
-        />
-      </div>
-
-      <div className="flex flex-col gap-intro-name">
-        <div className="flex flex-col gap-0.5">
-          <h1 className="text-body-medium">{name}</h1>
+      {/* Имя, должность, дата (Figma 2450:11691): группа «имя + должность» с gap 2, до даты 8 */}
+      <div className="flex flex-col items-start gap-intro-name">
+        <div className="flex flex-col items-start gap-intro-role">
+          {/* Мини-аватар 18×18 и имя в одну строку, через 6px, по центру */}
+          <div className="flex items-center gap-intro-name-row">
+            {/*
+              Мимо next/image: файлы уменьшены заранее точно под 18px × плотность экрана,
+              иначе браузер сжимает большой кадр грубым фильтром и лицо пикселит.
+            */}
+            <picture className="shrink-0">
+              {photo.webpSrcSet && <source type="image/webp" srcSet={photo.webpSrcSet} sizes="18px" />}
+              <img
+                src={photo.src}
+                alt={photo.alt}
+                width={18}
+                height={18}
+                fetchPriority="high"
+                decoding="async"
+                className="block size-avatar-mini rounded-avatar-mini bg-(image:--gradient-avatar-mini) object-cover"
+              />
+            </picture>
+            <h1 className="text-body-medium">{name}</h1>
+          </div>
           <p>{role}</p>
         </div>
         <p className="text-caption text-muted">

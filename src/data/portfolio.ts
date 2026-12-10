@@ -5,7 +5,19 @@ import type { Contacts, Job, Profile, SectionHeading } from "./types";
 export const profile: Profile = {
   name: "Никита Данилычев",
   role: "Product Designer",
-  photo: { src: "/images/intro/avatar.png", alt: "Никита Данилычев" },
+  // Мини-аватар 18×18: кадр из Figma (фото 125%, лицо по центру), исходник 1633px;
+  // @1x–@4x уменьшены заранее (lanczos3, WebP без потерь), PNG @4x — для браузеров без WebP.
+  photo: {
+    src: "/images/intro/avatar@4x.png",
+    webpSrcSet: [
+      "/images/intro/avatar@1x.webp 18w",
+      "/images/intro/avatar@2x.webp 36w",
+      "/images/intro/avatar@3x.webp 54w",
+      "/images/intro/avatar@4x.webp 72w",
+      "/images/intro/avatar-4k.webp 1633w",
+    ].join(", "),
+    alt: "Никита Данилычев",
+  },
   updatedAt: { year: 2026, month: 11 },
   location: { city: "Москва", timeZone: "Europe/Moscow", fallback: "Москва, 20:12 (UTC+3)" },
   experience: {

@@ -38,6 +38,8 @@
 
   /* Градиентная обводка превью и блоков (рисуется псевдоэлементом с маской) */
   --gradient-edge-fade: radial-gradient(rgb(0 0 0 / 0.61), rgb(0 0 0 / 0));
+  /* Подложка мини-аватара 18×18 рядом с именем (Figma 2450:11683) */
+  --gradient-avatar-mini: linear-gradient(149deg, #202020 19%, #000 100%);
   /* Фон аватара под фото: две заливки из Figma (верхняя первой) */
   --gradient-avatar:
     linear-gradient(180deg, #fcfcfc 0%, #fafafa 100%),
@@ -498,6 +500,7 @@
   --radius-tag: 8px; /* теги кейсов */
   --radius-icon: 14px; /* иконки проектов 40×40 */
   --radius-avatar: 22px; /* аватар в шапке */
+  --radius-avatar-mini: 8px; /* мини-аватар 18×18 рядом с именем */
   --radius-pill: 100px; /* плашка заголовка «Кейсы» */
   --radius-button: 13.333px; /* кнопки-иконки 32×32 в шапке */
   --radius-card: 28px; /* карточки и плашки с метриками на странице кейса */
@@ -523,6 +526,9 @@
   --spacing-intro-links: 32px; /* текст → ряд кнопок */
   --spacing-intro-text: 24px; /* между группами текста */
   --spacing-intro-name: 8px; /* имя/роль → «Обновлено» */
+  --spacing-avatar-mini: 18px; /* size-avatar-mini: мини-аватар рядом с именем */
+  --spacing-intro-name-row: 6px; /* gap-intro-name-row: мини-аватар → имя */
+  --spacing-intro-role: 2px; /* gap-intro-role: строка с именем → должность */
   --spacing-intro-links-gap: 10px; /* шаг между кнопками */
 
   /*
