@@ -51,7 +51,8 @@ const SCREEN_HEIGHT = 362;
 /**
  * Карточка кейса (Figma 7475:4399): три экрана 175×362 через 13px,
  * под ними логотип + название, метрика, описание и теги.
- * На узких экранах три картинки остаются в ряд и уменьшаются по aspect-ratio.
+ * Уже md — только первые два экрана, поровну по ширине; третий скрыт через CSS.
+ * Экраны резиновые: обёртка держит пропорцию 175:362, картинка вписана object-contain.
  */
 export function CaseCard({
   images,
@@ -69,9 +70,13 @@ export function CaseCard({
 
   const card = (
     <article className={`flex flex-col ${screensGapClass[screensGap]}`}>
-      <div className="flex gap-case-screens">
-        {images.map((image) => (
-          <div key={image.base} className="relative aspect-case-screen min-w-0 flex-1">
+      {/* Мобильный: два экрана поровну (grid 2 колонки, gap 8), третий скрыт. От md — три в ряд, как в макете. */}
+      <div className="grid grid-cols-2 gap-2 md:flex md:gap-case-screens">
+        {images.map((image, index) => (
+          <div
+            key={image.base}
+            className={`relative aspect-case-screen min-w-0 flex-1 ${index === 2 ? "hidden md:block" : ""}`}
+          >
             {/*
               Оригинал заливки из Figma в 4K (1985×4096) — браузер только уменьшает его.
               Мимо next/image, чтобы оптимизатор не пережимал файлы.
