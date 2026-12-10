@@ -23,8 +23,8 @@ export function RichText({ value, underlineLinks = false }: { value: RichTextVal
           className={[
             color,
             part.weight && weightClass[part.weight],
-            underlineLinks ? "link-underline" : "underline-offset-2",
-            "rounded-sm transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
+            underlineLinks ? "link-underline" : "underline-offset-2 transition-colors hover:underline",
+            "rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
           ]
             .filter(Boolean)
             .join(" ")}

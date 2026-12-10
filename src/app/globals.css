@@ -826,14 +826,32 @@ body {
  * Подчёркивание ссылок в блоке «О себе»: сплошная линия 1px #111111 (--foreground),
  * без прозрачности, на 5px ниже текста, на всю ширину слова, не прерывается
  * у выносных элементов. Переносится вместе со ссылкой на следующую строку.
+ *
+ * При hover и :focus-visible ссылка поднимается на 2px вместе с подчёркиванием (оно —
+ * text-decoration самой ссылки). inline-block нужен для transform; сдвиг через transform
+ * не трогает раскладку, поэтому соседний текст и строки остаются на месте.
  */
 @utility link-underline {
+  display: inline-block;
   text-decoration-line: underline;
   text-decoration-style: solid;
   text-decoration-thickness: 1px;
   text-decoration-color: var(--foreground);
   text-underline-offset: 5px;
   text-decoration-skip-ink: none;
+  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+
+  &:hover,
+  &:focus-visible {
+    transform: translateY(-2px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:hover,
+    &:focus-visible {
+      transform: none;
+    }
+  }
 }
 
 /*
