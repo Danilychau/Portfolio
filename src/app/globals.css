@@ -738,16 +738,17 @@ body {
 }
 
 /*
- * «Дыхание» стрелки в плашке «↓ Кейсы»: 0 → 3px вниз → 0, бесконечно, без пауз.
- * Двигается только иконка; при prefers-reduced-motion анимации нет.
+ * «Дыхание» стрелки в плашке «↓ Кейсы»: -1.5px → 1.5px → -1.5px вокруг исходного
+ * положения, бесконечно, без пауз. Двигается только иконка; при prefers-reduced-motion
+ * анимации нет и стрелка стоит на месте.
  */
 @keyframes arrow-nudge {
   0%,
   100% {
-    transform: translateY(0);
+    transform: translateY(-1.5px);
   }
   50% {
-    transform: translateY(3px);
+    transform: translateY(1.5px);
   }
 }
 
