@@ -760,6 +760,18 @@ body {
 }
 
 /*
+ * Интро главной (src/lib/home-intro.ts): до старта анимаций части скрыты классом
+ * pre-anim на <html>, его ставит инлайн-скрипт в <head>. У описания прячутся
+ * не абзацы, а слова — они проявляются по одному.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .pre-anim [data-intro-part]:not([data-intro-part="hero"]),
+  .pre-anim [data-intro-part="hero"] [data-word] {
+    opacity: 0;
+  }
+}
+
+/*
  * «Дыхание» стрелки в плашке «↓ Кейсы»: -1.5px → 1.5px → -1.5px вокруг исходного
  * положения, бесконечно, без пауз. Двигается только иконка; при prefers-reduced-motion
  * анимации нет и стрелка стоит на месте.

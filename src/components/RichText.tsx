@@ -1,3 +1,5 @@
+import { Fragment, type ReactNode } from "react";
+
 import type { RichText as RichTextValue, RichTextSegment } from "@/data/types";
 
 const weightClass: Record<NonNullable<RichTextSegment["weight"]>, string> = {
@@ -5,13 +7,47 @@ const weightClass: Record<NonNullable<RichTextSegment["weight"]>, string> = {
   semibold: "font-semibold",
 };
 
+/** Атрибут слова для интро главной (HomeIntro): каждое такое слово проявляется из блюра. */
+const wordAttr = { "data-word": "" } as const;
+
+/**
+ * Разбивает текст на слова-спаны [data-word], пробелы остаются текстом между ними:
+ * спаны строчные и без transform, так что переносы строк не сдвигаются.
+ */
+function splitIntoWords(text: string): ReactNode[] {
+  return text
+    .split(/(\s+)/)
+    .filter(Boolean)
+    .map((chunk, index) =>
+      /^\s+$/.test(chunk) ? (
+        chunk
+      ) : (
+        <span key={index} {...wordAttr}>
+          {chunk}
+        </span>
+      ),
+    );
+}
+
 /**
  * Рендерит строку с выделениями. Выделения начертанием — <strong>.
  * underlineLinks — ссылки подчёркнуты всегда (блок «О себе»), иначе только при hover.
+ * splitWords — обычный и приглушённый текст бьётся на слова [data-word], а ссылки
+ * и выделения начертанием помечаются [data-word] целиком и проявляются одним куском.
  */
-export function RichText({ value, underlineLinks = false }: { value: RichTextValue; underlineLinks?: boolean }) {
+export function RichText({
+  value,
+  underlineLinks = false,
+  splitWords = false,
+}: {
+  value: RichTextValue;
+  underlineLinks?: boolean;
+  splitWords?: boolean;
+}) {
+  const unit = splitWords ? wordAttr : {};
+
   return value.map((part, index) => {
-    if (typeof part === "string") return part;
+    if (typeof part === "string") return splitWords ? <Fragment key={index}>{splitIntoWords(part)}</Fragment> : part;
 
     const color = [part.muted && "text-muted", part.italic && "italic"].filter(Boolean).join(" ") || undefined;
 
@@ -20,6 +56,7 @@ export function RichText({ value, underlineLinks = false }: { value: RichTextVal
         <a
           key={index}
           href={part.href}
+          {...unit}
           className={[
             color,
             part.weight && weightClass[part.weight],
@@ -36,7 +73,7 @@ export function RichText({ value, underlineLinks = false }: { value: RichTextVal
 
     if (part.weight) {
       return (
-        <strong key={index} className={[weightClass[part.weight], color].filter(Boolean).join(" ")}>
+        <strong key={index} {...unit} className={[weightClass[part.weight], color].filter(Boolean).join(" ")}>
           {part.text}
         </strong>
       );
@@ -44,7 +81,7 @@ export function RichText({ value, underlineLinks = false }: { value: RichTextVal
 
     return (
       <span key={index} className={color}>
-        {part.text}
+        {splitWords ? splitIntoWords(part.text) : part.text}
       </span>
     );
   });

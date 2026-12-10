@@ -44,7 +44,7 @@ export function Intro() {
   return (
     <header className="flex flex-col items-start gap-intro-text">
       {/* Блок имени. Кнопка звуков — в правом нижнем углу окна (SoundToggle на странице) */}
-      <div className="flex items-start self-stretch">
+      <div data-intro-part="bar" className="flex items-start self-stretch">
         {/* Имя, должность, дата (Figma 2450:11691): группа «имя + должность» с gap 2, до даты 8 */}
         <div className="flex flex-col items-start gap-intro-name">
           <div className="flex flex-col items-start gap-intro-role">
@@ -76,22 +76,25 @@ export function Intro() {
         </div>
       </div>
 
-      <div className="flex flex-col">
+      <div data-intro-part="label" className="flex flex-col">
         <p className="text-display">{experience.value}</p>
         <p>
           <RichText value={experience.label} />
         </p>
       </div>
 
+      {/* Описание: в интро проявляется по словам */}
       {bio.map((paragraph, index) => (
-        <p key={index}>
-          <RichText value={paragraph} underlineLinks />
+        <p key={index} data-intro-part="hero">
+          <RichText value={paragraph} underlineLinks splitWords />
         </p>
       ))}
 
       <div className="flex flex-col items-start gap-intro-links">
-        <RotatingWords {...availability} />
-        <nav aria-label="Контакты">
+        <div data-intro-part="cta">
+          <RotatingWords {...availability} />
+        </div>
+        <nav aria-label="Контакты" data-intro-part="cta">
           <GooeyTooltip labels={links.map((link) => link.tooltip)}>
             <ul className="flex items-center gap-intro-links-gap">
               {links.map((link) => (

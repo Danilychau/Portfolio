@@ -63,17 +63,30 @@ const getServerMinuteSnapshot = () => null;
  * Время живое (Intl, часовой пояс из данных), обновляется раз в минуту.
  * На сервере, до гидратации и без JS — статичная строка из макета.
  * Вместе с футером на страницу приходит блюр у нижнего края окна: над футером он скрывается.
- * enterIndex — место футера в появлении страницы ([data-in]); блюр не анимируется:
+ * enterIndex — место футера в появлении страницы ([data-in]); introSection — футер
+ * проявляется в интро главной (src/lib/home-intro.ts). Блюр не анимируется:
  * opacity на его предке отрезала бы backdrop-filter от страницы.
  */
-export function Footer({ location, enterIndex }: { location: Location; enterIndex?: number }) {
+export function Footer({
+  location,
+  enterIndex,
+  introSection = false,
+}: {
+  location: Location;
+  enterIndex?: number;
+  introSection?: boolean;
+}) {
   const minute = useSyncExternalStore(subscribeToMinutes, getMinuteSnapshot, getServerMinuteSnapshot);
   const ref = useRef<HTMLElement>(null);
   const text = minute === null ? location.fallback : formatLocalTime(location, minute * MINUTE);
 
   return (
     <>
-      <footer ref={ref} {...(enterIndex === undefined ? {} : enterIn(enterIndex))}>
+      <footer
+        ref={ref}
+        {...(enterIndex === undefined ? {} : enterIn(enterIndex))}
+        data-intro-part={introSection ? "section" : undefined}
+      >
         <p className="text-footer text-foreground">{text}</p>
       </footer>
       <ProgressiveBlur hideOver={ref} />
