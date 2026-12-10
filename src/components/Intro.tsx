@@ -3,6 +3,7 @@ import Image from "next/image";
 import { GooeyTooltip } from "@/components/GooeyTooltip";
 import { RichText } from "@/components/RichText";
 import { RotatingWords } from "@/components/RotatingWords";
+import { SoundToggle } from "@/components/SoundToggle";
 import { contacts, profile } from "@/data/portfolio";
 import type { ContactLink } from "@/data/types";
 import { formatMonthYear, toDateTimeAttr } from "@/lib/format";
@@ -43,34 +44,38 @@ export function Intro() {
 
   return (
     <header className="flex flex-col items-start gap-intro-text">
-      {/* Имя, должность, дата (Figma 2450:11691): группа «имя + должность» с gap 2, до даты 8 */}
-      <div className="flex flex-col items-start gap-intro-name">
-        <div className="flex flex-col items-start gap-intro-role">
-          {/* Мини-аватар 18×18 и имя в одну строку, через 6px, по центру */}
-          <div className="flex items-center gap-intro-name-row">
-            {/*
-              Мимо next/image: файлы уменьшены заранее точно под 18px × плотность экрана,
-              иначе браузер сжимает большой кадр грубым фильтром и лицо пикселит.
-            */}
-            <picture className="shrink-0">
-              {photo.webpSrcSet && <source type="image/webp" srcSet={photo.webpSrcSet} sizes="18px" />}
-              <img
-                src={photo.src}
-                alt={photo.alt}
-                width={18}
-                height={18}
-                fetchPriority="high"
-                decoding="async"
-                className="block size-avatar-mini rounded-avatar-mini bg-(image:--gradient-avatar-mini) object-cover"
-              />
-            </picture>
-            <h1 className="text-body-medium">{name}</h1>
+      {/* Тулбар: блок имени слева, кнопка звуков справа (на мобильных скрыта) */}
+      <div className="flex items-start justify-between gap-4 self-stretch">
+        {/* Имя, должность, дата (Figma 2450:11691): группа «имя + должность» с gap 2, до даты 8 */}
+        <div className="flex flex-col items-start gap-intro-name">
+          <div className="flex flex-col items-start gap-intro-role">
+            {/* Мини-аватар 18×18 и имя в одну строку, через 6px, по центру */}
+            <div className="flex items-center gap-intro-name-row">
+              {/*
+                Мимо next/image: файлы уменьшены заранее точно под 18px × плотность экрана,
+                иначе браузер сжимает большой кадр грубым фильтром и лицо пикселит.
+              */}
+              <picture className="shrink-0">
+                {photo.webpSrcSet && <source type="image/webp" srcSet={photo.webpSrcSet} sizes="18px" />}
+                <img
+                  src={photo.src}
+                  alt={photo.alt}
+                  width={18}
+                  height={18}
+                  fetchPriority="high"
+                  decoding="async"
+                  className="block size-avatar-mini rounded-avatar-mini bg-(image:--gradient-avatar-mini) object-cover"
+                />
+              </picture>
+              <h1 className="text-body-medium">{name}</h1>
+            </div>
+            <p>{role}</p>
           </div>
-          <p>{role}</p>
+          <p className="text-caption text-muted">
+            Обновлено <time dateTime={toDateTimeAttr(updatedAt)}>{formatMonthYear(updatedAt)}</time>
+          </p>
         </div>
-        <p className="text-caption text-muted">
-          Обновлено <time dateTime={toDateTimeAttr(updatedAt)}>{formatMonthYear(updatedAt)}</time>
-        </p>
+        <SoundToggle />
       </div>
 
       <div className="flex flex-col">

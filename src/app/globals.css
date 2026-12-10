@@ -52,6 +52,10 @@
    */
   --avatar-stroke: url("/images/avatar-stroke.svg");
   --avatar-stroke-width: 0.8px;
+  /* Кнопка звуков: серебристая обводка 1px (светлая сверху-слева, темнее справа-снизу) и заливки */
+  --gradient-sound-stroke: linear-gradient(135deg, #f2f2f2 0%, #e2e2e2 45%, #c4c4c4 100%);
+  --sound-button-fill: #ffffff;
+  --sound-button-fill-hover: #f6f6f6;
   /*
    * Маска окна со словами в «Открыт к предложениям …» (44px). Открыта ровно на высоту букв
    * активного слова: в покое соседних не видно, при прокрутке слова плавно проявляются.
@@ -502,6 +506,7 @@
   --radius-avatar: 22px; /* аватар в шапке */
   --radius-avatar-mini: 8px; /* мини-аватар 18×18 рядом с именем */
   --radius-pill: 100px; /* плашка заголовка «Кейсы» */
+  --radius-round: 999px; /* круглая кнопка звуков 32×32 */
   --radius-button: 13.333px; /* кнопки-иконки 32×32 в шапке */
   --radius-card: 28px; /* карточки и плашки с метриками на странице кейса */
   --radius-research-shot: 28.842px; /* подложка скриншота в «Исследовании» idpay. Пополнение */
@@ -517,6 +522,8 @@
   /* Внутренний блик тёмных карточек (у двух карточек в макете чуть разные значения) */
   --shadow-card-hero: inset 8.418px 7.77px 26.483px -12.95px rgb(255 255 255 / 0.3);
   --shadow-card-feature: inset 8.58px 7.92px 26.994px -13.2px rgb(255 255 255 / 0.3);
+  /* Еле заметная тень под кнопкой звуков */
+  --shadow-sound-button: 0 1px 2px rgb(0 0 0 / 0.04);
 
   /* Появление блоков страницы ([data-in]): мягкий ease-out без отскока */
   --ease-soft: cubic-bezier(0.2, 0.6, 0.2, 1);
@@ -776,6 +783,41 @@ body {
   @media (prefers-reduced-motion: reduce) {
     .arrow-nudge {
       animation: none;
+    }
+  }
+}
+
+/*
+ * Кнопка звуков: градиентная обводка 1px двумя слоями фона — заливка по padding-box
+ * поверх градиента по border-box, прозрачный border открывает градиент по всему контуру.
+ * Градиент не анимируется, поэтому заливка — отдельное свойство --sound-fill с типом <color>:
+ * его переход даёт плавный ховер за 0.2s. Размер на ховере не меняется.
+ */
+@property --sound-fill {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #ffffff;
+}
+
+@layer components {
+  .sound-button {
+    --sound-fill: var(--sound-button-fill);
+    border: 1px solid transparent;
+    border-radius: var(--radius-round);
+    background:
+      linear-gradient(var(--sound-fill), var(--sound-fill)) padding-box,
+      var(--gradient-sound-stroke) border-box;
+    box-shadow: var(--shadow-sound-button);
+    transition: --sound-fill 0.2s ease;
+  }
+
+  .sound-button:hover {
+    --sound-fill: var(--sound-button-fill-hover);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sound-button {
+      transition: none;
     }
   }
 }
