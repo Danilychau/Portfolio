@@ -5,6 +5,7 @@ import { AboutLogoGrid } from "@/components/AboutLogoGrid";
 import { AboutPhoneGrid } from "@/components/AboutPhoneGrid";
 import { AboutPhotoGrid } from "@/components/AboutPhotoGrid";
 import { CardGlow } from "@/components/CardGlow";
+import { SmsCodeAnimation } from "@/components/SmsCodeAnimation";
 import { StatCaption } from "@/components/StatCaption";
 import type {
   CaseAboutContent,
@@ -130,10 +131,21 @@ function HeroCard({ card }: { card: CaseShowcase }) {
         До 639px: свой кадр — телефон 232px по центру, в 122px от верха
         (картинка с наружной обводкой: на 1.333px шире с каждой стороны и выше).
       */}
-      <MockupImage
-        image={card.image}
-        className="absolute top-[120.667px] left-1/2 -translate-x-1/2 sm:top-0 sm:left-0 sm:translate-x-0"
-      />
+      <div className="absolute top-[120.667px] left-1/2 -translate-x-1/2 sm:top-0 sm:left-0 sm:translate-x-0">
+        <MockupImage image={card.image} className="block" />
+        {/*
+          Ячейки кода вырезаны из картинок и вводятся поверх (SmsCodeAnimation).
+          Экран телефона 309.405px: sm+ — в масштабе 1, поле в (129.188, 319.52);
+          мобильный кадр — телефон 232px (масштаб 0.74983) с обводкой 1.333px,
+          поле в (1.333 + 85.809 × 0.74983, 1.333 + 190.593 × 0.74983).
+        */}
+        {card.code && (
+          <SmsCodeAnimation
+            code={card.code}
+            className="top-[144.249px] left-[65.676px] [--s:0.74983] sm:top-[319.52px] sm:left-[129.188px] sm:[--s:1]"
+          />
+        )}
+      </div>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-card-hero" />
     </div>
   );
@@ -154,16 +166,22 @@ function FeatureCard({ card }: { card: CaseShowcase }) {
         <p className="mt-[5.28px] text-card-note text-on-dark-muted sm:mt-[6.6px]">{card.text}</p>
       </div>
       {/*
-        sm+: телефон в 150px слева и 36.5px сверху, обрезан правым и нижним краем карточки
-        (картинка 122×179.333 с наружной обводкой, начинается в 149/35.5).
+        Тёмный телефон с адаптива — одна картинка на все ширины.
+        sm+: та же картинка в масштабе 0.7493 (175.836×179.333) в (149, 35.5) — низ ровно
+        по краю карточки, правую часть обрезает только карточка (overflow-hidden).
         До 639px: свой кадр — телефон 232px по центру. Зазор текст → телефон
         22.667px, как у карточки SMS (98.04 → 120.667): в макете здесь было 82px от верха
         (зазор на 4px меньше), телефон опущен на 4px, карточка выше на 4px.
       */}
-      <MockupImage
-        image={card.image}
-        className="absolute top-[84.667px] left-1/2 -translate-x-1/2 sm:top-[35.5px] sm:right-0 sm:left-auto sm:translate-x-0"
-      />
+      {/*
+        Телефон по кругу выезжает из-за правого края карточки в позицию макета
+        и уезжает обратно (@keyframes feature-slide). --slide-from — старт за краем:
+        sm+ — левый край телефона за правым краем карточки (271 − 149 = 122px, +2px запаса),
+        до 639px — на полкарточки (≤ 50vw) и полтелефона.
+      */}
+      <div className="feature-slide absolute top-[84.667px] left-1/2 -translate-x-1/2 [--slide-from:calc(50vw+120px)] sm:top-[35.5px] sm:left-[149px] sm:translate-x-0 sm:[--slide-from:124px]">
+        <MockupImage image={card.image} className="block sm:h-[179.333px] sm:w-[175.836px]" />
+      </div>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-card-feature" />
     </div>
   );

@@ -280,6 +280,10 @@
   --flow-banner-text: #ffffff;
   --flow-banner-muted: #c0c0c0; /* «сейчас» */
   --flow-lens: radial-gradient(circle, #23384a 0%, #0b1118 45%, #000000 75%);
+  /* Ячейки SMS-кода на тёмном экране карточки «Регистрация отделена…» (SmsCodeAnimation) */
+  --sms-cell: #29292b;
+  --sms-cell-active: #3f3f42; /* ячейка с курсором и вспышка при вводе */
+  --sms-ink: #fbfbfb; /* цифры и курсор */
   --research-marker-violet-mask:
     url("/assets/images/cases/mts-music-paywall-research/marker-slant.svg") 0 0 / 100% 33.65px no-repeat,
     url("/assets/images/cases/mts-music-paywall-research/marker-flat.svg") 0 15.15px / 100% 17px no-repeat;
@@ -299,6 +303,9 @@
   --color-control: var(--control);
   --color-card: var(--card);
   --color-card-dark: var(--card-dark);
+  --color-sms-cell: var(--sms-cell);
+  --color-sms-cell-active: var(--sms-cell-active);
+  --color-sms-ink: var(--sms-ink);
   --color-on-dark: var(--on-dark);
   --color-on-dark-muted: var(--on-dark-muted);
   --color-on-dark-soft: var(--on-dark-soft);
@@ -1051,6 +1058,37 @@ body {
 
     .launch-swipe {
       animation: launch-swipe 6.3s linear infinite;
+    }
+  }
+}
+
+/*
+ * Телефон в карточке «Быстрая идентификация» выезжает справа и уезжает обратно, 4.2 с по кругу:
+ * 0–0.9 с — выезд одним мягким движением прямо в позицию макета, без перелёта (ease-out cubic),
+ * 0.9–3.3 с — стоит, 3.3–3.9 с — уезжает вправо (ease-in), 3.9–4.2 с — пауза за краем.
+ * Старт за краем карточки задаёт --slide-from. При prefers-reduced-motion телефон стоит на месте.
+ */
+@keyframes feature-slide {
+  0% {
+    transform: translateX(var(--slide-from));
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  21.429%,
+  78.571% {
+    transform: translateX(0);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  92.857%,
+  100% {
+    transform: translateX(var(--slide-from));
+  }
+}
+
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .feature-slide {
+      animation: feature-slide 4.2s linear infinite;
+      will-change: transform;
     }
   }
 }

@@ -300,6 +300,8 @@ export interface CaseShowcase {
   title: string;
   text: string;
   image: MockupImage;
+  /** Код, который по кругу вводится в ячейки на экране SMS (SmsCodeAnimation). */
+  code?: string;
 }
 
 /** Сетка карточек idpay «Онбординг» (Figma 7499:3091): четыре карточки, две с экранами. */
