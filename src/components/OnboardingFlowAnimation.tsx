@@ -8,7 +8,13 @@ import {
   useInView,
   useReducedMotion,
 } from "framer-motion";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 
 import { onboardingFlow as flow } from "@/data/onboarding-flow";
 
@@ -90,7 +96,8 @@ const BACKSPACE_OUT_MS = 200;
 const FADE_OUT_AT_MS = 11000;
 const FADE_OUT_MS = 600;
 const FADE_IN_MS = 400;
-const LOOP_MS = FADE_OUT_AT_MS + FADE_OUT_MS + FADE_IN_MS;
+/** Короткий вариант (shortFlow): вместо перехода на код доступа экран SMS уходит в белый. */
+const SHORT_FADE_OUT_AT_MS = PIN_PUSH_AT_MS;
 /** Скачок времени за кадр не больше этого (вкладка в фоне, подлагивание). */
 const MAX_FRAME_MS = 100;
 /** Какая доля телефона должна быть видна, чтобы анимация шла. */
@@ -119,18 +126,27 @@ const SCREEN_RADIUS = 48;
 const DISPLAY_OPTICAL_SIZE = '"opsz" 28';
 
 const u = (pt: number) => `calc(${pt} * var(--u))`;
-const box = (left: number, top: number, width?: number, height?: number): CSSProperties => ({
+const box = (
+  left: number,
+  top: number,
+  width?: number,
+  height?: number,
+): CSSProperties => ({
   position: "absolute",
   left: u(left),
   top: u(top),
   width: width === undefined ? undefined : u(width),
   height: height === undefined ? undefined : u(height),
 });
-const type = (size: number, lineHeight: number): CSSProperties => ({ fontSize: u(size), lineHeight: u(lineHeight) });
+const type = (size: number, lineHeight: number): CSSProperties => ({
+  fontSize: u(size),
+  lineHeight: u(lineHeight),
+});
 const ms = (value: number) => value / 1000;
 
 /** Слой анимации на своей GPU-плоскости: к трансформу Framer Motion добавляется translateZ(0). */
-const gpu = (_: unknown, generated: string) => (generated === "none" ? "translateZ(0)" : `${generated} translateZ(0)`);
+const gpu = (_: unknown, generated: string) =>
+  generated === "none" ? "translateZ(0)" : `${generated} translateZ(0)`;
 
 /* ───────────────────────── Состояние и таймлайн ───────────────────────── */
 
@@ -189,10 +205,28 @@ const FINAL: FlowState = {
   pin2: CODE_LENGTH,
 };
 
-function buildTimeline(): FlowEvent[] {
+/** Короткий вариант при prefers-reduced-motion: экран SMS с введённым кодом. */
+const FINAL_SHORT: FlowState = {
+  ...INITIAL,
+  screen: 1,
+  phoneDigits: PHONE_LENGTH,
+  smsDigits: flow.sms.code.length,
+};
+
+interface Timeline {
+  events: FlowEvent[];
+  loopMs: number;
+}
+
+/** short — флоу обрезан перед экраном «Установите код доступа»: номер, SMS и снова номер. */
+function buildTimeline(short: boolean): Timeline {
   const events: FlowEvent[] = [];
-  const add = (at: number, apply: FlowEvent["apply"]) => events.push({ at, apply });
-  const press = (state: FlowState, digit: number) => ({ key: flow.pin.code[digit], n: (state.press?.n ?? 0) + 1 });
+  const add = (at: number, apply: FlowEvent["apply"]) =>
+    events.push({ at, apply });
+  const press = (state: FlowState, digit: number) => ({
+    key: flow.pin.code[digit],
+    n: (state.press?.n ?? 0) + 1,
+  });
 
   let at = TYPE_START_MS;
   for (let i = 0; i < PHONE_LENGTH; i++) {
@@ -202,37 +236,68 @@ function buildTimeline(): FlowEvent[] {
 
   add(TAP_AT_MS, (s) => ({ ...s, tap: s.tap + 1 }));
   add(SMS_PUSH_AT_MS, (s) => ({ ...s, screen: 1, timer: flow.sms.timerFrom }));
-  for (let tick = 1; SMS_PUSH_AT_MS + tick * TIMER_TICK_MS < PIN_PUSH_AT_MS + PUSH_MS; tick++) {
-    add(SMS_PUSH_AT_MS + tick * TIMER_TICK_MS, (s) => ({ ...s, timer: flow.sms.timerFrom - tick }));
+  for (
+    let tick = 1;
+    SMS_PUSH_AT_MS + tick * TIMER_TICK_MS < PIN_PUSH_AT_MS + PUSH_MS;
+    tick++
+  ) {
+    add(SMS_PUSH_AT_MS + tick * TIMER_TICK_MS, (s) => ({
+      ...s,
+      timer: flow.sms.timerFrom - tick,
+    }));
   }
   for (let i = 0; i < flow.sms.code.length; i++) {
-    add(SMS_TYPE_START_MS + i * SMS_TYPE_STEP_MS, (s) => ({ ...s, smsDigits: i + 1 }));
+    add(SMS_TYPE_START_MS + i * SMS_TYPE_STEP_MS, (s) => ({
+      ...s,
+      smsDigits: i + 1,
+    }));
   }
   add(BANNER_IN_AT_MS, (s) => ({ ...s, banner: true }));
-  const lastSmsDigitAt = SMS_TYPE_START_MS + (flow.sms.code.length - 1) * SMS_TYPE_STEP_MS;
+  const lastSmsDigitAt =
+    SMS_TYPE_START_MS + (flow.sms.code.length - 1) * SMS_TYPE_STEP_MS;
   add(lastSmsDigitAt + BANNER_OUT_DELAY_MS, (s) => ({ ...s, banner: false }));
 
-  add(PIN_PUSH_AT_MS, (s) => ({ ...s, screen: 2 }));
-  for (let i = 0; i < CODE_LENGTH; i++) {
-    add(PIN_START_MS + i * PIN_STEP_MS, (s) => ({ ...s, pin1: i + 1, press: press(s, i) }));
-  }
-  add(REPEAT_AT_MS, (s) => ({ ...s, pinStage: "repeat" }));
-  for (let i = 0; i < CODE_LENGTH; i++) {
-    add(REPEAT_START_MS + i * PIN_STEP_MS, (s) => ({ ...s, pin2: i + 1, press: press(s, i) }));
-  }
-  add(SUCCESS_AT_MS, (s) => ({ ...s, pinStage: "success" }));
-
-  add(FADE_OUT_AT_MS, (s) => ({ ...s, whiteout: true }));
+  const fadeOutAt = short ? SHORT_FADE_OUT_AT_MS : FADE_OUT_AT_MS;
+  add(fadeOutAt, (s) => ({ ...s, whiteout: true }));
   // Под белым: новое дерево в начальном состоянии, белый сразу начинает уходить (FADE_IN_MS).
-  add(FADE_OUT_AT_MS + FADE_OUT_MS, (s) => ({ ...INITIAL, cycle: s.cycle + 1 }));
+  add(fadeOutAt + FADE_OUT_MS, (s) => ({ ...INITIAL, cycle: s.cycle + 1 }));
+  const loopMs = fadeOutAt + FADE_OUT_MS + FADE_IN_MS;
 
-  return events.sort((a, b) => a.at - b.at);
+  if (!short) {
+    add(PIN_PUSH_AT_MS, (s) => ({ ...s, screen: 2 }));
+    for (let i = 0; i < CODE_LENGTH; i++) {
+      add(PIN_START_MS + i * PIN_STEP_MS, (s) => ({
+        ...s,
+        pin1: i + 1,
+        press: press(s, i),
+      }));
+    }
+    add(REPEAT_AT_MS, (s) => ({ ...s, pinStage: "repeat" }));
+    for (let i = 0; i < CODE_LENGTH; i++) {
+      add(REPEAT_START_MS + i * PIN_STEP_MS, (s) => ({
+        ...s,
+        pin2: i + 1,
+        press: press(s, i),
+      }));
+    }
+    add(SUCCESS_AT_MS, (s) => ({ ...s, pinStage: "success" }));
+  }
+
+  // События после конца цикла (тики таймера) не нужны.
+  return {
+    events: events.filter((e) => e.at < loopMs).sort((a, b) => a.at - b.at),
+    loopMs,
+  };
 }
 
-const TIMELINE = buildTimeline();
+const TIMELINE_FULL = buildTimeline(false);
+const TIMELINE_SHORT = buildTimeline(true);
 
 /** Часы цикла: идут, только пока running; события таймлайна применяются пачкой за кадр. */
-function useFlowTimeline(running: boolean) {
+function useFlowTimeline(
+  running: boolean,
+  { events: TIMELINE, loopMs: LOOP_MS }: Timeline,
+) {
   const [state, setState] = useState<FlowState>(INITIAL);
   const clock = useRef({ t: 0, next: 0 });
 
@@ -257,13 +322,14 @@ function useFlowTimeline(running: boolean) {
           break;
         }
       }
-      if (due.length > 0) setState((s) => due.reduce((acc, event) => event.apply(acc), s));
+      if (due.length > 0)
+        setState((s) => due.reduce((acc, event) => event.apply(acc), s));
       frame = requestAnimationFrame(tick);
     };
 
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [running]);
+  }, [running, TIMELINE, LOOP_MS]);
 
   return state;
 }
@@ -276,15 +342,26 @@ function useFlowTimeline(running: boolean) {
  * SVG, системная клавиатура — статичная картинка. Рамка, статус-бар и Dynamic
  * Island не двигаются. Анимация идёт, только пока телефон виден; при
  * prefers-reduced-motion показан последний экран без движения.
+ * shortFlow — флоу заканчивается на экране SMS (без «Установите код доступа»):
+ * после кода экран уходит в белый там, где был бы переход дальше, и цикл начинается заново.
  * Заполняет родителя (absolute inset-0): размеры задаёт обёртка карточки.
  */
-export function OnboardingFlowAnimation({ alt }: { alt: string }) {
+export function OnboardingFlowAnimation({
+  alt,
+  shortFlow = false,
+}: {
+  alt: string;
+  shortFlow?: boolean;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: IN_VIEW_AMOUNT });
   const reduceMotion = useReducedMotion() === true;
   const running = inView && !reduceMotion;
-  const live = useFlowTimeline(running);
-  const state = reduceMotion ? FINAL : live;
+  const live = useFlowTimeline(
+    running,
+    shortFlow ? TIMELINE_SHORT : TIMELINE_FULL,
+  );
+  const state = reduceMotion ? (shortFlow ? FINAL_SHORT : FINAL) : live;
 
   return (
     <div
@@ -298,7 +375,12 @@ export function OnboardingFlowAnimation({ alt }: { alt: string }) {
         <div
           aria-hidden
           className="relative w-full"
-          style={{ "--u": `calc(100cqw / ${PHONE_W})`, aspectRatio: PHONE_ASPECT } as CSSProperties}
+          style={
+            {
+              "--u": `calc(100cqw / ${PHONE_W})`,
+              aspectRatio: PHONE_ASPECT,
+            } as CSSProperties
+          }
         >
           <PhoneFrame />
           <div
@@ -326,7 +408,11 @@ export function OnboardingFlowAnimation({ alt }: { alt: string }) {
               <PushScreen index={2} current={state.screen}>
                 <PinScreen state={state} />
               </PushScreen>
-              <Keyboard screen={state.screen} phoneDigits={state.phoneDigits} />
+              <Keyboard
+                screen={state.screen}
+                phoneDigits={state.phoneDigits}
+                smsDigits={state.smsDigits}
+              />
               <SmsBanner visible={state.banner} />
             </div>
 
@@ -335,7 +421,10 @@ export function OnboardingFlowAnimation({ alt }: { alt: string }) {
               className="absolute inset-0 bg-flow-screen"
               initial={false}
               animate={{ opacity: state.whiteout ? 1 : 0 }}
-              transition={{ duration: ms(state.whiteout ? FADE_OUT_MS : FADE_IN_MS), ease: "easeInOut" }}
+              transition={{
+                duration: ms(state.whiteout ? FADE_OUT_MS : FADE_IN_MS),
+                ease: "easeInOut",
+              }}
             />
 
             <StatusBar />
@@ -375,18 +464,39 @@ function PhoneFrame() {
 function StatusBar() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0">
-      <p className="text-center font-semibold" style={{ ...box(0, 21, 129, 22), ...type(17, 22) }}>
+      <p
+        className="text-center font-semibold"
+        style={{ ...box(0, 21, 129, 22), ...type(17, 22) }}
+      >
         {flow.statusTime}
       </p>
-      <div className="absolute flex items-center" style={{ left: u(268.4), top: u(21), height: u(22), gap: u(7) }}>
+      <div
+        className="absolute flex items-center"
+        style={{ left: u(268.4), top: u(21), height: u(22), gap: u(7) }}
+      >
         <Icon src={flow.icons.cellular} width={19.2} height={12.226} />
         <Icon src={flow.icons.wifi} width={17.142} height={12.328} />
         <Icon src={flow.icons.battery} width={27.328} height={13} />
       </div>
       {/* Dynamic Island 118.7×34.6 с двумя «линзами» */}
-      <div className="absolute rounded-full bg-flow-bezel" style={box(128, 12.6, 118.7, 34.6)}>
-        <span className="absolute rounded-full" style={{ ...box(12, 12.3, 10, 10), backgroundImage: "var(--flow-lens)" }} />
-        <span className="absolute rounded-full" style={{ ...box(89.5, 12.3, 10, 10), backgroundImage: "var(--flow-lens)" }} />
+      <div
+        className="absolute rounded-full bg-flow-bezel"
+        style={box(128, 12.6, 118.7, 34.6)}
+      >
+        <span
+          className="absolute rounded-full"
+          style={{
+            ...box(12, 12.3, 10, 10),
+            backgroundImage: "var(--flow-lens)",
+          }}
+        />
+        <span
+          className="absolute rounded-full"
+          style={{
+            ...box(89.5, 12.3, 10, 10),
+            backgroundImage: "var(--flow-lens)",
+          }}
+        />
       </div>
     </div>
   );
@@ -395,7 +505,17 @@ function StatusBar() {
 /* ───────────────────────── Общие детали ───────────────────────── */
 
 /** SVG-иконка из макета в своём размере (точки). */
-function Icon({ src, width, height, style }: { src: string; width: number; height: number; style?: CSSProperties }) {
+function Icon({
+  src,
+  width,
+  height,
+  style,
+}: {
+  src: string;
+  width: number;
+  height: number;
+  style?: CSSProperties;
+}) {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- вектор из макета, оптимизатор не нужен
     <img
@@ -411,7 +531,15 @@ function Icon({ src, width, height, style }: { src: string; width: number; heigh
 }
 
 /** Экран в стеке навигации: справа → в центре → на 30% влево с затемнением. */
-function PushScreen({ index, current, children }: { index: number; current: Screen; children: ReactNode }) {
+function PushScreen({
+  index,
+  current,
+  children,
+}: {
+  index: number;
+  current: Screen;
+  children: ReactNode;
+}) {
   const x = index < current ? PUSH_PARALLAX : index === current ? "0%" : "100%";
   return (
     <motion.div
@@ -434,7 +562,14 @@ function PushScreen({ index, current, children }: { index: number; current: Scre
 }
 
 function BackButton() {
-  return <Icon src={flow.icons.back} width={44} height={44} style={{ position: "absolute", left: u(16), top: u(51.5) }} />;
+  return (
+    <Icon
+      src={flow.icons.back}
+      width={44}
+      height={44}
+      style={{ position: "absolute", left: u(16), top: u(51.5) }}
+    />
+  );
 }
 
 /** Курсор 1pt; blink — мигает (opacity 1 ↔ 0 по 500 мс, steps), иначе горит. */
@@ -452,7 +587,15 @@ function Caret({ height, blink }: { height: number; blink: boolean }) {
  * Цифровая клавиатура iOS поверх экранов: одна и та же на вводе номера (клавиши нажимаются)
  * и на SMS (подсказка с кодом, клавиша ⌫). Уезжает вниз на экране кода доступа.
  */
-function Keyboard({ screen, phoneDigits }: { screen: Screen; phoneDigits: number }) {
+function Keyboard({
+  screen,
+  phoneDigits,
+  smsDigits,
+}: {
+  screen: Screen;
+  phoneDigits: number;
+  smsDigits: number;
+}) {
   return (
     <motion.div
       aria-hidden
@@ -463,7 +606,11 @@ function Keyboard({ screen, phoneDigits }: { screen: Screen; phoneDigits: number
       transition={{ duration: ms(KEYBOARD_HIDE_MS), ease: PUSH_EASE }}
       transformTemplate={gpu}
     >
-      <PhonePad sms={screen !== 0} phoneDigits={phoneDigits} />
+      <PhonePad
+        sms={screen !== 0}
+        phoneDigits={phoneDigits}
+        smsDigits={smsDigits}
+      />
     </motion.div>
   );
 }
@@ -484,9 +631,24 @@ const PHONE_KEY_H = 50;
 const PHONE_KEY_GAP = 6;
 const TEXT_OPTICAL_SIZE = '"opsz" 17';
 
-function PhonePad({ sms, phoneDigits }: { sms: boolean; phoneDigits: number }) {
+function PhonePad({
+  sms,
+  phoneDigits,
+  smsDigits,
+}: {
+  sms: boolean;
+  phoneDigits: number;
+  smsDigits: number;
+}) {
   const { rows } = flow.phone.keyboard;
-  const pressed = !sms && phoneDigits > 0 ? flow.phone.digits[phoneDigits - 1] : null;
+  // Нажатие — последняя введённая цифра: номера на первом экране, кода из SMS на втором.
+  // pressKey меняется с каждой цифрой — вспышка повторяется и на одинаковых цифрах подряд.
+  const [pressed, pressKey] = sms
+    ? [smsDigits > 0 ? flow.sms.code[smsDigits - 1] : null, `sms-${smsDigits}`]
+    : [
+        phoneDigits > 0 ? flow.phone.digits[phoneDigits - 1] : null,
+        `phone-${phoneDigits}`,
+      ];
   const swap = { duration: ms(KEYBOARD_SWAP_MS), ease: "easeOut" } as const;
 
   return (
@@ -499,36 +661,72 @@ function PhonePad({ sms, phoneDigits }: { sms: boolean; phoneDigits: number }) {
       }}
     >
       {/* Подсказка автозаполнения с разделителями по краям; на SMS текст сменяется кодом */}
-      <div className="absolute flex items-center" style={{ ...box(-14, 8, 402, 36), padding: `0 ${u(34)}` }}>
-        <span className="block shrink-0 bg-flow-key-divider" style={{ width: u(1), height: u(18) }} />
+      <div
+        className="absolute flex items-center"
+        style={{ ...box(-14, 8, 402, 36), padding: `0 ${u(34)}` }}
+      >
+        <span
+          className="block shrink-0 bg-flow-key-divider"
+          style={{ width: u(1), height: u(18) }}
+        />
         <span className="relative grid min-w-0 flex-1 self-stretch">
-          {[flow.phone.keyboard.suggestion, flow.sms.keyboardSuggestion].map((suggestion, i) => (
-            <motion.span
-              key={suggestion.label}
-              className="col-start-1 row-start-1 flex flex-col items-center justify-center text-flow-key-suggestion"
-              style={{ gap: u(1) }}
-              initial={false}
-              animate={{ opacity: (i === 1) === sms ? 1 : 0 }}
-              transition={swap}
-            >
-              <span style={{ fontSize: u(13), lineHeight: "normal" }}>{suggestion.label}</span>
-              <span style={{ fontSize: u(16), lineHeight: "normal", letterSpacing: u(-0.32) }}>{suggestion.value}</span>
-            </motion.span>
-          ))}
+          {[flow.phone.keyboard.suggestion, flow.sms.keyboardSuggestion].map(
+            (suggestion, i) => (
+              <motion.span
+                key={suggestion.label}
+                className="col-start-1 row-start-1 flex flex-col items-center justify-center text-flow-key-suggestion"
+                style={{ gap: u(1) }}
+                initial={false}
+                animate={{ opacity: (i === 1) === sms ? 1 : 0 }}
+                transition={swap}
+              >
+                <span style={{ fontSize: u(13), lineHeight: "normal" }}>
+                  {suggestion.label}
+                </span>
+                <span
+                  style={{
+                    fontSize: u(16),
+                    lineHeight: "normal",
+                    letterSpacing: u(-0.32),
+                  }}
+                >
+                  {suggestion.value}
+                </span>
+              </motion.span>
+            ),
+          )}
         </span>
-        <span className="block shrink-0 bg-flow-key-divider" style={{ width: u(1), height: u(18) }} />
+        <span
+          className="block shrink-0 bg-flow-key-divider"
+          style={{ width: u(1), height: u(18) }}
+        />
       </div>
 
       <div
         className="absolute grid grid-cols-3"
-        style={{ ...box(PAD_GRID_LEFT, PAD_GRID_TOP, PHONE_KEY_W * 3 + PHONE_KEY_GAP * 2), gap: u(PHONE_KEY_GAP) }}
+        style={{
+          ...box(
+            PAD_GRID_LEFT,
+            PAD_GRID_TOP,
+            PHONE_KEY_W * 3 + PHONE_KEY_GAP * 2,
+          ),
+          gap: u(PHONE_KEY_GAP),
+        }}
       >
         {rows.flat().map((key, i) =>
           key === null ? (
             // Пустая клетка без фона; справа внизу на SMS — ⌫ на фоне клавиатуры
-            <span key={i} className="flex items-center justify-center text-flow-key-ink" style={{ height: u(PHONE_KEY_H) }}>
+            <span
+              key={i}
+              className="flex items-center justify-center text-flow-key-ink"
+              style={{ height: u(PHONE_KEY_H) }}
+            >
               {i === rows.flat().length - 1 && (
-                <motion.span initial={false} animate={{ opacity: sms ? 1 : 0 }} transition={swap}>
+                <motion.span
+                  initial={false}
+                  animate={{ opacity: sms ? 1 : 0 }}
+                  transition={swap}
+                >
                   <DeleteLeftIcon />
                 </motion.span>
               )}
@@ -541,16 +739,25 @@ function PhonePad({ sms, phoneDigits }: { sms: boolean; phoneDigits: number }) {
             >
               {pressed === key.digit && (
                 <motion.span
-                  key={phoneDigits}
+                  key={pressKey}
                   className="absolute inset-0 bg-flow-key-pressed"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: [0, 1, 0] }}
-                  transition={{ duration: ms(PHONE_KEY_PRESS_MS), times: [0, 0.25, 1], ease: "easeOut" }}
+                  transition={{
+                    duration: ms(PHONE_KEY_PRESS_MS),
+                    times: [0, 0.25, 1],
+                    ease: "easeOut",
+                  }}
                 />
               )}
               <span
                 className="absolute inset-x-0 block"
-                style={{ top: u(7.4), fontSize: u(23), lineHeight: u(23), letterSpacing: u(0.2912) }}
+                style={{
+                  top: u(7.4),
+                  fontSize: u(23),
+                  lineHeight: u(23),
+                  letterSpacing: u(0.2912),
+                }}
               >
                 {key.digit}
               </span>
@@ -579,14 +786,23 @@ function PhonePad({ sms, phoneDigits }: { sms: boolean; phoneDigits: number }) {
 /** Иконка «стереть» в духе SF Symbols delete.left (контур), цвет — currentColor. */
 function DeleteLeftIcon() {
   return (
-    <svg viewBox="0 0 24 18" fill="none" style={{ display: "block", width: u(24), height: u(18) }}>
+    <svg
+      viewBox="0 0 24 18"
+      fill="none"
+      style={{ display: "block", width: u(24), height: u(18) }}
+    >
       <path
         d="M8.2 1.5H19.6A2.9 2.9 0 0 1 22.5 4.4V13.6A2.9 2.9 0 0 1 19.6 16.5H8.2A2.2 2.2 0 0 1 6.5 15.7L2 10.3A2 2 0 0 1 2 7.7L6.5 2.3A2.2 2.2 0 0 1 8.2 1.5Z"
         stroke="currentColor"
         strokeWidth={1.5}
         strokeLinejoin="round"
       />
-      <path d="M10.6 5.9L16.2 11.5M16.2 5.9L10.6 11.5" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" />
+      <path
+        d="M10.6 5.9L16.2 11.5M16.2 5.9L10.6 11.5"
+        stroke="currentColor"
+        strokeWidth={1.5}
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -606,17 +822,26 @@ function SmsBanner({ visible }: { visible: boolean }) {
       }}
       initial={false}
       animate={visible ? { y: "0%", opacity: 1 } : { y: "-100%", opacity: 0 }}
-      transition={{ duration: ms(visible ? BANNER_IN_MS : BANNER_OUT_MS), ease: PUSH_EASE }}
+      transition={{
+        duration: ms(visible ? BANNER_IN_MS : BANNER_OUT_MS),
+        ease: PUSH_EASE,
+      }}
       transformTemplate={gpu}
     >
       <Icon src={flow.icons.pushIcon} width={38} height={38} />
       {/* SF 15/20 со сжатым трекингом — подогнано по экспорту макета (до ~0.5pt) */}
-      <div className="flex min-w-0 flex-1 flex-col" style={{ marginTop: u(BANNER_TEXT_SHIFT) }}>
+      <div
+        className="flex min-w-0 flex-1 flex-col"
+        style={{ marginTop: u(BANNER_TEXT_SHIFT) }}
+      >
         <p className="flex items-baseline justify-between" style={type(15, 20)}>
           <span className="font-semibold" style={{ letterSpacing: u(-0.9) }}>
             {n.sender}
           </span>
-          <span className="text-flow-banner-muted" style={{ letterSpacing: u(-0.95) }}>
+          <span
+            className="text-flow-banner-muted"
+            style={{ letterSpacing: u(-0.95) }}
+          >
             {n.time}
           </span>
         </p>
@@ -657,11 +882,17 @@ function PhoneScreen({ state }: { state: FlowState }) {
 
   return (
     <>
-      <p className="text-center font-medium" style={{ ...box(0, 112, SCREEN_W), ...type(18, 24) }}>
+      <p
+        className="text-center font-medium"
+        style={{ ...box(0, 112, SCREEN_W), ...type(18, 24) }}
+      >
         {flow.phone.title}
       </p>
 
-      <div className="flex items-center" style={{ ...box(40, 152, 296), gap: u(8) }}>
+      <div
+        className="flex items-center"
+        style={{ ...box(40, 152, 296), gap: u(8) }}
+      >
         {/* Код страны */}
         <div
           className="flex shrink-0 items-center bg-flow-field"
@@ -681,13 +912,21 @@ function PhoneScreen({ state }: { state: FlowState }) {
         {/* Поле номера */}
         <div
           className="flex min-w-0 flex-1 items-center justify-between bg-flow-field"
-          style={{ padding: `${u(14)} ${u(10)} ${u(14)} ${u(16)}`, borderRadius: u(20) }}
+          style={{
+            padding: `${u(14)} ${u(10)} ${u(14)} ${u(16)}`,
+            borderRadius: u(20),
+          }}
         >
-          <div className="flex items-center whitespace-pre font-medium" style={type(16, 24)}>
+          <div
+            className="flex items-center whitespace-pre font-medium"
+            style={type(16, 24)}
+          >
             {typed === 0 ? (
               <>
                 <Caret height={24} blink />
-                <span className="text-flow-placeholder">{flow.phone.placeholder}</span>
+                <span className="text-flow-placeholder">
+                  {flow.phone.placeholder}
+                </span>
               </>
             ) : (
               <>
@@ -696,7 +935,10 @@ function PhoneScreen({ state }: { state: FlowState }) {
               </>
             )}
           </div>
-          <span className="relative block shrink-0" style={{ width: u(24), height: u(24) }}>
+          <span
+            className="relative block shrink-0"
+            style={{ width: u(24), height: u(24) }}
+          >
             <AnimatePresence initial={false}>
               {typed > 0 && (
                 <motion.span
@@ -718,9 +960,16 @@ function PhoneScreen({ state }: { state: FlowState }) {
       <motion.div
         ref={button}
         className={`flex items-center justify-center overflow-hidden font-medium transition-colors ease-out motion-reduce:transition-none ${
-          complete ? "bg-flow-button text-flow-button-text" : "bg-flow-button-disabled text-flow-button-disabled-text"
+          complete
+            ? "bg-flow-button text-flow-button-text"
+            : "bg-flow-button-disabled text-flow-button-disabled-text"
         }`}
-        style={{ ...box(16, 394, 343, 52), ...type(16, 24), borderRadius: u(16), transitionDuration: `${BUTTON_COLOR_MS}ms` }}
+        style={{
+          ...box(16, 394, 343, 52),
+          ...type(16, 24),
+          borderRadius: u(16),
+          transitionDuration: `${BUTTON_COLOR_MS}ms`,
+        }}
       >
         {state.tap > 0 && (
           <motion.span
@@ -745,7 +994,11 @@ function MaskDots() {
   return (
     <span className="flex shrink-0" style={{ gap: u(3) }}>
       {[0, 1, 2].map((i) => (
-        <span key={i} className="block rounded-full bg-flow-muted" style={{ width: u(4), height: u(4) }} />
+        <span
+          key={i}
+          className="block rounded-full bg-flow-muted"
+          style={{ width: u(4), height: u(4) }}
+        />
       ))}
     </span>
   );
@@ -756,12 +1009,21 @@ function SmsScreen({ state }: { state: FlowState }) {
   return (
     <>
       <BackButton />
-      <div className="flex flex-col items-center" style={{ ...box(42, 112, 276), gap: u(12) }}>
+      <div
+        className="flex flex-col items-center"
+        style={{ ...box(42, 112, 276), gap: u(12) }}
+      >
         <p className="w-full text-center font-semibold" style={type(18, 24)}>
           {flow.sms.title}
         </p>
-        <div className="flex w-full flex-col items-center text-flow-muted" style={{ ...type(16, 24), gap: u(3) }}>
-          <p className="flex w-full items-center whitespace-nowrap" style={{ gap: u(6) }}>
+        <div
+          className="flex w-full flex-col items-center text-flow-muted"
+          style={{ ...type(16, 24), gap: u(3) }}
+        >
+          <p
+            className="flex w-full items-center whitespace-nowrap"
+            style={{ gap: u(6) }}
+          >
             <span>{flow.sms.sentTo}</span>
             <span className="flex items-center" style={{ gap: u(6) }}>
               <span>{flow.sms.maskedPrefix}</span>
@@ -785,7 +1047,12 @@ function SmsScreen({ state }: { state: FlowState }) {
               className={`relative flex shrink-0 items-center justify-center overflow-hidden transition-colors ease-out motion-reduce:transition-none ${
                 active ? "bg-flow-field-active" : "bg-flow-field"
               }`}
-              style={{ width: u(34), height: u(42), borderRadius: u(10), transitionDuration: `${SMS_CELL_COLOR_MS}ms` }}
+              style={{
+                width: u(34),
+                height: u(42),
+                borderRadius: u(10),
+                transitionDuration: `${SMS_CELL_COLOR_MS}ms`,
+              }}
             >
               {active && <Caret height={15} blink />}
               {filled && (
@@ -794,7 +1061,10 @@ function SmsScreen({ state }: { state: FlowState }) {
                   style={type(16, 24)}
                   initial={{ opacity: 0, y: SMS_DIGIT_RISE }}
                   animate={{ opacity: 1, y: "0%" }}
-                  transition={{ duration: ms(SMS_DIGIT_IN_MS), ease: "easeOut" }}
+                  transition={{
+                    duration: ms(SMS_DIGIT_IN_MS),
+                    ease: "easeOut",
+                  }}
                 >
                   {digit}
                 </motion.span>
@@ -804,7 +1074,10 @@ function SmsScreen({ state }: { state: FlowState }) {
         })}
       </div>
 
-      <p className="text-center text-flow-muted tabular-nums" style={{ ...box(0, 326, SCREEN_W), ...type(14, 18) }}>
+      <p
+        className="text-center text-flow-muted tabular-nums"
+        style={{ ...box(0, 326, SCREEN_W), ...type(14, 18) }}
+      >
         {flow.sms.resend} 00:{seconds}
       </p>
     </>
@@ -827,13 +1100,25 @@ const PAD_KEY_H = 92;
 /** Круглая клавиша пада: 78pt (как у клавиш кода в iOS; ряды идут через 92, колонки через 104). */
 const PAD_CIRCLE = 78;
 
-function PinDots({ filled, stage, offset }: { filled: number; stage: PinStage; offset: number }) {
+function PinDots({
+  filled,
+  stage,
+  offset,
+}: {
+  filled: number;
+  stage: PinStage;
+  offset: number;
+}) {
   return (
     <>
       {Array.from({ length: CODE_LENGTH }, (_, i) => {
         const order = offset + i;
         const success = stage === "success";
-        const color = success ? "bg-flow-success" : i < filled ? "bg-flow-ink" : "bg-flow-field-active";
+        const color = success
+          ? "bg-flow-success"
+          : i < filled
+            ? "bg-flow-ink"
+            : "bg-flow-field-active";
         return (
           <motion.span
             key={i}
@@ -841,11 +1126,17 @@ function PinDots({ filled, stage, offset }: { filled: number; stage: PinStage; o
             style={{
               ...box(i * DOT_PITCH, 0, DOT, DOT),
               transitionDuration: `${success ? SUCCESS_POP_MS : DOT_COLOR_MS}ms`,
-              transitionDelay: success ? `${order * SUCCESS_STAGGER_MS}ms` : "0ms",
+              transitionDelay: success
+                ? `${order * SUCCESS_STAGGER_MS}ms`
+                : "0ms",
             }}
             initial={false}
             animate={{ scale: success ? [1, SUCCESS_POP_SCALE, 1] : 1 }}
-            transition={{ duration: ms(SUCCESS_POP_MS), delay: success ? ms(order * SUCCESS_STAGGER_MS) : 0, ease: "easeOut" }}
+            transition={{
+              duration: ms(SUCCESS_POP_MS),
+              delay: success ? ms(order * SUCCESS_STAGGER_MS) : 0,
+              ease: "easeOut",
+            }}
           />
         );
       })}
@@ -896,7 +1187,14 @@ function PinScreen({ state }: { state: FlowState }) {
       </motion.div>
 
       {/* Цифровой пад: строки проявляются по очереди при входе на экран */}
-      <div style={box(PAD_LEFT, PAD_TOP, PAD_KEY_W * 3, PAD_KEY_H * flow.pin.pad.length)}>
+      <div
+        style={box(
+          PAD_LEFT,
+          PAD_TOP,
+          PAD_KEY_W * 3,
+          PAD_KEY_H * flow.pin.pad.length,
+        )}
+      >
         {flow.pin.pad.map((row, r) => (
           <motion.div
             key={r}
@@ -906,16 +1204,26 @@ function PinScreen({ state }: { state: FlowState }) {
             animate={{ opacity: padVisible ? 1 : 0 }}
             transition={{
               duration: ms(PAD_ROW_IN_MS),
-              delay: padVisible ? ms(PAD_ROW_DELAY_MS + r * PAD_ROW_STAGGER_MS) : 0,
+              delay: padVisible
+                ? ms(PAD_ROW_DELAY_MS + r * PAD_ROW_STAGGER_MS)
+                : 0,
               ease: "easeOut",
             }}
           >
             {row.map((key, c) => (
-              <span key={c} className="flex items-center justify-center" style={{ width: u(PAD_KEY_W) }}>
+              <span
+                key={c}
+                className="flex items-center justify-center"
+                style={{ width: u(PAD_KEY_W) }}
+              >
                 {/* Ровный круг: ширина + aspect-ratio 1 + радиус 50%; вспышка внутри и обрезана им */}
                 <span
                   className="relative flex shrink-0 items-center justify-center overflow-hidden"
-                  style={{ width: u(PAD_CIRCLE), aspectRatio: "1", borderRadius: "50%" }}
+                  style={{
+                    width: u(PAD_CIRCLE),
+                    aspectRatio: "1",
+                    borderRadius: "50%",
+                  }}
                 >
                   {key !== null && state.press?.key === key && (
                     <motion.span
@@ -925,7 +1233,11 @@ function PinScreen({ state }: { state: FlowState }) {
                       style={{ borderRadius: "50%" }}
                       initial={{ opacity: 1 }}
                       animate={{ opacity: 0 }}
-                      transition={{ delay: ms(KEY_FLASH_MS), duration: ms(KEY_FLASH_OUT_MS), ease: "easeOut" }}
+                      transition={{
+                        delay: ms(KEY_FLASH_MS),
+                        duration: ms(KEY_FLASH_OUT_MS),
+                        ease: "easeOut",
+                      }}
                     />
                   )}
                   {key === "back" ? (
@@ -933,14 +1245,20 @@ function PinScreen({ state }: { state: FlowState }) {
                       className="relative block"
                       initial={false}
                       animate={{ opacity: stage === "success" ? 0 : 1 }}
-                      transition={{ duration: ms(BACKSPACE_OUT_MS), ease: "easeOut" }}
+                      transition={{
+                        duration: ms(BACKSPACE_OUT_MS),
+                        ease: "easeOut",
+                      }}
                     >
                       <Icon src={flow.icons.backspace} width={21} height={16} />
                     </motion.span>
                   ) : (
                     key !== null && (
                       // Строка = кеглю: у SF центр заглавных совпадает с центром строки — цифра в центре круга
-                      <span className="relative block font-semibold" style={type(33, 33)}>
+                      <span
+                        className="relative block font-semibold"
+                        style={type(33, 33)}
+                      >
                         {key}
                       </span>
                     )
@@ -952,7 +1270,10 @@ function PinScreen({ state }: { state: FlowState }) {
         ))}
       </div>
 
-      <span className="block rounded-full bg-flow-ink" style={box(120.5, 798.5, 134, 5)} />
+      <span
+        className="block rounded-full bg-flow-ink"
+        style={box(120.5, 798.5, 134, 5)}
+      />
     </>
   );
 }

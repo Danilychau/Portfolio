@@ -38,7 +38,12 @@ const SOLUTION_IMAGES = "/assets/images/cases/idpay-onboarding-solution";
  * экспорт @4x из Figma (1147px по ширине) — только видимая часть (карточка обрезает телефон).
  * height — высота видимой части, top — отступ от верха карточки.
  */
-const solutionShot = (name: string, alt: string, height: number, top: number) => ({
+const solutionShot = (
+  name: string,
+  alt: string,
+  height: number,
+  top: number,
+) => ({
   src: `${SOLUTION_IMAGES}/${name}@4x.png`,
   alt,
   width: 287,
@@ -53,7 +58,11 @@ const problemScreens: CaseCarouselSlide[] = [
   {
     image: phone("screen-3", "Экран «Давайте познакомимся!» с вводом ФИО"),
     // Неразрывный пробел в числе — перенос как в макете: «Здесь уходили / 1 687 человека»
-    caption: { text: "Здесь уходили 1\u00a0687 человека", width: 96, offset: 12 },
+    caption: {
+      text: "Здесь уходили 1\u00a0687 человека",
+      width: 96,
+      offset: 12,
+    },
   },
   { image: phone("screen-4", "Экран ввода даты рождения") },
   {
@@ -63,9 +72,24 @@ const problemScreens: CaseCarouselSlide[] = [
   },
   { image: phone("screen-6", "Экран «Придумайте код для входа»") },
   { image: phone("screen-7", "Экран «Повторите код»") },
-  { image: phone("screen-8", "Экран «Проверьте данные» с ФИО и паспортом от мобильного оператора") },
-  { image: phone("screen-9", "Экран «Все готово»: данные отправлены на проверку") },
-  { image: phone("screen-10", "Главный экран приложения со статусом идентификации") },
+  {
+    image: phone(
+      "screen-8",
+      "Экран «Проверьте данные» с ФИО и паспортом от мобильного оператора",
+    ),
+  },
+  {
+    image: phone(
+      "screen-9",
+      "Экран «Все готово»: данные отправлены на проверку",
+    ),
+  },
+  {
+    image: phone(
+      "screen-10",
+      "Главный экран приложения со статусом идентификации",
+    ),
+  },
 ];
 
 /** Страница кейса «idpay. Онбординг и идентификация» (Figma 7499:2999). */
@@ -104,11 +128,15 @@ export const idpayOnboarding: CaseContent = {
       metrics: [
         {
           value: "+12%",
-          caption: ["Конверсия в успешную идентификацию. Рост с 37% до 49% за 28 дней"],
+          caption: [
+            "Конверсия в успешную идентификацию. Рост с 37% до 49% за 28 дней",
+          ],
         },
         {
           value: "500+",
-          caption: ["граждан РФ из Армении\nв месяц идентифицируются\nпо номеру"],
+          caption: [
+            "граждан РФ из Армении\nв месяц идентифицируются\nпо номеру",
+          ],
         },
       ],
       steps: {
@@ -149,9 +177,17 @@ export const idpayOnboarding: CaseContent = {
       title: "Воронка потерь",
       columns: ["Причина", "Человек", "Доля от\u00a0потерь"],
       rows: [
-        { reason: "Ушли после успешной проверки", people: "1 687", share: "52%" },
+        {
+          reason: "Ушли после успешной проверки",
+          people: "1 687",
+          share: "52%",
+        },
         { reason: "Иностранцы без паспорта РФ", people: "662", share: "20%" },
-        { reason: "Не прошли сверку ФИО и даты рождения", people: "405", share: "12%" },
+        {
+          reason: "Не прошли сверку ФИО и даты рождения",
+          people: "405",
+          share: "12%",
+        },
         { reason: "Технический шум", people: "272", share: "8%" },
         { reason: "Отказались сами", people: "220", share: "7%" },
       ],
@@ -192,7 +228,13 @@ export const idpayOnboarding: CaseContent = {
       title: "Вывод",
       text: "Во всех пяти приложениях идентификация не стоит на входе, а открывает действие, ради которого человек пришёл.",
       // Figma 7499:3026: узлы icon1–icon5 (7499:3027 … 7499:3040), SVG из public/icons/competitors
-      apps: [CompetitorIcon1, CompetitorIcon2, CompetitorIcon3, CompetitorIcon4, CompetitorIcon5],
+      apps: [
+        CompetitorIcon1,
+        CompetitorIcon2,
+        CompetitorIcon3,
+        CompetitorIcon4,
+        CompetitorIcon5,
+      ],
     },
     interviews: {
       title: "Пользовательские интервью",
@@ -234,10 +276,23 @@ export const idpayOnboarding: CaseContent = {
         title: "Этап 1. Регистрация",
         text: "Вход по номеру и SMS. Паспорт и подтверждение ФИО на старте убрали.",
         shots: [
-          // Figma 7499:3254
-          solutionShot("step1-phone", "Экран «Введите номер телефона» с цифровой клавиатурой", 456, 32),
+          // Figma 7499:3254 — на месте картинки флоу регистрации из превью кейса на главной
+          {
+            ...solutionShot(
+              "step1-phone",
+              "Регистрация: ввод номера телефона, затем кода из SMS",
+              456,
+              32,
+            ),
+            live: "onboarding-flow",
+          },
           // Figma 7499:3256
-          solutionShot("step1-passcode", "Экран «Установите код доступа»", 456, 32),
+          solutionShot(
+            "step1-passcode",
+            "Экран «Установите код доступа»",
+            456,
+            32,
+          ),
         ],
       },
       // Figma 7499:3257
@@ -267,14 +322,24 @@ export const idpayOnboarding: CaseContent = {
             32,
           ),
           // Figma 7499:3274
-          solutionShot("step3-confirm", "Экран «Это ваши данные?» с ФИО и паспортом от оператора связи", 456, 32),
+          solutionShot(
+            "step3-confirm",
+            "Экран «Это ваши данные?» с ФИО и паспортом от оператора связи",
+            456,
+            32,
+          ),
         ],
         // Figma 7499:3275
         note: {
           // Неразрывные пробелы — переносы как в макете: «…в Армении / и регистрируются…», «…по номеру / им не…»
           text: "Из исследования выяснилось: многие граждане РФ живут в Армении и регистрируются с армянским номером, поэтому идентификация по номеру им не предлагалась. Для них сделали отдельный флоу с вводом российского номера. Сегодня так проходят 500+ человек в месяц.",
           // Figma 7499:3279
-          shot: solutionShot("step3-ru-number", "Экран «Введите номер телефона» с российским номером для идентификации", 456, 32),
+          shot: solutionShot(
+            "step3-ru-number",
+            "Экран «Введите номер телефона» с российским номером для идентификации",
+            456,
+            32,
+          ),
           caption: "Регистрация по номеру РА, но гражданин РФ",
         },
       },
