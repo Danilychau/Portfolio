@@ -123,9 +123,10 @@ export interface CaseStudy {
    * Живая анимация вместо одного из экранов. "onboarding-flow" (первый экран) —
    * флоу регистрации idpay (src/components/OnboardingFlowAnimation.tsx),
    * "app-launch" (первый) — запуск idpay из главного экрана iOS (src/components/AppLaunchAnimation.tsx),
-   * "premium-scroll" (второй) — прокрутка страницы МТС Premium (src/components/PremiumScrollAnimation.tsx).
+   * "premium-scroll" (второй) — прокрутка страницы МТС Premium (src/components/PremiumScrollAnimation.tsx),
+   * "phone-scroll" (первый) — листинг «Канта» прокручивается вместе со страницей (src/components/PhoneScroll.tsx).
    */
-  liveScreen?: "onboarding-flow" | "app-launch" | "premium-scroll";
+  liveScreen?: "onboarding-flow" | "app-launch" | "premium-scroll" | "phone-scroll";
 }
 
 /**

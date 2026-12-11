@@ -114,6 +114,8 @@ export const cases: CaseStudy[] = [
     tags: ["E-commerce", "Каталог", "A/B-тест"],
     screens: screens("kant-listing", "Экраны листинга Кант"),
     screensGap: 20,
+    // Первый экран — листинг прокручивается вместе со страницей (Figma 2508:33139).
+    liveScreen: "phone-scroll",
   },
   // Figma 7475:4527
   {
@@ -127,25 +129,6 @@ export const cases: CaseStudy[] = [
       "Спроектировал сервис с нуля: одна кнопка на главном экране для момента срыва, оценка силы желания и отслеживание прогресса по дням.",
     tags: ["Mobile", "Health", "Личный"],
     screens: screens("impulse", "Экраны приложения Impulse"),
-    screensGap: 20,
-  },
-  // Figma 7475:4553 — метрики нет
-  {
-    slug: "smart-office",
-    company: "Умный офис",
-    role: "Product Designer",
-    date: { year: 2024, month: 2 },
-    // Логотип из слоёв макета (7475:4561): подложка 40×40 с обводкой внутрь + растровый значок 22×22 на (10, 10).
-    logo: {
-      src: "/images/logos/smart-office-bg.svg",
-      alt: "Логотип «Умного офиса»",
-      icon: { base: "/assets/icons/smart-office-building", x: 10, y: 10, size: 22 },
-    },
-    description:
-      "Спроектировал сервис для сотрудников компании: бронирование рабочих мест и переговорок, запись на активности.",
-    tags: ["Mobile", "B2B", "Личный"],
-    screens: screens("smart-office", "Экраны приложения «Умный офис»"),
-    // В макете 32px, по решению — 20px, как у остальных кейсов.
     screensGap: 20,
   },
 ];

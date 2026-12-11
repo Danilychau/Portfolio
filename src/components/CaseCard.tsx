@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { AppLaunchAnimation } from "@/components/AppLaunchAnimation";
 import { OnboardingFlowAnimation } from "@/components/OnboardingFlowAnimation";
+import { PhoneScroll } from "@/components/PhoneScroll";
 import { PremiumScrollAnimation } from "@/components/PremiumScrollAnimation";
 import { RichText } from "@/components/RichText";
 import type { CaseDate, CaseLogo, CaseScreens, CaseStudy, RichText as RichTextValue } from "@/data/types";
@@ -33,6 +34,7 @@ const liveScreenIndex: Record<NonNullable<CaseStudy["liveScreen"]>, number> = {
   "onboarding-flow": 0,
   "app-launch": 0,
   "premium-scroll": 1,
+  "phone-scroll": 0,
 };
 
 const screensGapClass: Record<NonNullable<CaseCardProps["screensGap"]>, string> = {
@@ -102,6 +104,9 @@ export function CaseCard({
               ) : live === "premium-scroll" ? (
                 // Прокрутка страницы МТС Premium внутри мокапа, в тех же 175:362.
                 <PremiumScrollAnimation alt={image.alt} />
+              ) : live === "phone-scroll" ? (
+                // Листинг «Канта» прокручивается вместе со страницей, в тех же 175:362.
+                <PhoneScroll alt={image.alt} />
               ) : (
                 /*
                   Оригинал заливки из Figma в 4K (1985×4096) — браузер только уменьшает его.
