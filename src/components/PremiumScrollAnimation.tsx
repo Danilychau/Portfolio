@@ -4,7 +4,7 @@ import { useEffect, useRef, type CSSProperties } from "react";
 
 import { premiumScroll } from "@/data/premium-scroll";
 
-const { mockup, screen, page, images, scroll, barBlur } = premiumScroll;
+const { mockup, screen, page, header, images, scroll, barBlur } = premiumScroll;
 
 /** Длина в пикселях мокапа → CSS: --u = ширина телефона / ширина мокапа. */
 const u = (px: number) => `calc(var(--u) * ${px})`;
@@ -13,6 +13,17 @@ const PT = screen.width / page.width;
 
 /** Сдвиг контента на `y` pt — в процентах его собственной высоты, без привязки к ширине карточки. */
 const shift = (y: number) => `translateY(${(-(y / page.contentHeight) * 100).toFixed(4)}%)`;
+
+/** Прокрутка, pt, с которой hero-кнопка целиком спрятана под шапкой. */
+const HEADER_AT = header.heroButtonBottom - header.height;
+
+/** Текущая прокрутка контента, pt — из его transform в эту секунду анимации. */
+function scrolledPt(content: HTMLElement) {
+  const height = content.offsetHeight;
+  if (!height) return scroll.start;
+  const { m42 } = new DOMMatrixReadOnly(getComputedStyle(content).transform);
+  return (-m42 / height) * page.contentHeight;
+}
 
 /** Ключевые кадры из сценария: позиции и паузы → offset 0…1, easing на каждом переходе. */
 function buildTimeline() {
@@ -64,19 +75,23 @@ const barMaterial: CSSProperties = {
  * Второй телефон кейса «МТС Музыка. Вместе с Premium»: страница МТС Premium сама
  * прокручивается с остановками на блоках, по кругу ~9,5 с. Слои снизу вверх: контент
  * (двигается только transform) → подложка статус-бара → таб-бар с мини-плеером →
- * рамка телефона с Dynamic Island и 9:41. Анимация идёт, пока телефон на экране;
+ * рамка телефона с Dynamic Island и 9:41. Когда hero-кнопка уходит под верх экрана,
+ * появляется компактная шапка «МТС Premium · Подключить» (Figma 2495:19452) — её
+ * видимость считается от текущего сдвига контента, поэтому она всегда в такт скроллу. Анимация идёт, пока телефон на экране;
  * при prefers-reduced-motion стоит первый кадр — как мокап в Figma 2491:19444.
  */
 export function PremiumScrollAnimation({ alt }: { alt: string }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLImageElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
     const root = rootRef.current;
     const content = contentRef.current;
     const bar = barRef.current;
-    if (!root || !content || !bar) return;
+    const headerEl = headerRef.current;
+    if (!root || !content || !bar || !headerEl) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const { total, frames, bar: barFrames } = buildTimeline();
@@ -84,12 +99,22 @@ export function PremiumScrollAnimation({ alt }: { alt: string }) {
     const animations = [content.animate(frames, timing), bar.animate(barFrames, timing)];
     animations.forEach((animation) => animation.pause());
 
+    // Шапка: каждый кадр сверяется со сдвигом контента, атрибут меняется только на пороге.
+    let frame = 0;
+    const syncHeader = () => {
+      headerEl.toggleAttribute("data-visible", scrolledPt(content) >= HEADER_AT);
+      frame = requestAnimationFrame(syncHeader);
+    };
+
     const observer = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
       animations.forEach((animation) => (entry.isIntersecting ? animation.play() : animation.pause()));
+      if (entry.isIntersecting) frame = requestAnimationFrame(syncHeader);
     });
     observer.observe(root);
 
     return () => {
+      cancelAnimationFrame(frame);
       observer.disconnect();
       animations.forEach((animation) => animation.cancel());
     };
@@ -121,6 +146,20 @@ export function PremiumScrollAnimation({ alt }: { alt: string }) {
             ref={barRef}
             className="absolute inset-x-0 top-0 bg-premium-bar opacity-0"
             style={{ ...barMaterial, height: u(page.statusBar * PT) }}
+          />
+
+          {/* Компактная шапка: над контентом и подложкой статус-бара, под рамкой с 9:41. */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- заранее уменьшенные файлы, без оптимизатора */}
+          <img
+            ref={headerRef}
+            src={images.header.src}
+            srcSet={images.header.srcSet}
+            sizes={images.header.sizes}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="premium-header absolute top-0 left-0 w-full max-w-none"
+            style={{ "--premium-header-shift": u(-8 * PT) } as CSSProperties}
           />
 
           {/* Таб-бар с мини-плеером: размытая подложка, сверху иконки и текст (на чёрном → screen). */}

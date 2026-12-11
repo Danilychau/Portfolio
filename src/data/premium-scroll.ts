@@ -6,7 +6,8 @@
  * Файлы в /images/cases/mts-music-premium-scroll/, у каждого — ширины под экран ×1…×8 и native:
  * - frame: мокап с вырезанным дисплеем; Dynamic Island и глифы статус-бара 9:41 остались в нём;
  * - content: экран без таб-бара (0…1713 pt) — то, что прокручивается;
- * - tabbar: «Tab Bar + Mini Player» (145 pt) на чёрном, кладётся поверх с mix-blend: screen.
+ * - tabbar: «Tab Bar + Mini Player» (145 pt) на чёрном, кладётся поверх с mix-blend: screen;
+ * - header: компактная шапка «Header 2.0» (Figma 2495:19452, 375×104 pt вместе с зоной статус-бара).
  */
 
 const DIR = "/images/cases/mts-music-premium-scroll";
@@ -29,6 +30,12 @@ export const premiumScroll = {
   screen,
   /** Экран iOS, pt: ширина, высота прокручиваемой части, статус-бар и таб-бар. */
   page: { width: 375, contentHeight: 1713, statusBar: 54, tabBar: 145 },
+  /**
+   * Компактная шапка: высота от верха экрана, pt. Видна, пока нижний край кнопки
+   * «Подключить бесплатно» в hero (99 + 228 + 8 + 44 = 379 pt) спрятан под шапкой:
+   * кнопка в hero и кнопка в шапке не видны одновременно.
+   */
+  header: { height: 104, heroButtonBottom: 379 },
   /** Background blur таб-бара в Figma — Blur 40, в CSS это blur(20pt). */
   barBlur: 20,
   images: {
@@ -46,6 +53,11 @@ export const premiumScroll = {
     tabBar: {
       src: `${DIR}/tabbar-native.webp`,
       srcSet: srcSet("tabbar", SCREEN_WIDTHS, 1500),
+      sizes: "(min-width: 768px) 160px, 46vw",
+    },
+    header: {
+      src: `${DIR}/header-native.webp`,
+      srcSet: srcSet("header", SCREEN_WIDTHS, 1500),
       sizes: "(min-width: 768px) 160px, 46vw",
     },
   },
