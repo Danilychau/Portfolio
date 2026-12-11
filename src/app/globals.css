@@ -845,6 +845,57 @@ body {
 }
 
 /*
+ * Итоговый вывод «Исследования» (src/components/ResearchSummary.tsx): маркер «пишет» текст.
+ * Каждая строка мазка открывается слева направо через clip-path (форма мазка — маска,
+ * она не меняется), текст той же строки — тем же движением на --text-delay позже,
+ * строки — каскадом через --line-stagger. Длительность и кривая — как у слов описания
+ * в интро главной (src/lib/home-intro.ts: 750ms, EASE_MAIN).
+ * --reveal-bleed — запас клипа вокруг строки: мазок выходит за текст вверх, вниз и вбок.
+ */
+.summary-reveal {
+  --marker-duration: 750ms;
+  --text-delay: 100ms;
+  --line-stagger: 180ms;
+  --marker-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --reveal-bleed: 24px;
+  --reveal-hidden: inset(
+    calc(-1 * var(--reveal-bleed)) calc(100% + var(--reveal-bleed)) calc(-1 * var(--reveal-bleed))
+      calc(-1 * var(--reveal-bleed))
+  );
+  --reveal-shown: inset(calc(-1 * var(--reveal-bleed)));
+}
+
+.summary-reveal[data-state="idle"] :is(.summary-marker-line, .summary-text-line) {
+  clip-path: var(--reveal-hidden);
+}
+
+.summary-reveal[data-state="playing"] :is(.summary-marker-line, .summary-text-line) {
+  animation: summary-reveal var(--marker-duration) var(--marker-ease) both;
+  animation-delay: calc(var(--line, 0) * var(--line-stagger));
+  will-change: clip-path;
+}
+
+.summary-reveal[data-state="playing"] .summary-text-line {
+  animation-delay: calc(var(--line, 0) * var(--line-stagger) + var(--text-delay));
+}
+
+@keyframes summary-reveal {
+  from {
+    clip-path: var(--reveal-hidden);
+  }
+  to {
+    clip-path: var(--reveal-shown);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .summary-reveal :is(.summary-marker-line, .summary-text-line) {
+    clip-path: none !important;
+    animation: none !important;
+  }
+}
+
+/*
  * Интро главной (src/lib/home-intro.ts): до старта анимаций части скрыты классом
  * pre-anim на <html>, его ставит инлайн-скрипт в <head>. У описания прячутся
  * не абзацы, а слова — они проявляются по одному.

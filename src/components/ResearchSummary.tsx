@@ -1,8 +1,15 @@
+"use client";
+
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+
 /**
- * Варианты со слоем мазков: текст, поля блока и сами мазки
- * (цвет, маска и выход за края строки).
+ * Варианты: поля блока и мазки маркера (цвет, маска или фон, выход за края строки).
  */
-const layered = {
+const variants = {
+  accent: {
+    block: "pt-summary-top pb-summary-bottom text-body-medium",
+    marker: "-mx-marker-x px-marker-x pt-marker-top pb-marker-bottom [background:var(--research-marker)]",
+  },
   violet: {
     block: "py-summary-violet-y text-body-medium",
     marker:
@@ -15,45 +22,140 @@ const layered = {
   },
 };
 
+/** Какая доля блока должна быть в кадре для старта и насколько поднят нижний край зоны. */
+const THRESHOLD = 0.45;
+const ROOT_MARGIN = "0px 0px -8% 0px";
+
 /**
- * Итоговый вывод «Исследования»: белый текст 14/20 на мазках маркера.
- * Мазки — фон inline-текста с box-decoration-break: clone: на каждой строке
- * свои, по её длине, с выходом за края текста (поле + такой же отрицательный
- * отступ, чтобы сам текст остался на месте).
- * accent — idpay (Figma 7499:3069) и idpay. Пополнение (Figma 7530:4793):
- * два мазка #765CFF, 9px влево.
+ * Пока строки не измерены (без JS, prefers-reduced-motion), разметка как в макете:
+ * финальный вид, переносы делает браузер. Потом построчно:
+ * idle — маркер и текст скрыты, ждём попадания в кадр; playing — анимация; done — финал.
+ */
+type RevealState = "idle" | "playing" | "done";
+
+/** Строки, на которые браузер разбил текст: группируем слова по их вертикали. */
+function measureLines(node: Text): string[] {
+  const text = node.data;
+  const range = document.createRange();
+  const lines: string[][] = [];
+  let lastTop = Number.NaN;
+  let offset = 0;
+
+  for (const word of text.split(" ")) {
+    if (word) {
+      range.setStart(node, offset);
+      range.setEnd(node, offset + word.length);
+      const top = range.getClientRects()[0]?.top ?? lastTop;
+      if (!(Math.abs(top - lastTop) < 2)) lines.push([]);
+      lines[lines.length - 1].push(word);
+      lastTop = top;
+    }
+    offset += word.length + 1;
+  }
+  return lines.map((words) => words.join(" "));
+}
+
+/**
+ * Итоговый вывод «Исследования»: белый текст на мазках маркера, по мазку на строку.
+ * accent — idpay (Figma 7499:3069) и idpay. Пополнение (Figma 7530:4793): два мазка #765CFF.
  * violet — МТС Музыка (Figma 7525:4433): плоский и наклонный мазки #8F52D4.
  * kant — Кант (Figma 7572:3706): то же, #F95721, текст Regular.
+ *
+ * Мазки соседних строк перекрываются, поэтому они — отдельный слой с прозрачной копией
+ * текста, а белый текст лежит поверх в той же ячейке грида (relative — выше слоя с маской).
+ *
+ * Появление (один раз, когда блок въехал в кадр): каждая строка маркера «прокрашивается»
+ * слева направо, текст открывается тем же движением чуть позже, строки идут каскадом.
+ * Тайминги — CSS-переменные в .summary-reveal (globals.css). Без JS и при
+ * prefers-reduced-motion блок сразу в финальном виде.
  */
-export function ResearchSummary({
-  text,
-  variant = "accent",
-}: {
-  text: string;
-  variant?: "accent" | keyof typeof layered;
-}) {
-  if (variant !== "accent") {
-    const { block, marker } = layered[variant];
+export function ResearchSummary({ text, variant = "accent" }: { text: string; variant?: keyof typeof variants }) {
+  const { block, marker } = variants[variant];
+  const rootRef = useRef<HTMLDivElement>(null);
+  const measureRef = useRef<HTMLParagraphElement>(null);
+  const [lines, setLines] = useState<string[] | null>(null);
+  const [state, setState] = useState<RevealState>("idle");
 
-    // Мазки соседних строк перекрываются, а браузер рисует фон и текст построчно —
-    // мазок второй строки лёг бы на низ букв первой. Поэтому мазки — отдельный слой
-    // с прозрачной копией текста (переносится так же), а текст лежит поверх в той же
-    // ячейке; relative — чтобы он был выше слоя с маской (маска создаёт контекст наложения).
-    return (
-      <div className={`grid text-on-dark ${block}`}>
-        <p aria-hidden="true" className="col-start-1 row-start-1 text-transparent select-none">
-          <span className={`box-decoration-clone ${marker}`}>{text}</span>
-        </p>
-        <p className="relative col-start-1 row-start-1">{text}</p>
-      </div>
+  // Разбиение на строки: при подключении (ResizeObserver срабатывает сразу, до отрисовки)
+  // и заново при каждом изменении ширины.
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    const node = measureRef.current?.firstChild;
+    if (!root || !(node instanceof Text)) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let width = -1;
+    const resize = new ResizeObserver(() => {
+      if (root.offsetWidth === width) return;
+      width = root.offsetWidth;
+      setLines((prev) => {
+        const next = measureLines(node);
+        return prev && prev.join("\n") === next.join("\n") ? prev : next;
+      });
+    });
+    resize.observe(root);
+    return () => resize.disconnect();
+  }, [text]);
+
+  // Старт один раз, когда блок заметно в кадре.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || lines === null || state !== "idle") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        setState("playing");
+      },
+      { threshold: THRESHOLD, rootMargin: ROOT_MARGIN },
     );
-  }
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, [lines, state]);
+
+  const split = lines !== null;
+  const lineStyle = (index: number) => ({ "--line": index }) as CSSProperties;
 
   return (
-    <p className="pt-summary-top pb-summary-bottom text-body-medium text-on-dark">
-      <span className="-mx-marker-x box-decoration-clone px-marker-x pt-marker-top pb-marker-bottom [background:var(--research-marker)]">
+    <div
+      ref={rootRef}
+      data-state={state}
+      className={`summary-reveal grid grid-cols-1 text-on-dark ${block}`}
+      onAnimationEnd={(event) => {
+        if (event.target instanceof HTMLElement && event.target.dataset.last !== undefined) setState("done");
+      }}
+    >
+      {/* Невидимая копия с естественными переносами: по ней меряются строки, она же держит высоту. */}
+      <p ref={measureRef} aria-hidden="true" className="invisible col-start-1 row-start-1">
         {text}
-      </span>
-    </p>
+      </p>
+
+      <p aria-hidden="true" className="col-start-1 row-start-1 text-transparent select-none">
+        {split ? (
+          lines.map((line, index) => (
+            <span key={index} className="summary-marker-line block w-fit whitespace-nowrap" style={lineStyle(index)}>
+              <span className={marker}>{line}</span>
+            </span>
+          ))
+        ) : (
+          <span className={`box-decoration-clone ${marker}`}>{text}</span>
+        )}
+      </p>
+
+      <p className="relative col-start-1 row-start-1">
+        {split
+          ? lines.map((line, index) => (
+              <span
+                key={index}
+                className="summary-text-line block w-fit whitespace-nowrap"
+                style={lineStyle(index)}
+                data-last={index === lines.length - 1 ? "" : undefined}
+              >
+                {line}
+              </span>
+            ))
+          : text}
+      </p>
+    </div>
   );
 }
