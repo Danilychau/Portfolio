@@ -286,13 +286,16 @@ export const idpayOnboarding: CaseContent = {
             ),
             live: "onboarding-flow",
           },
-          // Figma 7499:3256
-          solutionShot(
-            "step1-passcode",
-            "Экран «Установите код доступа»",
-            456,
-            32,
-          ),
+          // Figma 7499:3256 — на месте картинки установка кода доступа из того же флоу
+          {
+            ...solutionShot(
+              "step1-passcode",
+              "Установка кода доступа: ввод, повтор и подтверждение",
+              456,
+              32,
+            ),
+            live: "onboarding-passcode",
+          },
         ],
       },
       // Figma 7499:3257

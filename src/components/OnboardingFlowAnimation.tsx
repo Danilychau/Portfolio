@@ -49,8 +49,31 @@ const PUSH_DIM = 0.12;
 const SMS_PUSH_AT_MS = 2900;
 const KEYBOARD_SWAP_MS = 200;
 /** Код из SMS: цифра появляется с fade и подъёмом на 4pt. */
-const SMS_TYPE_START_MS = 3500;
-const SMS_TYPE_STEP_MS = 250;
+/**
+ * Экран «SMS-код», мс — крутить здесь. Отсчёт от момента, когда экран SMS доехал
+ * (SMS_PUSH_AT_MS + PUSH_MS): ячейки пустые, курсор мигает в первой, плашки
+ * автозаполнения нет → пауза → пуш с кодом выезжает сверху, за ним появляется
+ * плашка «SMS 7212» → пауза → цифры по одной → пауза → пуш уезжает вверх →
+ * переход на следующий экран. Всё, что дальше, сдвигается вместе с этой цепочкой.
+ */
+const SMS_TIMING = {
+  /** Экран стоит пустым до пуша */
+  delayBeforePush: 500,
+  /** Пуш выезжает: slide-down + fade-in, ease-out */
+  pushIn: 350,
+  /** Плашка «SMS 7212» в клавиатуре — через столько после начала пуша */
+  suggestionDelay: 150,
+  /** Пауза после того, как пуш выехал, до первой цифры */
+  delayPushToTyping: 1000,
+  /** Между цифрами кода */
+  digitInterval: 180,
+  /** После последней цифры до того, как пуш начнёт уезжать */
+  delayAfterLastDigit: 300,
+  /** Пуш уезжает: slide-up + fade-out */
+  pushOut: 300,
+  /** После того как пуш уехал — переход на следующий экран */
+  delayPushOutToNextScreen: 0,
+} as const;
 const SMS_DIGIT_IN_MS = 150;
 const SMS_DIGIT_RISE = "16.667%"; // 4pt от высоты строки 24pt
 const SMS_CELL_COLOR_MS = 150;
@@ -61,43 +84,58 @@ const BANNER_H = 66;
 const BANNER_RADIUS = 23;
 /** Текст в макете на 0.6pt ниже центра плашки (базовые линии 82.5 и 102.4pt): margin-top = 2 × 0.6 */
 const BANNER_TEXT_SHIFT = 1.2;
-/** Пуш о СМС с кодом: выезжает сверху, когда экран SMS въехал, и уезжает после последней цифры. */
-const BANNER_IN_AT_MS = 3300;
-const BANNER_IN_MS = 400;
-const BANNER_OUT_DELAY_MS = 150; // после последней цифры кода
-const BANNER_OUT_MS = 300;
+/** Цепочка экрана SMS в абсолютном времени цикла (считается из SMS_TIMING). */
+const SMS_SCREEN_READY_MS = SMS_PUSH_AT_MS + PUSH_MS;
+const BANNER_IN_AT_MS = SMS_SCREEN_READY_MS + SMS_TIMING.delayBeforePush;
+const BANNER_IN_MS = SMS_TIMING.pushIn;
+const SMS_SUGGESTION_AT_MS = BANNER_IN_AT_MS + SMS_TIMING.suggestionDelay;
+const SMS_TYPE_START_MS =
+  BANNER_IN_AT_MS + SMS_TIMING.pushIn + SMS_TIMING.delayPushToTyping;
+const SMS_TYPE_STEP_MS = SMS_TIMING.digitInterval;
+const SMS_LAST_DIGIT_AT_MS =
+  SMS_TYPE_START_MS + (flow.sms.code.length - 1) * SMS_TYPE_STEP_MS;
+const BANNER_OUT_AT_MS = SMS_LAST_DIGIT_AT_MS + SMS_TIMING.delayAfterLastDigit;
+const BANNER_OUT_MS = SMS_TIMING.pushOut;
 /** Таймер «00:32» тикает раз в секунду. */
 const TIMER_TICK_MS = 1000;
 
 /** Переход на «Установите код доступа»: клавиатура уезжает, пад проявляется по строкам. */
-const PIN_PUSH_AT_MS = 5100;
+const PIN_PUSH_AT_MS =
+  BANNER_OUT_AT_MS + SMS_TIMING.pushOut + SMS_TIMING.delayPushOutToNextScreen;
 const KEYBOARD_HIDE_MS = 250;
 const PAD_ROW_DELAY_MS = 100;
 const PAD_ROW_STAGGER_MS = 40;
 const PAD_ROW_IN_MS = 200;
 /** Точки кода заполняются по одной; клавиша на паде вспыхивает. */
-const PIN_START_MS = 5600;
+const PIN_START_MS = PIN_PUSH_AT_MS + 500;
 const PIN_STEP_MS = 280;
 const DOT_COLOR_MS = 120;
 const KEY_FLASH_MS = 120;
 const KEY_FLASH_OUT_MS = 120;
 /** «Повторите код»: заголовок crossfade, верхний ряд поднимается, второй заполняется. */
-const REPEAT_AT_MS = 7100;
-const REPEAT_START_MS = 7300;
+const REPEAT_AT_MS = PIN_PUSH_AT_MS + 2000;
+const REPEAT_START_MS = PIN_PUSH_AT_MS + 2200;
 const TITLE_FADE_MS = 200;
 const DOTS_SHIFT_MS = 250;
 /** Успех: точки по очереди зеленеют с «пульсом», «стереть» исчезает. */
-const SUCCESS_AT_MS = 8600;
+const SUCCESS_AT_MS = PIN_PUSH_AT_MS + 3500;
 const SUCCESS_STAGGER_MS = 50;
 const SUCCESS_POP_MS = 250;
 const SUCCESS_POP_SCALE = 1.25;
 const BACKSPACE_OUT_MS = 200;
 /** Конец цикла: экран уходит в белый, под белым всё сбрасывается, экран 1 проявляется. */
-const FADE_OUT_AT_MS = 11000;
+const FADE_OUT_AT_MS = PIN_PUSH_AT_MS + 5900;
 const FADE_OUT_MS = 600;
 const FADE_IN_MS = 400;
-/** Короткий вариант (shortFlow): вместо перехода на код доступа экран SMS уходит в белый. */
+/** Вариант part="registration": вместо перехода на код доступа экран SMS уходит в белый. */
 const SHORT_FADE_OUT_AT_MS = PIN_PUSH_AT_MS;
+/**
+ * Вариант part="passcode": цикл начинается сразу на «Установите код доступа» и идёт
+ * по тем же таймингам полного флоу, сдвинутым так, что первая точка кода
+ * заполняется через PASSCODE_START_MS после начала цикла.
+ */
+const PASSCODE_START_MS = 800;
+const PASSCODE_SHIFT_MS = PIN_START_MS - PASSCODE_START_MS;
 /** Скачок времени за кадр не больше этого (вкладка в фоне, подлагивание). */
 const MAX_FRAME_MS = 100;
 /** Какая доля телефона должна быть видна, чтобы анимация шла. */
@@ -168,6 +206,8 @@ interface FlowState {
   press: { key: string; n: number } | null;
   /** Баннер СМС на экране */
   banner: boolean;
+  /** Плашка автозаполнения «SMS 7212» над клавиатурой */
+  smsSuggestion: boolean;
   whiteout: boolean;
 }
 
@@ -191,6 +231,7 @@ const INITIAL: FlowState = {
   pin2: 0,
   press: null,
   banner: false,
+  smsSuggestion: false,
   whiteout: false,
 };
 
@@ -200,29 +241,50 @@ const FINAL: FlowState = {
   screen: 2,
   phoneDigits: PHONE_LENGTH,
   smsDigits: flow.sms.code.length,
+  smsSuggestion: true,
   pinStage: "success",
   pin1: CODE_LENGTH,
   pin2: CODE_LENGTH,
 };
 
-/** Короткий вариант при prefers-reduced-motion: экран SMS с введённым кодом. */
+/** Вариант «код доступа»: начало цикла — экран кода, клавиатура уже спрятана. */
+const INITIAL_PASSCODE: FlowState = {
+  ...INITIAL,
+  screen: 2,
+  phoneDigits: PHONE_LENGTH,
+  smsDigits: flow.sms.code.length,
+};
+
+/** Вариант «регистрация» при prefers-reduced-motion: экран SMS с введённым кодом. */
 const FINAL_SHORT: FlowState = {
   ...INITIAL,
   screen: 1,
   phoneDigits: PHONE_LENGTH,
   smsDigits: flow.sms.code.length,
+  smsSuggestion: true,
 };
 
+/**
+ * Какую часть флоу играет телефон: full — весь онбординг (превью на главной),
+ * registration — номер и SMS, passcode — только установка кода доступа.
+ */
+export type OnboardingFlowPart = "full" | "registration" | "passcode";
+
 interface Timeline {
+  start: FlowState;
   events: FlowEvent[];
   loopMs: number;
 }
 
-/** short — флоу обрезан перед экраном «Установите код доступа»: номер, SMS и снова номер. */
-function buildTimeline(short: boolean): Timeline {
+function buildTimeline(part: OnboardingFlowPart): Timeline {
   const events: FlowEvent[] = [];
-  const add = (at: number, apply: FlowEvent["apply"]) =>
-    events.push({ at, apply });
+  const passcode = part === "passcode";
+  const shift = passcode ? PASSCODE_SHIFT_MS : 0;
+  const start = passcode ? INITIAL_PASSCODE : INITIAL;
+  // В варианте passcode всё до экрана кода срезается, остальное сдвигается к началу цикла.
+  const add = (at: number, apply: FlowEvent["apply"]) => {
+    if (at - shift >= 0) events.push({ at: at - shift, apply });
+  };
   const press = (state: FlowState, digit: number) => ({
     key: flow.pin.code[digit],
     n: (state.press?.n ?? 0) + 1,
@@ -253,17 +315,17 @@ function buildTimeline(short: boolean): Timeline {
     }));
   }
   add(BANNER_IN_AT_MS, (s) => ({ ...s, banner: true }));
-  const lastSmsDigitAt =
-    SMS_TYPE_START_MS + (flow.sms.code.length - 1) * SMS_TYPE_STEP_MS;
-  add(lastSmsDigitAt + BANNER_OUT_DELAY_MS, (s) => ({ ...s, banner: false }));
+  add(SMS_SUGGESTION_AT_MS, (s) => ({ ...s, smsSuggestion: true }));
+  add(BANNER_OUT_AT_MS, (s) => ({ ...s, banner: false }));
 
-  const fadeOutAt = short ? SHORT_FADE_OUT_AT_MS : FADE_OUT_AT_MS;
+  const fadeOutAt =
+    part === "registration" ? SHORT_FADE_OUT_AT_MS : FADE_OUT_AT_MS;
   add(fadeOutAt, (s) => ({ ...s, whiteout: true }));
   // Под белым: новое дерево в начальном состоянии, белый сразу начинает уходить (FADE_IN_MS).
-  add(fadeOutAt + FADE_OUT_MS, (s) => ({ ...INITIAL, cycle: s.cycle + 1 }));
-  const loopMs = fadeOutAt + FADE_OUT_MS + FADE_IN_MS;
+  add(fadeOutAt + FADE_OUT_MS, (s) => ({ ...start, cycle: s.cycle + 1 }));
+  const loopMs = fadeOutAt + FADE_OUT_MS + FADE_IN_MS - shift;
 
-  if (!short) {
+  if (part !== "registration") {
     add(PIN_PUSH_AT_MS, (s) => ({ ...s, screen: 2 }));
     for (let i = 0; i < CODE_LENGTH; i++) {
       add(PIN_START_MS + i * PIN_STEP_MS, (s) => ({
@@ -285,20 +347,31 @@ function buildTimeline(short: boolean): Timeline {
 
   // События после конца цикла (тики таймера) не нужны.
   return {
+    start,
     events: events.filter((e) => e.at < loopMs).sort((a, b) => a.at - b.at),
     loopMs,
   };
 }
 
-const TIMELINE_FULL = buildTimeline(false);
-const TIMELINE_SHORT = buildTimeline(true);
+const TIMELINES: Record<OnboardingFlowPart, Timeline> = {
+  full: buildTimeline("full"),
+  registration: buildTimeline("registration"),
+  passcode: buildTimeline("passcode"),
+};
+
+/** prefers-reduced-motion: последний кадр каждого варианта. */
+const FINALS: Record<OnboardingFlowPart, FlowState> = {
+  full: FINAL,
+  registration: FINAL_SHORT,
+  passcode: FINAL,
+};
 
 /** Часы цикла: идут, только пока running; события таймлайна применяются пачкой за кадр. */
 function useFlowTimeline(
   running: boolean,
-  { events: TIMELINE, loopMs: LOOP_MS }: Timeline,
+  { start, events: TIMELINE, loopMs: LOOP_MS }: Timeline,
 ) {
-  const [state, setState] = useState<FlowState>(INITIAL);
+  const [state, setState] = useState<FlowState>(start);
   const clock = useRef({ t: 0, next: 0 });
 
   useEffect(() => {
@@ -342,26 +415,24 @@ function useFlowTimeline(
  * SVG, системная клавиатура — статичная картинка. Рамка, статус-бар и Dynamic
  * Island не двигаются. Анимация идёт, только пока телефон виден; при
  * prefers-reduced-motion показан последний экран без движения.
- * shortFlow — флоу заканчивается на экране SMS (без «Установите код доступа»):
+ * part="registration" — флоу заканчивается на экране SMS (без «Установите код доступа»):
  * после кода экран уходит в белый там, где был бы переход дальше, и цикл начинается заново.
+ * part="passcode" — только экран кода доступа: ввод, повтор, успех, белый и снова.
  * Заполняет родителя (absolute inset-0): размеры задаёт обёртка карточки.
  */
 export function OnboardingFlowAnimation({
   alt,
-  shortFlow = false,
+  part = "full",
 }: {
   alt: string;
-  shortFlow?: boolean;
+  part?: OnboardingFlowPart;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: IN_VIEW_AMOUNT });
   const reduceMotion = useReducedMotion() === true;
   const running = inView && !reduceMotion;
-  const live = useFlowTimeline(
-    running,
-    shortFlow ? TIMELINE_SHORT : TIMELINE_FULL,
-  );
-  const state = reduceMotion ? (shortFlow ? FINAL_SHORT : FINAL) : live;
+  const live = useFlowTimeline(running, TIMELINES[part]);
+  const state = reduceMotion ? FINALS[part] : live;
 
   return (
     <div
@@ -412,6 +483,7 @@ export function OnboardingFlowAnimation({
                 screen={state.screen}
                 phoneDigits={state.phoneDigits}
                 smsDigits={state.smsDigits}
+                smsSuggestion={state.smsSuggestion}
               />
               <SmsBanner visible={state.banner} />
             </div>
@@ -591,10 +663,12 @@ function Keyboard({
   screen,
   phoneDigits,
   smsDigits,
+  smsSuggestion,
 }: {
   screen: Screen;
   phoneDigits: number;
   smsDigits: number;
+  smsSuggestion: boolean;
 }) {
   return (
     <motion.div
@@ -610,6 +684,7 @@ function Keyboard({
         sms={screen !== 0}
         phoneDigits={phoneDigits}
         smsDigits={smsDigits}
+        smsSuggestion={smsSuggestion}
       />
     </motion.div>
   );
@@ -635,10 +710,13 @@ function PhonePad({
   sms,
   phoneDigits,
   smsDigits,
+  smsSuggestion,
 }: {
   sms: boolean;
   phoneDigits: number;
   smsDigits: number;
+  /** На SMS плашка с кодом появляется только после пуша */
+  smsSuggestion: boolean;
 }) {
   const { rows } = flow.phone.keyboard;
   // Нажатие — последняя введённая цифра: номера на первом экране, кода из SMS на втором.
@@ -660,7 +738,7 @@ function PhonePad({
         boxShadow: `inset 0 0 0 ${u(1)} rgb(255 255 255 / 0.7), inset 0 ${u(1)} ${u(2)} 0 #ffffff`,
       }}
     >
-      {/* Подсказка автозаполнения с разделителями по краям; на SMS текст сменяется кодом */}
+      {/* Подсказка автозаполнения с разделителями по краям; на SMS номер гаснет, код появляется после пуша */}
       <div
         className="absolute flex items-center"
         style={{ ...box(-14, 8, 402, 36), padding: `0 ${u(34)}` }}
@@ -677,7 +755,9 @@ function PhonePad({
                 className="col-start-1 row-start-1 flex flex-col items-center justify-center text-flow-key-suggestion"
                 style={{ gap: u(1) }}
                 initial={false}
-                animate={{ opacity: (i === 1) === sms ? 1 : 0 }}
+                animate={{
+                  opacity: (i === 0 ? !sms : sms && smsSuggestion) ? 1 : 0,
+                }}
                 transition={swap}
               >
                 <span style={{ fontSize: u(13), lineHeight: "normal" }}>

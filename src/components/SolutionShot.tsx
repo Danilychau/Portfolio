@@ -32,14 +32,20 @@ export function SolutionShot({
       className="flex flex-col gap-solution-caption"
     >
       <div className="relative h-solution-shot w-full overflow-hidden rounded-card bg-surface">
-        {shot.live === "onboarding-flow" ? (
-          // Тот же флоу, что в превью кейса на главной, до экрана кода доступа (он — следующая картинка): телефон целиком (1985:4096) той же
+        {shot.live ? (
+          // Тот же флоу, что в превью кейса на главной: onboarding-flow — номер и SMS,
+          // onboarding-passcode — установка кода доступа. Телефон целиком (1985:4096) той же
           // ширины и на том же top, что и картинка, низ срезает карточка.
           <div
             className="absolute left-1/2 aspect-[1985/4096] max-w-full -translate-x-1/2"
             style={{ top: shot.top, width: shot.width }}
           >
-            <OnboardingFlowAnimation alt={shot.alt} shortFlow />
+            <OnboardingFlowAnimation
+              alt={shot.alt}
+              part={
+                shot.live === "onboarding-passcode" ? "passcode" : "registration"
+              }
+            />
           </div>
         ) : (
           <Image
