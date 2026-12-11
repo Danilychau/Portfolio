@@ -120,11 +120,12 @@ export interface CaseStudy {
    */
   screensGap?: 16 | 20 | 32;
   /**
-   * Первый экран — живая анимация вместо картинки. "onboarding-flow" —
+   * Живая анимация вместо одного из экранов. "onboarding-flow" (первый экран) —
    * флоу регистрации idpay (src/components/OnboardingFlowAnimation.tsx),
-   * "app-launch" — запуск idpay из главного экрана iOS (src/components/AppLaunchAnimation.tsx).
+   * "app-launch" (первый) — запуск idpay из главного экрана iOS (src/components/AppLaunchAnimation.tsx),
+   * "premium-scroll" (второй) — прокрутка страницы МТС Premium (src/components/PremiumScrollAnimation.tsx).
    */
-  liveScreen?: "onboarding-flow" | "app-launch";
+  liveScreen?: "onboarding-flow" | "app-launch" | "premium-scroll";
 }
 
 /**

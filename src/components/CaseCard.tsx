@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { AppLaunchAnimation } from "@/components/AppLaunchAnimation";
 import { OnboardingFlowAnimation } from "@/components/OnboardingFlowAnimation";
+import { PremiumScrollAnimation } from "@/components/PremiumScrollAnimation";
 import { RichText } from "@/components/RichText";
 import type { CaseDate, CaseLogo, CaseScreens, CaseStudy, RichText as RichTextValue } from "@/data/types";
 import { formatCaseDate, toDateTimeAttr } from "@/lib/format";
@@ -23,9 +24,16 @@ export interface CaseCardProps {
   screensGap?: 16 | 20 | 32;
   /** Ссылка на страницу кейса. Есть — вся карточка кликабельна. */
   href?: string;
-  /** Первый экран — живая анимация вместо картинки (CaseStudy.liveScreen). */
+  /** Один из экранов — живая анимация вместо картинки (CaseStudy.liveScreen). */
   liveScreen?: CaseStudy["liveScreen"];
 }
+
+/** Какой по счёту экран заменяет живая анимация. */
+const liveScreenIndex: Record<NonNullable<CaseStudy["liveScreen"]>, number> = {
+  "onboarding-flow": 0,
+  "app-launch": 0,
+  "premium-scroll": 1,
+};
 
 const screensGapClass: Record<NonNullable<CaseCardProps["screensGap"]>, string> = {
   16: "gap-case-block",
@@ -78,39 +86,45 @@ export function CaseCard({
     <article className={`flex flex-col ${screensGapClass[screensGap]}`}>
       {/* Мобильный: два экрана поровну (grid 2 колонки, gap 8), третий скрыт. От md — три в ряд, как в макете. */}
       <div className="grid grid-cols-2 gap-2 md:flex md:gap-case-screens">
-        {images.map((image, index) => (
-          <div
-            key={image.base}
-            className={`relative aspect-case-screen min-w-0 flex-1 ${index === 2 ? "hidden md:block" : ""}`}
-          >
-            {index === 0 && liveScreen === "onboarding-flow" ? (
-              // Живой флоу регистрации: рамка и экран — вёрстка, в тех же 175:362.
-              <OnboardingFlowAnimation alt={image.alt} />
-            ) : index === 0 && liveScreen === "app-launch" ? (
-              // Запуск idpay из главного экрана iOS: мокапы слоями, в тех же 175:362.
-              <AppLaunchAnimation alt={image.alt} />
-            ) : (
-              /*
-                Оригинал заливки из Figma в 4K (1985×4096) — браузер только уменьшает его.
-                Мимо next/image, чтобы оптимизатор не пережимал файлы.
-                WebP q95, PNG без потерь — fallback.
-              */
-              <picture>
-                <source type="image/webp" srcSet={`${image.base}.webp`} />
-                <img
-                  src={`${image.base}.png`}
-                  width={SCREEN_WIDTH}
-                  height={SCREEN_HEIGHT}
-                  alt={image.alt}
-                  loading="lazy"
-                  decoding="async"
-                  // В Figma заливка CROP: картинка вписана по ширине и отцентрована по высоте.
-                  className="absolute inset-0 size-full object-contain"
-                />
-              </picture>
-            )}
-          </div>
-        ))}
+        {images.map((image, index) => {
+          const live = liveScreen !== undefined && liveScreenIndex[liveScreen] === index ? liveScreen : undefined;
+          return (
+            <div
+              key={image.base}
+              className={`relative aspect-case-screen min-w-0 flex-1 ${index === 2 ? "hidden md:block" : ""}`}
+            >
+              {live === "onboarding-flow" ? (
+                // Живой флоу регистрации: рамка и экран — вёрстка, в тех же 175:362.
+                <OnboardingFlowAnimation alt={image.alt} />
+              ) : live === "app-launch" ? (
+                // Запуск idpay из главного экрана iOS: мокапы слоями, в тех же 175:362.
+                <AppLaunchAnimation alt={image.alt} />
+              ) : live === "premium-scroll" ? (
+                // Прокрутка страницы МТС Premium внутри мокапа, в тех же 175:362.
+                <PremiumScrollAnimation alt={image.alt} />
+              ) : (
+                /*
+                  Оригинал заливки из Figma в 4K (1985×4096) — браузер только уменьшает его.
+                  Мимо next/image, чтобы оптимизатор не пережимал файлы.
+                  WebP q95, PNG без потерь — fallback.
+                */
+                <picture>
+                  <source type="image/webp" srcSet={`${image.base}.webp`} />
+                  <img
+                    src={`${image.base}.png`}
+                    width={SCREEN_WIDTH}
+                    height={SCREEN_HEIGHT}
+                    alt={image.alt}
+                    loading="lazy"
+                    decoding="async"
+                    // В Figma заливка CROP: картинка вписана по ширине и отцентрована по высоте.
+                    className="absolute inset-0 size-full object-contain"
+                  />
+                </picture>
+              )}
+            </div>
+          );
+        })}
       </div>
 
       <div className="flex flex-col gap-case-tags">

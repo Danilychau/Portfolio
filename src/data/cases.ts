@@ -89,8 +89,13 @@ export const cases: CaseStudy[] = [
     description:
       "Переделал страницу подписки МТС Premium. Провёл исследование до и после дизайна и доказал результат A/B-тестом.",
     tags: ["Media", "Конверсия", "A/B-тест"],
-    screens: screens("mts-music-premium", "Экраны подписки МТС Premium"),
+    // Первый и второй экраны поменяны местами.
+    screens: (([first, second, third]) => [second, first, third] as const)(
+      screens("mts-music-premium", "Экраны подписки МТС Premium"),
+    ),
     screensGap: 20,
+    // Второй экран — страница МТС Premium прокручивается внутри мокапа (Figma 2491:19443).
+    liveScreen: "premium-scroll",
   },
   // Figma 7475:4503
   {

@@ -259,6 +259,9 @@
   --launch-dim: #000000; /* затемнение иконки при тапе и фон дисплея за уменьшенным главным экраном */
   --launch-island: #000000; /* Dynamic Island поверх экранов */
   --launch-sheet: #2a282e; /* подложка fullscreen СБП — тёмный верх экрана, из мокапа */
+  /* Прокрутка МТС Premium в мокапе (кейс «Вместе с Premium», PremiumScrollAnimation, Figma 2491:19161) */
+  --premium-screen: #000000; /* фон экрана под контентом */
+  --premium-bar: rgb(0 0 0 / 0.7); /* Background/Dark/Bar: таб-бар и статус-бар, под ним Blur 40 */
   --flow-dim: #000000; /* затемнение уходящего экрана при push */
   /* Рамка телефона: серебристый ободок, чёрная рамка с серым бликом, Dynamic Island */
   --flow-rim: #f7f7f7;
@@ -327,6 +330,8 @@
   --color-launch-dim: var(--launch-dim);
   --color-launch-island: var(--launch-island);
   --color-launch-sheet: var(--launch-sheet);
+  --color-premium-screen: var(--premium-screen);
+  --color-premium-bar: var(--premium-bar);
   --color-flow-dim: var(--flow-dim);
   --color-flow-rim: var(--flow-rim);
   --color-flow-bezel: var(--flow-bezel);
