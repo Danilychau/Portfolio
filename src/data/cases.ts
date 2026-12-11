@@ -69,6 +69,8 @@ export const cases: CaseStudy[] = [
     tags: ["Fintech", "Платежи", "Retention"],
     screens: screens("idpay-top-up", "Экраны пополнения счёта и СБП в idpay"),
     screensGap: 20,
+    // Первый экран — запуск idpay из главного экрана iOS → splash → fullscreen СБП (Figma 2468:17112).
+    liveScreen: "app-launch",
   },
   // Figma 7475:4477
   {

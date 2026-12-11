@@ -253,6 +253,12 @@
   --flow-ripple: rgb(255 255 255 / 0.35); /* след тапа по кнопке */
   --flow-success: #3dcd40; /* точки кода после подтверждения */
   --flow-screen: #ffffff;
+  /* Запуск idpay из главного экрана iOS (кейс «Пополнение счёта и СБП», AppLaunchAnimation) */
+  --launch-splash: #725bff; /* заливка splash, из мокапа */
+  --launch-tap: #ffffff; /* индикатор тапа над иконкой */
+  --launch-dim: #000000; /* затемнение иконки при тапе и фон дисплея за уменьшенным главным экраном */
+  --launch-island: #000000; /* Dynamic Island поверх экранов */
+  --launch-sheet: #2a282e; /* подложка fullscreen СБП — тёмный верх экрана, из мокапа */
   --flow-dim: #000000; /* затемнение уходящего экрана при push */
   /* Рамка телефона: серебристый ободок, чёрная рамка с серым бликом, Dynamic Island */
   --flow-rim: #f7f7f7;
@@ -316,6 +322,11 @@
   --color-flow-ripple: var(--flow-ripple);
   --color-flow-success: var(--flow-success);
   --color-flow-screen: var(--flow-screen);
+  --color-launch-splash: var(--launch-splash);
+  --color-launch-tap: var(--launch-tap);
+  --color-launch-dim: var(--launch-dim);
+  --color-launch-island: var(--launch-island);
+  --color-launch-sheet: var(--launch-sheet);
   --color-flow-dim: var(--flow-dim);
   --color-flow-rim: var(--flow-rim);
   --color-flow-bezel: var(--flow-bezel);
@@ -830,6 +841,212 @@ body {
   .pre-anim [data-intro-part]:not([data-intro-part="hero"]),
   .pre-anim [data-intro-part="hero"] [data-word] {
     opacity: 0;
+  }
+}
+
+/*
+ * Запуск idpay в первом телефоне кейса «idpay. Пополнение счёта и СБП»
+ * (src/components/AppLaunchAnimation.tsx). Цикл 6,3 с, проценты — доли 6,3 с:
+ * 0–1,0 с главный экран · 1,0–1,1 тап по иконке (круг + затемнение) · 1,1–1,25 тап гаснет ·
+ * 1,2–1,7 splash вырастает из иконки (пружина), главный экран → scale 0.94 и темнее ·
+ * 1,7–2,6 splash · 2,6–3,1 fullscreen СБП выезжает снизу · 3,1–5,6 fullscreen ·
+ * 5,6–5,75 у полоски «домой» появляется касание · 5,75–6,3 свайп вверх: приложение уезжает
+ * за верх дисплея, главный экран возвращается к scale 1 и обычной яркости.
+ * Последний кадр (главный экран, приложение за дисплеем) = первый кадр, цикл сразу заново:
+ * в начале приложение снова «в иконке» и прозрачное — этот сброс не виден.
+ * Пружина: критически затухающая (без отскока), успокаивается за 0,5 с.
+ * Без анимации (prefers-reduced-motion) стоит конечное состояние — fullscreen, как статичный экран.
+ */
+@keyframes launch-home {
+  0%,
+  19.0476% {
+    transform: scale(1);
+    filter: brightness(1);
+    animation-timing-function: linear(0, 0.0354, 0.1173, 0.22, 0.3277, 0.4313, 0.526, 0.6096, 0.6817, 0.7428, 0.7938, 0.836, 0.8705, 0.8985, 0.9211, 0.9392, 0.9537, 0.9652, 0.9743, 0.9815, 0.9872, 0.9916, 0.9951, 0.9979, 1);
+  }
+  26.9841%,
+  91.2698% {
+    transform: scale(0.94);
+    filter: brightness(0.8);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes launch-tap {
+  0%,
+  15.873% {
+    opacity: 0;
+    transform: scale(0.6);
+    animation-timing-function: cubic-bezier(0, 0, 0.58, 1);
+  }
+  17.4603% {
+    opacity: 0.4;
+    transform: scale(1);
+    animation-timing-function: cubic-bezier(0.42, 0, 1, 1);
+  }
+  19.8413% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes launch-dim {
+  0%,
+  15.873% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0, 0, 0.58, 1);
+  }
+  17.4603% {
+    opacity: 0.3;
+    animation-timing-function: cubic-bezier(0.42, 0, 1, 1);
+  }
+  19.8413%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Видимость приложения: проявляется в начале роста (1,2–1,3 с) и дальше не гаснет — в конце его уносит свайп. */
+@keyframes launch-fade {
+  0%,
+  19.0476% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0, 0, 0.58, 1);
+  }
+  20.6349%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Приложение в иконке → во весь дисплей: сдвиг + scale + обрезка до квадрата иконки. */
+@keyframes launch-app {
+  0%,
+  19.0476% {
+    transform: translate(var(--launch-dx), var(--launch-dy)) scale(var(--launch-scale));
+    clip-path: inset(var(--launch-clip-y) 0 round var(--launch-icon-r));
+    animation-timing-function: linear(0, 0.0354, 0.1173, 0.22, 0.3277, 0.4313, 0.526, 0.6096, 0.6817, 0.7428, 0.7938, 0.836, 0.8705, 0.8985, 0.9211, 0.9392, 0.9537, 0.9652, 0.9743, 0.9815, 0.9872, 0.9916, 0.9951, 0.9979, 1);
+  }
+  26.9841%,
+  100% {
+    transform: translate(0, 0) scale(1);
+    clip-path: inset(0 0 round var(--launch-screen-r));
+  }
+}
+
+/* Fullscreen СБП выезжает снизу и стоит до конца — уезжает вместе с приложением. */
+@keyframes launch-sheet {
+  0%,
+  41.2698% {
+    transform: translateY(100%);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  49.2063%,
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* Свайп домой: приложение уезжает за верх дисплея (маска обрезает). */
+@keyframes launch-away {
+  0%,
+  91.2698% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  }
+  100% {
+    transform: translateY(-100%);
+  }
+}
+
+/* Касание свайпа: путь вверх — с тем же разгоном, что у приложения. */
+@keyframes launch-swipe-move {
+  0%,
+  91.2698% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  }
+  100% {
+    transform: translateY(var(--launch-swipe-dy));
+  }
+}
+
+/* Касание свайпа: появляется (5,6–5,75 с), к концу пути гаснет (6,05–6,3 с). */
+@keyframes launch-swipe {
+  0%,
+  88.8889% {
+    opacity: 0;
+    transform: scale(0.6);
+    animation-timing-function: cubic-bezier(0, 0, 0.58, 1);
+  }
+  91.2698%,
+  96.0317% {
+    opacity: 0.4;
+    transform: scale(1);
+    animation-timing-function: cubic-bezier(0.42, 0, 1, 1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@layer components {
+  /* Конечное состояние без анимации: приложение во весь дисплей, fullscreen на месте. */
+  .launch-app {
+    clip-path: inset(0 0 round var(--launch-screen-r));
+  }
+
+  .launch-tap,
+  .launch-dim,
+  .launch-swipe {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .launch-home {
+      animation: launch-home 6.3s linear infinite;
+    }
+
+    .launch-tap {
+      animation: launch-tap 6.3s linear infinite;
+    }
+
+    .launch-dim {
+      animation: launch-dim 6.3s linear infinite;
+    }
+
+    .launch-fade {
+      animation: launch-fade 6.3s linear infinite;
+    }
+
+    .launch-app {
+      animation: launch-app 6.3s linear infinite;
+    }
+
+    .launch-sheet {
+      animation: launch-sheet 6.3s linear infinite;
+    }
+
+    .launch-away {
+      animation: launch-away 6.3s linear infinite;
+    }
+
+    .launch-swipe-move {
+      animation: launch-swipe-move 6.3s linear infinite;
+    }
+
+    .launch-swipe {
+      animation: launch-swipe 6.3s linear infinite;
+    }
   }
 }
 

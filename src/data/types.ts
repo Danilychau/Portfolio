@@ -121,9 +121,10 @@ export interface CaseStudy {
   screensGap?: 16 | 20 | 32;
   /**
    * Первый экран — живая анимация вместо картинки. "onboarding-flow" —
-   * флоу регистрации idpay (src/components/OnboardingFlowAnimation.tsx).
+   * флоу регистрации idpay (src/components/OnboardingFlowAnimation.tsx),
+   * "app-launch" — запуск idpay из главного экрана iOS (src/components/AppLaunchAnimation.tsx).
    */
-  liveScreen?: "onboarding-flow";
+  liveScreen?: "onboarding-flow" | "app-launch";
 }
 
 /**

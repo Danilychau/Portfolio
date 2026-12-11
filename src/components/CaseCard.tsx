@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { AppLaunchAnimation } from "@/components/AppLaunchAnimation";
 import { OnboardingFlowAnimation } from "@/components/OnboardingFlowAnimation";
 import { RichText } from "@/components/RichText";
 import type { CaseDate, CaseLogo, CaseScreens, CaseStudy, RichText as RichTextValue } from "@/data/types";
@@ -85,6 +86,9 @@ export function CaseCard({
             {index === 0 && liveScreen === "onboarding-flow" ? (
               // Живой флоу регистрации: рамка и экран — вёрстка, в тех же 175:362.
               <OnboardingFlowAnimation alt={image.alt} />
+            ) : index === 0 && liveScreen === "app-launch" ? (
+              // Запуск idpay из главного экрана iOS: мокапы слоями, в тех же 175:362.
+              <AppLaunchAnimation alt={image.alt} />
             ) : (
               /*
                 Оригинал заливки из Figma в 4K (1985×4096) — браузер только уменьшает его.
