@@ -234,6 +234,43 @@
    * фоном-картинкой на перекрытиях соседних строк остаются светлые швы.
    */
   --marker-violet: #8f52d4;
+
+  /*
+   * Анимация онбординга idpay в первом телефоне главной (OnboardingFlowAnimation,
+   * Figma tLMCldCaWlKblZclby6JBQ 2459:16273). Цвета сняты с экранов макета.
+   */
+  --flow-ink: #0c0c0c; /* заголовки, цифры, заполненные точки кода (Text/Light/Primary) */
+  --flow-muted: #757474; /* подзаголовки, таймер, крестик (Icons/Light/Secondary) */
+  --flow-placeholder: #c7c7c7; /* «000 000 00 00» в пустом поле */
+  --flow-field: #f7f7f7; /* поля, ячейки SMS, кнопка «Назад» (Background/light/Secondary) */
+  --flow-field-active: #ededed; /* активная ячейка SMS, пустые точки, вспышка клавиши */
+  --flow-clear: rgb(0 0 0 / 0.06); /* подложка крестика очистки */
+  --flow-chip-shadow: rgb(36 0 91 / 0.12); /* внутренняя тень плашки «+7» */
+  --flow-button: #765cff; /* активная «Продолжить» */
+  --flow-button-text: #ffffff;
+  --flow-button-disabled: #ebedf1; /* неактивная «Продолжить» */
+  --flow-button-disabled-text: #c5c7c9;
+  --flow-ripple: rgb(255 255 255 / 0.35); /* след тапа по кнопке */
+  --flow-success: #3dcd40; /* точки кода после подтверждения */
+  --flow-screen: #ffffff;
+  --flow-dim: #000000; /* затемнение уходящего экрана при push */
+  /* Рамка телефона: серебристый ободок, чёрная рамка с серым бликом, Dynamic Island */
+  --flow-rim: #f7f7f7;
+  --flow-rim-edge: #a0a0a0;
+  --flow-bezel: #000000;
+  --flow-bezel-ring: #3a3a3a;
+  /* Цифровая клавиатура iOS (Figma 2184:10231): фон #dadadabf и клавиши #ffffffe3 над белым экраном */
+  --flow-keyboard: #e3e3e3;
+  --flow-key: #fcfcfc;
+  --flow-key-pressed: #d0d2d5; /* клавиша в момент нажатия */
+  --flow-key-ink: rgb(0 0 0 / 0.65);
+  --flow-key-suggestion: rgb(0 0 0 / 0.8);
+  --flow-key-divider: rgb(0 0 0 / 0.1);
+  /* Пуш о СМС (Figma 2464:17013, снято с экспорта): ровная серая плашка без тени, белый текст */
+  --flow-banner: #7d7d7d;
+  --flow-banner-text: #ffffff;
+  --flow-banner-muted: #c0c0c0; /* «сейчас» */
+  --flow-lens: radial-gradient(circle, #23384a 0%, #0b1118 45%, #000000 75%);
   --research-marker-violet-mask:
     url("/assets/images/cases/mts-music-paywall-research/marker-slant.svg") 0 0 / 100% 33.65px no-repeat,
     url("/assets/images/cases/mts-music-paywall-research/marker-flat.svg") 0 15.15px / 100% 17px no-repeat;
@@ -266,6 +303,31 @@
   --color-sheet-button: var(--sheet-button);
   --color-marker-violet: var(--marker-violet);
   --color-kant: var(--kant);
+  --color-flow-ink: var(--flow-ink);
+  --color-flow-muted: var(--flow-muted);
+  --color-flow-placeholder: var(--flow-placeholder);
+  --color-flow-field: var(--flow-field);
+  --color-flow-field-active: var(--flow-field-active);
+  --color-flow-clear: var(--flow-clear);
+  --color-flow-button: var(--flow-button);
+  --color-flow-button-text: var(--flow-button-text);
+  --color-flow-button-disabled: var(--flow-button-disabled);
+  --color-flow-button-disabled-text: var(--flow-button-disabled-text);
+  --color-flow-ripple: var(--flow-ripple);
+  --color-flow-success: var(--flow-success);
+  --color-flow-screen: var(--flow-screen);
+  --color-flow-dim: var(--flow-dim);
+  --color-flow-rim: var(--flow-rim);
+  --color-flow-bezel: var(--flow-bezel);
+  --color-flow-keyboard: var(--flow-keyboard);
+  --color-flow-key: var(--flow-key);
+  --color-flow-key-pressed: var(--flow-key-pressed);
+  --color-flow-key-ink: var(--flow-key-ink);
+  --color-flow-key-suggestion: var(--flow-key-suggestion);
+  --color-flow-key-divider: var(--flow-key-divider);
+  --color-flow-banner: var(--flow-banner);
+  --color-flow-banner-text: var(--flow-banner-text);
+  --color-flow-banner-muted: var(--flow-banner-muted);
 
   /* Первым — шрифт с одним символом «→» (unicode-range), остальное рисует Inter */
   --font-sans: var(--font-inter-arrow), var(--font-inter);
@@ -1028,5 +1090,33 @@ body {
     .progressive-blur {
       display: none;
     }
+  }
+}
+
+/*
+ * Мигающий курсор в анимации онбординга (OnboardingFlowAnimation):
+ * opacity 1 ↔ 0 по 500 мс, без плавного перехода (steps). Пока телефон
+ * вне экрана, анимация стоит (data-paused на корне компонента).
+ */
+.flow-caret-blink {
+  animation: flow-caret-blink 1s steps(1, end) infinite;
+}
+
+[data-paused] .flow-caret-blink {
+  animation-play-state: paused;
+}
+
+@keyframes flow-caret-blink {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-caret-blink {
+    animation: none;
   }
 }

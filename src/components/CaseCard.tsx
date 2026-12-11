@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { OnboardingFlowAnimation } from "@/components/OnboardingFlowAnimation";
 import { RichText } from "@/components/RichText";
 import type { CaseDate, CaseLogo, CaseScreens, CaseStudy, RichText as RichTextValue } from "@/data/types";
 import { formatCaseDate, toDateTimeAttr } from "@/lib/format";
@@ -21,6 +22,8 @@ export interface CaseCardProps {
   screensGap?: 16 | 20 | 32;
   /** Ссылка на страницу кейса. Есть — вся карточка кликабельна. */
   href?: string;
+  /** Первый экран — живая анимация вместо картинки (CaseStudy.liveScreen). */
+  liveScreen?: CaseStudy["liveScreen"];
 }
 
 const screensGapClass: Record<NonNullable<CaseCardProps["screensGap"]>, string> = {
@@ -41,6 +44,7 @@ export function toCaseCardProps(item: CaseStudy): CaseCardProps {
     description: item.description,
     tags: item.tags,
     screensGap: item.screensGap,
+    liveScreen: item.liveScreen,
   };
 }
 
@@ -65,6 +69,7 @@ export function CaseCard({
   tags,
   screensGap = 16,
   href,
+  liveScreen,
 }: CaseCardProps) {
   const hasText = metric !== undefined || description !== undefined;
 
@@ -77,24 +82,29 @@ export function CaseCard({
             key={image.base}
             className={`relative aspect-case-screen min-w-0 flex-1 ${index === 2 ? "hidden md:block" : ""}`}
           >
-            {/*
-              Оригинал заливки из Figma в 4K (1985×4096) — браузер только уменьшает его.
-              Мимо next/image, чтобы оптимизатор не пережимал файлы.
-              WebP q95, PNG без потерь — fallback.
-            */}
-            <picture>
-              <source type="image/webp" srcSet={`${image.base}.webp`} />
-              <img
-                src={`${image.base}.png`}
-                width={SCREEN_WIDTH}
-                height={SCREEN_HEIGHT}
-                alt={image.alt}
-                loading="lazy"
-                decoding="async"
-                // В Figma заливка CROP: картинка вписана по ширине и отцентрована по высоте.
-                className="absolute inset-0 size-full object-contain"
-              />
-            </picture>
+            {index === 0 && liveScreen === "onboarding-flow" ? (
+              // Живой флоу регистрации: рамка и экран — вёрстка, в тех же 175:362.
+              <OnboardingFlowAnimation alt={image.alt} />
+            ) : (
+              /*
+                Оригинал заливки из Figma в 4K (1985×4096) — браузер только уменьшает его.
+                Мимо next/image, чтобы оптимизатор не пережимал файлы.
+                WebP q95, PNG без потерь — fallback.
+              */
+              <picture>
+                <source type="image/webp" srcSet={`${image.base}.webp`} />
+                <img
+                  src={`${image.base}.png`}
+                  width={SCREEN_WIDTH}
+                  height={SCREEN_HEIGHT}
+                  alt={image.alt}
+                  loading="lazy"
+                  decoding="async"
+                  // В Figma заливка CROP: картинка вписана по ширине и отцентрована по высоте.
+                  className="absolute inset-0 size-full object-contain"
+                />
+              </picture>
+            )}
           </div>
         ))}
       </div>

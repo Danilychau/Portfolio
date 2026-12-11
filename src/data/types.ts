@@ -119,6 +119,11 @@ export interface CaseStudy {
    * «Онбординг», 20 у большинства кейсов, 32 у «Умного офиса». По умолчанию 16.
    */
   screensGap?: 16 | 20 | 32;
+  /**
+   * Первый экран — живая анимация вместо картинки. "onboarding-flow" —
+   * флоу регистрации idpay (src/components/OnboardingFlowAnimation.tsx).
+   */
+  liveScreen?: "onboarding-flow";
 }
 
 /**
