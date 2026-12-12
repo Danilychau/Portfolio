@@ -686,7 +686,7 @@ export interface CaseSolutionShot {
    * Живая анимация вместо картинки: тот же телефон шириной width на том же top,
    * обрезанный низом карточки. src остаётся ключом и запасным экспортом.
    */
-  live?: "onboarding-flow" | "onboarding-passcode" | "transfer-sheet";
+  live?: "onboarding-flow" | "onboarding-passcode" | "transfer-sheet" | "phone-number";
 }
 
 /** Этап решения: заголовок, подзаголовок и экраны. */

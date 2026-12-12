@@ -40,11 +40,13 @@ const TAP_RIPPLE_MS = 450;
 /** Точка тапа на кнопке, в точках экрана (кнопка 343×52). */
 const TAP_POINT = { x: 196, y: 28 };
 
-/** iOS push: новый экран справа, старый уходит на 30% влево и темнеет. */
+/**
+ * Push: новый экран въезжает справа, старый уходит влево на всю ширину — экраны едут
+ * встык. С параллаксом iOS (−30%) новый экран накрывал старый, а фон у обоих белый:
+ * текст и кнопка выглядели срезанными посреди телефона.
+ */
 const PUSH_MS = 350;
 const PUSH_EASE = [0.32, 0.72, 0, 1] as const;
-const PUSH_PARALLAX = "-30%";
-const PUSH_DIM = 0.12;
 /** Переход на SMS; клавиатура остаётся, картинка меняется на SMS-раскладку. */
 const SMS_PUSH_AT_MS = 2900;
 const KEYBOARD_SWAP_MS = 200;
@@ -164,7 +166,7 @@ export const SCREEN_RADIUS = 48;
 export const DISPLAY_OPTICAL_SIZE = '"opsz" 28';
 
 export const u = (pt: number) => `calc(${pt} * var(--u))`;
-const box = (
+export const box = (
   left: number,
   top: number,
   width?: number,
@@ -176,11 +178,11 @@ const box = (
   width: width === undefined ? undefined : u(width),
   height: height === undefined ? undefined : u(height),
 });
-const type = (size: number, lineHeight: number): CSSProperties => ({
+export const type = (size: number, lineHeight: number): CSSProperties => ({
   fontSize: u(size),
   lineHeight: u(lineHeight),
 });
-const ms = (value: number) => value / 1000;
+export const ms = (value: number) => value / 1000;
 
 /** Слой анимации на своей GPU-плоскости: к трансформу Framer Motion добавляется translateZ(0). */
 const gpu = (_: unknown, generated: string) =>
@@ -211,9 +213,9 @@ interface FlowState {
   whiteout: boolean;
 }
 
-interface FlowEvent {
+export interface FlowEvent<S = FlowState> {
   at: number;
-  apply: (state: FlowState) => FlowState;
+  apply: (state: S) => S;
 }
 
 const PHONE_LENGTH = flow.phone.digits.length;
@@ -270,9 +272,9 @@ const FINAL_SHORT: FlowState = {
  */
 export type OnboardingFlowPart = "full" | "registration" | "passcode";
 
-interface Timeline {
-  start: FlowState;
-  events: FlowEvent[];
+export interface Timeline<S = FlowState> {
+  start: S;
+  events: FlowEvent<S>[];
   loopMs: number;
 }
 
@@ -367,11 +369,11 @@ const FINALS: Record<OnboardingFlowPart, FlowState> = {
 };
 
 /** Часы цикла: идут, только пока running; события таймлайна применяются пачкой за кадр. */
-function useFlowTimeline(
+export function useFlowTimeline<S>(
   running: boolean,
-  { start, events: TIMELINE, loopMs: LOOP_MS }: Timeline,
+  { start, events: TIMELINE, loopMs: LOOP_MS }: Timeline<S>,
 ) {
-  const [state, setState] = useState<FlowState>(start);
+  const [state, setState] = useState<S>(start);
   const clock = useRef({ t: 0, next: 0 });
 
   useEffect(() => {
@@ -383,7 +385,7 @@ function useFlowTimeline(
       const c = clock.current;
       c.t += Math.min(now - last, MAX_FRAME_MS);
       last = now;
-      const due: FlowEvent[] = [];
+      const due: FlowEvent<S>[] = [];
       for (;;) {
         if (c.next < TIMELINE.length && TIMELINE[c.next].at <= c.t) {
           due.push(TIMELINE[c.next]);
@@ -577,7 +579,7 @@ export function StatusBar() {
 /* ───────────────────────── Общие детали ───────────────────────── */
 
 /** SVG-иконка из макета в своём размере (точки). */
-function Icon({
+export function Icon({
   src,
   width,
   height,
@@ -602,7 +604,7 @@ function Icon({
   );
 }
 
-/** Экран в стеке навигации: справа → в центре → на 30% влево с затемнением. */
+/** Экран в стеке навигации: справа → в центре → влево за край экрана телефона. */
 function PushScreen({
   index,
   current,
@@ -612,7 +614,7 @@ function PushScreen({
   current: Screen;
   children: ReactNode;
 }) {
-  const x = index < current ? PUSH_PARALLAX : index === current ? "0%" : "100%";
+  const x = index < current ? "-100%" : index === current ? "0%" : "100%";
   return (
     <motion.div
       className="absolute inset-0 bg-flow-screen will-change-transform"
@@ -622,13 +624,6 @@ function PushScreen({
       transformTemplate={gpu}
     >
       {children}
-      <motion.div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-flow-dim"
-        initial={false}
-        animate={{ opacity: index < current ? PUSH_DIM : 0 }}
-        transition={{ duration: ms(PUSH_MS), ease: PUSH_EASE }}
-      />
     </motion.div>
   );
 }
@@ -645,7 +640,7 @@ function BackButton() {
 }
 
 /** Курсор 1pt; blink — мигает (opacity 1 ↔ 0 по 500 мс, steps), иначе горит. */
-function Caret({ height, blink }: { height: number; blink: boolean }) {
+export function Caret({ height, blink }: { height: number; blink: boolean }) {
   return (
     <span
       aria-hidden
@@ -692,18 +687,16 @@ function Keyboard({
 
 /*
  * Цифровая клавиатура (Figma 2184:10231), в точках: 375×346 от y 466, сверху 8,
- * подсказка ~36, сетка 381×228 (на ~3pt шире экрана с каждой стороны, как в макете)
- * с отступом 10 сверху и 74 снизу. Клавиша 123×50, радиус 8.5, зазор 6.
+ * подсказка ~36, сетка 363×228 с отступом 10 сверху и 74 снизу. Клавиша 117×50,
+ * радиус 8.5, зазор 6. В макете сетка 381 — шире экрана, и крайние клавиши срезаны;
+ * здесь они помещаются целиком, отступ от краёв экрана равен зазору.
  * Цифра — SF Pro Display Regular 23/23 на 12.77% высоты, буквы — SF Pro Text Bold 10, трекинг 2
  * (в макете на 63.04%; в браузере базовая линия SF ниже, поэтому 33.1 — сверено с экспортом).
  */
-// Контейнер клавиатуры в макете стоит на x −0.5, сетка 381 по центру его 361.5 → левый край −3.5
-const PAD_GRID_LEFT = -3.5;
 /** Верх первого ряда клавиш: 8 + подсказка 36 + 10 */
 const PAD_GRID_TOP = 54;
-const PHONE_KEY_W = 123;
-const PHONE_KEY_H = 50;
-const PHONE_KEY_GAP = 6;
+export const PHONE_KEY_H = 50;
+export const PHONE_KEY_GAP = 6;
 const TEXT_OPTICAL_SIZE = '"opsz" 17';
 
 function PhonePad({
@@ -786,9 +779,9 @@ function PhonePad({
         className="absolute grid grid-cols-3"
         style={{
           ...box(
-            PAD_GRID_LEFT,
+            PHONE_KEY_GAP,
             PAD_GRID_TOP,
-            PHONE_KEY_W * 3 + PHONE_KEY_GAP * 2,
+            SCREEN_W - PHONE_KEY_GAP * 2,
           ),
           gap: u(PHONE_KEY_GAP),
         }}
@@ -830,36 +823,51 @@ function PhonePad({
                   }}
                 />
               )}
-              <span
-                className="absolute inset-x-0 block"
-                style={{
-                  top: u(7.4),
-                  fontSize: u(23),
-                  lineHeight: u(23),
-                  letterSpacing: u(0.2912),
-                }}
-              >
-                {key.digit}
-              </span>
-              {key.letters && (
-                <span
-                  className="absolute inset-x-0 block font-bold"
-                  style={{
-                    top: u(33.1),
-                    fontSize: u(10),
-                    lineHeight: "normal",
-                    letterSpacing: u(2),
-                    fontVariationSettings: TEXT_OPTICAL_SIZE,
-                  }}
-                >
-                  {key.letters}
-                </span>
-              )}
+              <PhoneKeyLabel digit={key.digit} letters={key.letters} />
             </span>
           ),
         )}
       </div>
     </div>
+  );
+}
+
+/** Цифра и буквы на клавише цифровой клавиатуры. */
+export function PhoneKeyLabel({
+  digit,
+  letters,
+}: {
+  digit: string;
+  letters: string;
+}) {
+  return (
+    <>
+      <span
+        className="absolute inset-x-0 block"
+        style={{
+          top: u(7.4),
+          fontSize: u(23),
+          lineHeight: u(23),
+          letterSpacing: u(0.2912),
+        }}
+      >
+        {digit}
+      </span>
+      {letters && (
+        <span
+          className="absolute inset-x-0 block font-bold"
+          style={{
+            top: u(33.1),
+            fontSize: u(10),
+            lineHeight: "normal",
+            letterSpacing: u(2),
+            fontVariationSettings: TEXT_OPTICAL_SIZE,
+          }}
+        >
+          {letters}
+        </span>
+      )}
+    </>
   );
 }
 
@@ -1091,7 +1099,7 @@ function SmsScreen({ state }: { state: FlowState }) {
       <BackButton />
       <div
         className="flex flex-col items-center"
-        style={{ ...box(42, 112, 276), gap: u(12) }}
+        style={{ ...box(0, 112, SCREEN_W), gap: u(12) }}
       >
         <p className="w-full text-center font-semibold" style={type(18, 24)}>
           {flow.sms.title}
@@ -1101,7 +1109,7 @@ function SmsScreen({ state }: { state: FlowState }) {
           style={{ ...type(16, 24), gap: u(3) }}
         >
           <p
-            className="flex w-full items-center whitespace-nowrap"
+            className="flex w-full items-center justify-center whitespace-nowrap"
             style={{ gap: u(6) }}
           >
             <span>{flow.sms.sentTo}</span>
@@ -1117,7 +1125,7 @@ function SmsScreen({ state }: { state: FlowState }) {
       </div>
 
       {/* Четыре ячейки 34×42 через 10pt; активная — темнее, с мигающим курсором */}
-      <div className="flex" style={{ ...box(104, 223, 166, 42), gap: u(10) }}>
+      <div className="flex" style={{ ...box((SCREEN_W - 166) / 2, 223, 166, 42), gap: u(10) }}>
         {Array.from(flow.sms.code, (digit, i) => {
           const filled = i < state.smsDigits;
           const active = i === state.smsDigits;

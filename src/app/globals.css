@@ -241,6 +241,7 @@
    */
   --flow-ink: #0c0c0c; /* заголовки, цифры, заполненные точки кода (Text/Light/Primary) */
   --flow-muted: #757474; /* подзаголовки, таймер, крестик (Icons/Light/Secondary) */
+  --flow-secondary: #767676; /* подзаголовок и подпись операторов (PhoneNumberAnimation) */
   --flow-placeholder: #c7c7c7; /* «000 000 00 00» в пустом поле */
   --flow-field: #f7f7f7; /* поля, ячейки SMS, кнопка «Назад» (Background/light/Secondary) */
   --flow-field-active: #ededed; /* активная ячейка SMS, пустые точки, вспышка клавиши */
@@ -262,7 +263,6 @@
   /* Прокрутка МТС Premium в мокапе (кейс «Вместе с Premium», PremiumScrollAnimation, Figma 2491:19161) */
   --premium-screen: #000000; /* фон экрана под контентом */
   --premium-bar: rgb(0 0 0 / 0.7); /* Background/Dark/Bar: таб-бар и статус-бар, под ним Blur 40 */
-  --flow-dim: #000000; /* затемнение уходящего экрана при push */
   /* Рамка телефона: серебристый ободок, чёрная рамка с серым бликом, Dynamic Island */
   --flow-rim: #f7f7f7;
   --flow-rim-edge: #a0a0a0;
@@ -339,6 +339,7 @@
   --color-kant: var(--kant);
   --color-flow-ink: var(--flow-ink);
   --color-flow-muted: var(--flow-muted);
+  --color-flow-secondary: var(--flow-secondary);
   --color-flow-placeholder: var(--flow-placeholder);
   --color-flow-field: var(--flow-field);
   --color-flow-field-active: var(--flow-field-active);
@@ -357,7 +358,6 @@
   --color-launch-sheet: var(--launch-sheet);
   --color-premium-screen: var(--premium-screen);
   --color-premium-bar: var(--premium-bar);
-  --color-flow-dim: var(--flow-dim);
   --color-flow-rim: var(--flow-rim);
   --color-flow-bezel: var(--flow-bezel);
   --color-flow-keyboard: var(--flow-keyboard);
