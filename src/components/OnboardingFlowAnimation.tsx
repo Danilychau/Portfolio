@@ -137,9 +137,9 @@ const SHORT_FADE_OUT_AT_MS = PIN_PUSH_AT_MS;
 const PASSCODE_START_MS = 800;
 const PASSCODE_SHIFT_MS = PIN_START_MS - PASSCODE_START_MS;
 /** Скачок времени за кадр не больше этого (вкладка в фоне, подлагивание). */
-const MAX_FRAME_MS = 100;
+export const MAX_FRAME_MS = 100;
 /** Какая доля телефона должна быть видна, чтобы анимация шла. */
-const IN_VIEW_AMOUNT = 0.2;
+export const IN_VIEW_AMOUNT = 0.2;
 
 /* ───────────────────────── Геометрия ───────────────────────── */
 
@@ -151,19 +151,19 @@ const IN_VIEW_AMOUNT = 0.2;
  * размере, а не масштабируются картинкой.
  */
 const PX_PER_PT = 1813 / 375;
-const PHONE_W = 1985 / PX_PER_PT; // 410.55
-const PHONE_ASPECT = "1985 / 4096";
+export const PHONE_W = 1985 / PX_PER_PT; // 410.55
+export const PHONE_ASPECT = "1985 / 4096";
 const RIM = 28 / PX_PER_PT; // серебристый ободок
-const BEZEL = 86 / PX_PER_PT; // ободок + чёрная рамка до экрана
-const SCREEN_W = 375;
-const SCREEN_H = 812;
+export const BEZEL = 86 / PX_PER_PT; // ободок + чёрная рамка до экрана
+export const SCREEN_W = 375;
+export const SCREEN_H = 812;
 const PHONE_RADIUS = 64;
 const BEZEL_RADIUS = 58;
-const SCREEN_RADIUS = 48;
+export const SCREEN_RADIUS = 48;
 /** Оптический размер SF Pro как у Display (в макете весь текст SF Pro Display). */
-const DISPLAY_OPTICAL_SIZE = '"opsz" 28';
+export const DISPLAY_OPTICAL_SIZE = '"opsz" 28';
 
-const u = (pt: number) => `calc(${pt} * var(--u))`;
+export const u = (pt: number) => `calc(${pt} * var(--u))`;
 const box = (
   left: number,
   top: number,
@@ -509,7 +509,7 @@ export function OnboardingFlowAnimation({
 
 /* ───────────────────────── Рамка и статус-бар (статичные) ───────────────────────── */
 
-function PhoneFrame() {
+export function PhoneFrame() {
   return (
     <>
       {/* Серебристый ободок: светлая заливка, тёмный край и мягкая тень внутрь */}
@@ -533,7 +533,7 @@ function PhoneFrame() {
   );
 }
 
-function StatusBar() {
+export function StatusBar() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0">
       <p

@@ -284,6 +284,24 @@
   --sms-cell: #29292b;
   --sms-cell-active: #3f3f42; /* ячейка с курсором и вспышка при вводе */
   --sms-ink: #fbfbfb; /* цифры и курсор */
+  /*
+   * «Перевод → шторка „Откройте переводы“» в «Этап 2. Продукт» кейса idpay
+   * (TransferSheetAnimation, Figma 7335:8790 и 7335:8981). Остальные цвета — общие --flow-*.
+   */
+  --transfer-muted: #767676; /* подписи полей, описание в шторке (Text/Light/Secondary) */
+  --transfer-chip-pressed: #ebebeb; /* чип в момент нажатия */
+  --transfer-overlay: rgb(33 33 33 / 0.6); /* Overlay Blur под шторкой: #21212199 */
+  --transfer-grabber: #e6e6e6; /* ручка шторки (Controls/light/Indicator) */
+  --transfer-pill: #000000; /* плашка прогресса */
+  --transfer-track: #313131;
+  --transfer-fill: #ffffff;
+  --transfer-fill-glow: #dadada; /* свечение полоски, blur 2 */
+  --transfer-fill-shade: #7e7e7e; /* свечение полоски, blur 3.5 */
+  --transfer-bank: linear-gradient(153.03deg, #f5e373 7.23%, #f9cd2c 90.67%); /* иконка Т-Банка */
+  --transfer-tap: rgb(255 255 255 / 0.4); /* курсор-тап */
+  --transfer-tap-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 4px 14px rgb(0 0 0 / 0.18);
+  --transfer-ripple: rgb(255 255 255 / 0.5); /* круг, расходящийся после тапа */
+  --transfer-home: #000000; /* Home Indicator */
   --research-marker-violet-mask:
     url("/assets/images/cases/mts-music-paywall-research/marker-slant.svg") 0 0 / 100% 33.65px no-repeat,
     url("/assets/images/cases/mts-music-paywall-research/marker-flat.svg") 0 15.15px / 100% 17px no-repeat;

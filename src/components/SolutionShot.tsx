@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 
 import { OnboardingFlowAnimation } from "@/components/OnboardingFlowAnimation";
+import { TransferSheetAnimation } from "@/components/TransferSheetAnimation";
 
 import type { CaseSolutionShot } from "@/data/types";
 
@@ -34,18 +35,23 @@ export function SolutionShot({
       <div className="relative h-solution-shot w-full overflow-hidden rounded-card bg-surface">
         {shot.live ? (
           // Тот же флоу, что в превью кейса на главной: onboarding-flow — номер и SMS,
-          // onboarding-passcode — установка кода доступа. Телефон целиком (1985:4096) той же
+          // onboarding-passcode — установка кода доступа, transfer-sheet — перевод и шторка
+          // «Откройте переводы». Телефон целиком (1985:4096) той же
           // ширины и на том же top, что и картинка, низ срезает карточка.
           <div
             className="absolute left-1/2 aspect-[1985/4096] max-w-full -translate-x-1/2"
             style={{ top: shot.top, width: shot.width }}
           >
-            <OnboardingFlowAnimation
-              alt={shot.alt}
-              part={
-                shot.live === "onboarding-passcode" ? "passcode" : "registration"
-              }
-            />
+            {shot.live === "transfer-sheet" ? (
+              <TransferSheetAnimation alt={shot.alt} />
+            ) : (
+              <OnboardingFlowAnimation
+                alt={shot.alt}
+                part={
+                  shot.live === "onboarding-passcode" ? "passcode" : "registration"
+                }
+              />
+            )}
           </div>
         ) : (
           <Image
