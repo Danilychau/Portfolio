@@ -1,5 +1,5 @@
 import { phoneScreen } from "./phone-screen";
-import type { CaseContent, MockupImage } from "./types";
+import type { CaseContent, MockupImage, PhoneScrollList } from "./types";
 
 /** Картинки и иконки кейса, экспорт из Figma. */
 const ASSETS = "/cases/idpay-top-up";
@@ -28,6 +28,33 @@ const solutionScreen = (name: string, alt: string) => phoneScreen(`${ASSETS}/sol
 
 /** Телефон «2. СБП» (Figma 7530:4834 и соседние): 286.67×592. Ширины файлов — как при экспорте. */
 const sbpScreen = (name: string, alt: string) => phoneScreen(`${ASSETS}/solution/${name}`, "card", alt);
+
+/**
+ * Список банков для «Выбора банка»: слой Banks (Figma 7594:5903), экспорт — sbp-banks-source@3x.png.
+ * В картинке sbp-bank-4k (1985px по ширине) список начинается в точке 162×1665 и шириной 1660px,
+ * то есть при телефоне 287px — 23.42×240.73. Окно стоит на целых пикселях от угла телефона (23×240),
+ * а дробный остаток — прозрачное поле в файлах @2x–@4x: иначе браузер округляет картинку
+ * и окно по отдельности, и первый кадр расходится с картинкой на пиксель.
+ */
+const bankFiles = (ext: "png" | "webp") =>
+  [2, 3, 4].map((density) => `${ASSETS}/solution/sbp-banks@${density}x.${ext} ${241 * density}w`).join(", ");
+
+/** Доля ширины телефона (287px). +0.005px — чтобы при округлении вниз до 1/64px пиксель остался целым. */
+const ofPhone = (px: number) => `${(((px + 0.005) / 287) * 100).toFixed(4)}%`;
+
+const bankList: PhoneScrollList = {
+  image: {
+    src: `${ASSETS}/solution/sbp-banks@2x.png`,
+    srcSet: bankFiles("png"),
+    webpSrcSet: bankFiles("webp"),
+    width: 241,
+    height: 578,
+    alt: "",
+  },
+  left: ofPhone(23),
+  top: ofPhone(240),
+  width: ofPhone(241),
+};
 
 /**
  * Кейс «idpay. Пополнение счёта и СБП» (Figma 7530:4689).
@@ -241,6 +268,7 @@ export const idpayTopUp: CaseContent = {
           image: sbpScreen("sbp-bank", "Шторка «Выберите банк»: поиск и список банков — Т-Банк, Сбербанк, Альфа Банк и другие"),
           top: 32,
           caption: "«Выбор банка»",
+          scrollList: bankList,
         },
         {
           image: sbpScreen(

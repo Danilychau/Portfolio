@@ -12,6 +12,7 @@ import type {
   CaseSolutionStepsContent,
   MockupImage,
   PhoneCardShot,
+  PhoneScrollList,
   RichText as RichTextValue,
 } from "@/data/types";
 
@@ -133,9 +134,29 @@ function PhoneCard({
           // Положение телефона в карточке — как в макете.
           style={{ top: shot.top }}
         />
+        {shot.scrollList && <ScrollList list={shot.scrollList} top={shot.top} />}
       </div>
       {shot.caption && <figcaption className="text-center text-body text-muted">{shot.caption}</figcaption>}
     </figure>
+  );
+}
+
+/**
+ * Список, который сам прокручивается внутри телефона (.list-scroll в globals.css).
+ * Внешний блок повторяет ширину и положение телефона; окно с белым фоном закрывает
+ * список на картинке и идёт до нижнего края карточки. Верх — через margin:
+ * его проценты считаются от ширины телефона, а не от высоты карточки.
+ */
+function ScrollList({ list, top }: { list: PhoneScrollList; top: number }) {
+  return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto w-sbp-phone max-w-full" style={{ top }}>
+      <div
+        className="list-scroll-window absolute inset-y-0 overflow-hidden bg-white"
+        style={{ left: list.left, width: list.width, marginTop: list.top }}
+      >
+        <ScreenImage image={list.image} sizes="482px" className="list-scroll w-full" />
+      </div>
+    </div>
   );
 }
 

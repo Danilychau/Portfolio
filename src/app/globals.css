@@ -1163,6 +1163,41 @@ body {
 }
 
 /*
+ * Список банков в карточке «Выбор банка» (idpay, СБП) прокручивается внутри телефона, 9.5 с по кругу:
+ * 0–1 с — пауза, 1–5 с — вниз, 5–6.5 с — пауза, 6.5–9.5 с — обратно вверх.
+ * Нижняя точка: конец списка на 24px выше низа окна (100cqh — высота окна, 100% — списка).
+ * При prefers-reduced-motion список стоит на месте, как на картинке.
+ */
+@keyframes list-scroll {
+  0%,
+  10.526% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  52.632%,
+  68.421% {
+    transform: translateY(calc(100cqh - 24px - 100%));
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@layer components {
+  .list-scroll-window {
+    container-type: size;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .list-scroll {
+      animation: list-scroll 9.5s linear infinite;
+      will-change: transform;
+    }
+  }
+}
+
+/*
  * «Дыхание» стрелки в плашке «↓ Кейсы»: -1.5px → 1.5px → -1.5px вокруг исходного
  * положения, бесконечно, без пауз. Двигается только иконка; при prefers-reduced-motion
  * анимации нет и стрелка стоит на месте.

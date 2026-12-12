@@ -782,6 +782,19 @@ export interface PhoneCardShot {
   image: MockupImage;
   top: number;
   caption?: string;
+  /** Список, который прокручивается внутри экрана поверх image. */
+  scrollList?: PhoneScrollList;
+}
+
+/**
+ * Прокручиваемый список поверх статичного экрана. left, top, width — CSS-проценты
+ * от ШИРИНЫ телефона (top тоже), поэтому список держится за телефон на любой ширине.
+ */
+export interface PhoneScrollList {
+  image: MockupImage;
+  left: string;
+  top: string;
+  width: string;
 }
 
 /**
