@@ -246,13 +246,17 @@ function PaywallSolution({ content }: { content: CaseSolutionPaywallContent }) {
             кусок экрана идёт над текстом, по центру, и так же срезан верхней
             кромкой карточки. С sm — как в макете: слой обрезки на всю карточку,
             экран на 50% + 41px от левого края и −366px от верха.
+            Экран по кругу выезжает из-за правого края карточки — та же анимация
+            feature-slide, что в «Быстрой идентификации» idpay (CaseAbout).
+            --slide-from — старт за краем: sm+ — 550 − 316 = 234px, +2px запаса,
+            до sm — полкарточки (≤ 50vw) и полтелефона.
           */}
           <div className="relative flex flex-col overflow-hidden rounded-card bg-surface sm:h-paywall-crop">
             <div aria-hidden="true" className="relative h-paywall-crop-mobile sm:absolute sm:inset-0 sm:h-auto">
               <PaywallScreen
                 screen={screen}
                 decorative
-                className="absolute bottom-0 left-1/2 h-auto w-paywall-screen -translate-x-1/2 sm:top-paywall-crop-top sm:bottom-auto sm:left-[calc(50%+var(--spacing-paywall-crop-left))] sm:translate-x-0"
+                className="feature-slide absolute bottom-0 left-1/2 h-auto w-paywall-screen -translate-x-1/2 sm:top-paywall-crop-top sm:bottom-auto sm:left-[calc(50%+var(--spacing-paywall-crop-left))] sm:translate-x-0 [--slide-from:calc(50vw+148px)] sm:[--slide-from:236px]"
               />
             </div>
             <div className="relative flex flex-col gap-2 px-5 pt-6 pb-8 sm:w-paywall-detail sm:box-content sm:pt-8 sm:pr-0 sm:pb-0">

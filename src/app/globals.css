@@ -1132,7 +1132,7 @@ body {
 }
 
 /*
- * Телефон в карточке «Быстрая идентификация» выезжает справа и уезжает обратно, 4.2 с по кругу:
+ * Телефон в карточках «Быстрая идентификация» (idpay) и «Все условия под кнопкой» (МТС Музыка) выезжает справа и уезжает обратно, 4.2 с по кругу:
  * 0–0.9 с — выезд одним мягким движением прямо в позицию макета, без перелёта (ease-out cubic),
  * 0.9–3.3 с — стоит, 3.3–3.9 с — уезжает вправо (ease-in), 3.9–4.2 с — пауза за краем.
  * Старт за краем карточки задаёт --slide-from. При prefers-reduced-motion телефон стоит на месте.
@@ -1476,5 +1476,79 @@ body {
   .premium-header[data-visible] {
     transform: none;
     transition: none;
+  }
+}
+
+/*
+ * Волна роста в карточке «Delta CLV» (GrowthWave), цикл 4.5 с:
+ *   0–2.4 с   (0–53.333%)  линия прорисовывается слева направо;
+ *   2.4–3.6 с (–80%)       свечение усиливается и возвращается;
+ *   3.6–4.2 с (–93.333%)   линия исчезает по opacity;
+ *   4.2–4.5 с              пауза.
+ * Длина пути — 1 (pathLength). Без анимации (prefers-reduced-motion) волна стоит целиком.
+ */
+.wave-glow {
+  opacity: var(--wave-glow-opacity);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wave {
+    animation: wave-fade 4.5s linear infinite;
+  }
+
+  /* Пробел длиннее пути: иначе в его конце появился бы круглый cap следующего штриха */
+  .wave-line {
+    stroke-dasharray: 1 2;
+    animation: wave-draw 4.5s linear infinite;
+  }
+
+  .wave-glow {
+    animation:
+      wave-draw 4.5s linear infinite,
+      wave-pulse 4.5s linear infinite;
+  }
+
+  .wave[data-paused],
+  .wave[data-paused] * {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes wave-draw {
+  0% {
+    stroke-dashoffset: 1;
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  53.333%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes wave-pulse {
+  0%,
+  53.333% {
+    opacity: var(--wave-glow-opacity);
+    animation-timing-function: ease-in-out;
+  }
+  66.667% {
+    opacity: calc(var(--wave-glow-opacity) * 2);
+    animation-timing-function: ease-in-out;
+  }
+  80%,
+  100% {
+    opacity: var(--wave-glow-opacity);
+  }
+}
+
+@keyframes wave-fade {
+  0%,
+  80% {
+    opacity: 1;
+    animation-timing-function: ease-in-out;
+  }
+  93.333%,
+  100% {
+    opacity: 0;
   }
 }

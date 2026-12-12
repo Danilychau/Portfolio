@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useInView } from "framer-motion";
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 
 import { buildGrowthWave, WAVE_BOTTOM_OFFSET, WAVE_INLINE_PADDING, type GrowthWave as Wave } from "@/lib/growth-wave";
 
@@ -23,11 +24,17 @@ const STOPS = [
  * контейнера — viewBox не масштабируется, обводка остаётся в px.
  * До первого замера (SSR) волна не рисуется — карточка фиксированной высоты,
  * вёрстка не прыгает.
+ *
+ * Анимация (цикл 4.5 с) — классы wave-* в globals.css: линия прорисовывается
+ * слева направо, свечение один раз усиливается, линия гаснет. Длина пути
+ * нормирована (pathLength=1), поэтому ресайз цикл не сбивает. Вне экрана — пауза,
+ * при prefers-reduced-motion волна стоит целиком.
  */
 export function GrowthWave() {
   const ref = useRef<HTMLDivElement>(null);
   const [wave, setWave] = useState<Wave | null>(null);
   const id = useId();
+  const inView = useInView(ref, { amount: 0.2 });
 
   useLayoutEffect(() => {
     const element = ref.current;
@@ -57,7 +64,8 @@ export function GrowthWave() {
           width={wave.width}
           height={wave.height}
           viewBox={`0 0 ${wave.width} ${wave.height}`}
-          className="block overflow-visible"
+          className="wave block overflow-visible"
+          data-paused={inView ? undefined : ""}
           style={{ marginInline: WAVE_INLINE_PADDING }}
           shapeRendering="geometricPrecision"
           fill="none"
@@ -78,30 +86,35 @@ export function GrowthWave() {
           </defs>
 
           <path
+            className="wave-line wave-glow"
+            pathLength={1}
             d={wave.path}
             stroke={`url(#${gradientId})`}
             strokeWidth={wave.glow.width}
             strokeLinecap="round"
             strokeLinejoin="round"
-            opacity={wave.glow.opacity}
+            style={{ "--wave-glow-opacity": wave.glow.opacity } as CSSProperties}
             filter={`url(#${glowId})`}
           />
           <path
+            className="wave-line wave-glow"
+            pathLength={1}
             d={wave.path}
             stroke={`url(#${gradientId})`}
             strokeWidth={wave.soft.width}
             strokeLinecap="round"
             strokeLinejoin="round"
-            opacity={wave.soft.opacity}
+            style={{ "--wave-glow-opacity": wave.soft.opacity } as CSSProperties}
             filter={`url(#${softId})`}
           />
           <path
+            className="wave-line"
+            pathLength={1}
             d={wave.path}
             stroke={`url(#${gradientId})`}
             strokeWidth={wave.core}
             strokeLinecap="round"
             strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
           />
         </svg>
       )}
