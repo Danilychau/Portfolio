@@ -50,7 +50,7 @@ export default function CasePage({ params }: PageProps<"/cases/[slug]">) {
           <Sections params={params} />
         </Suspense>
 
-        {/* Контакты (Figma 7499:3088): через gap-block 56px после «Результата» */}
+        {/* Контакты (Figma 7599:3163): через gap-block 56px после «Результата» */}
         <div id="contacts" data-slot="case-contacts" {...enterIn(contactsIndex)} className="scroll-mt-page-top">
           <CaseContacts content={caseContacts} />
         </div>

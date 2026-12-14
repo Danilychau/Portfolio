@@ -64,7 +64,7 @@ export const colorTokens: ColorToken[] = [
     name: "rule",
     className: "bg-rule",
     figmaValue: "#F4F4F4",
-    usage: "Линия у заголовка блока, линия над «Для связи»",
+    usage: "Линия у заголовка блока, линия над «Контактами»",
     compare: true,
   },
   {

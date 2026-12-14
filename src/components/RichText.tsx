@@ -31,17 +31,15 @@ function splitIntoWords(text: string): ReactNode[] {
 
 /**
  * Рендерит строку с выделениями. Выделения начертанием — <strong>.
- * underlineLinks — ссылки подчёркнуты всегда (блок «О себе»), иначе только при hover.
+ * Ссылки всегда подчёркнуты (блок «О себе»).
  * splitWords — обычный и приглушённый текст бьётся на слова [data-word], а ссылки
  * и выделения начертанием помечаются [data-word] целиком и проявляются одним куском.
  */
 export function RichText({
   value,
-  underlineLinks = false,
   splitWords = false,
 }: {
   value: RichTextValue;
-  underlineLinks?: boolean;
   splitWords?: boolean;
 }) {
   const unit = splitWords ? wordAttr : {};
@@ -60,7 +58,7 @@ export function RichText({
           className={[
             color,
             part.weight && weightClass[part.weight],
-            underlineLinks ? "link-underline" : "underline-offset-2 transition-colors hover:underline",
+            "link-underline",
             "rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
           ]
             .filter(Boolean)

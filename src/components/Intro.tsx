@@ -1,40 +1,9 @@
-import Image from "next/image";
-
+import { ContactButton } from "@/components/ContactButton";
 import { GooeyTooltip } from "@/components/GooeyTooltip";
 import { RichText } from "@/components/RichText";
 import { RotatingWords } from "@/components/RotatingWords";
 import { contacts, profile } from "@/data/portfolio";
-import type { ContactLink } from "@/data/types";
 import { formatMonthYear, toDateTimeAttr } from "@/lib/format";
-
-const buttonClass =
-  "relative flex size-8 items-center justify-center overflow-hidden rounded-button motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out hover:scale-[1.04] active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground";
-
-function ContactButton({ link }: { link: ContactLink }) {
-  const { icon } = link;
-
-  return (
-    <a
-      href={link.href}
-      aria-label={link.ariaLabel}
-      className={icon?.hasBackground ? buttonClass : `${buttonClass} bg-(image:--gradient-button)`}
-    >
-      {icon ? (
-        <Image
-          src={icon.src}
-          alt=""
-          width={icon.width}
-          height={icon.height}
-          className="absolute block max-w-none"
-          // Размер и координаты иконки — как в макете.
-          style={{ left: icon.x, top: icon.y, width: icon.width, height: icon.height }}
-        />
-      ) : (
-        <span className="text-button text-on-dark opacity-90">{link.label}</span>
-      )}
-    </a>
-  );
-}
 
 /** Шапка: мини-аватар с именем, опыт, описание, ссылки (Figma 7580:2977, блок имени — 2450:11691). */
 export function Intro() {
@@ -86,7 +55,7 @@ export function Intro() {
       {/* Описание: в интро проявляется по словам */}
       {bio.map((paragraph, index) => (
         <p key={index} data-intro-part="hero">
-          <RichText value={paragraph} underlineLinks splitWords />
+          <RichText value={paragraph} splitWords />
         </p>
       ))}
 

@@ -844,12 +844,13 @@ export interface CaseResultContent {
 }
 
 /**
- * Блок «Контакты» в конце страницы кейса (Figma 7499:3088):
- * короткая линия 64×1 и строка «Для связи напиши мне в Telegram ツ».
+ * Блок «Контакты» в конце страницы кейса (Figma 7599:3163):
+ * короткая линия 64×1, строка текста и кнопка Telegram.
  */
 export interface CaseContactsContent {
-  /** Ссылка — сегмент с href, выделение Medium — weight: "medium". */
-  text: RichText;
+  text: string;
+  /** Та же ссылка, что в шапке главной. */
+  link: ContactLink;
 }
 
 /**

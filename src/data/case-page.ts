@@ -3,7 +3,7 @@ import { idpayTopUp } from "./case-idpay-top-up";
 import { kantListing } from "./case-kant-listing";
 import { mtsMusicPaywall } from "./case-mts-music";
 import { mtsMusicPremium } from "./case-mts-music-premium";
-import { TELEGRAM_URL } from "./portfolio";
+import { telegramLink } from "./portfolio";
 import type { CaseContactsContent, CaseContent, CaseNavContent } from "./types";
 
 /**
@@ -23,13 +23,10 @@ export const caseNav: CaseNavContent = {
   ],
 };
 
-/** Блок «Контакты» (Figma 7499:3088) — общий для всех кейсов. */
+/** Блок «Контакты» (Figma 7599:3163) — общий для всех кейсов. */
 export const caseContacts: CaseContactsContent = {
-  text: [
-    "Для связи напиши мне в ",
-    { text: "Telegram", weight: "medium", href: TELEGRAM_URL },
-    " ツ",
-  ],
+  text: "Найм, проект, вопрос. Пишите в Telegram.",
+  link: telegramLink,
 };
 
 /** Контент страниц кейсов: idpay «Онбординг», МТС Музыка «Пейволл», idpay «Пополнение и СБП», МТС Музыка «Вместе с Premium», Кант «Листинг». */

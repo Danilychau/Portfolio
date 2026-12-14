@@ -1,4 +1,4 @@
-import type { Contacts, Job, Profile, SectionHeading } from "./types";
+import type { ContactLink, Contacts, Job, Profile, SectionHeading } from "./types";
 
 // Контент перенесён из макета Figma (Portfolio, фрейм «-»).
 
@@ -99,6 +99,15 @@ export const LINKEDIN_URL = "#";
 
 // Иконки выгружены из макета (Figma 7580:2998 и 7580:3002).
 // x/y — положение иконки внутри кнопки 32×32.
+// telegramLink — ещё и в «Контактах» в конце кейсов.
+export const telegramLink: ContactLink = {
+  label: "Telegram",
+  ariaLabel: "Telegram",
+  tooltip: "Telegram",
+  href: TELEGRAM_URL,
+  icon: { src: "/images/intro/telegram.svg", width: 16.0596, height: 13.9395, x: 7.24, y: 9.03 },
+};
+
 export const contacts: Contacts = {
   cv: {
     label: "CV",
@@ -107,13 +116,7 @@ export const contacts: Contacts = {
     href: CV_URL,
   },
   links: [
-    {
-      label: "Telegram",
-      ariaLabel: "Telegram",
-      tooltip: "Telegram",
-      href: TELEGRAM_URL,
-      icon: { src: "/images/intro/telegram.svg", width: 16.0596, height: 13.9395, x: 7.24, y: 9.03 },
-    },
+    telegramLink,
     {
       label: "LinkedIn",
       ariaLabel: "LinkedIn",
