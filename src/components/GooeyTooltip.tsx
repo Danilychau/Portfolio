@@ -1,41 +1,26 @@
 "use client";
 
-import {
-  animate,
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useTransform,
-  type Transition,
-} from "framer-motion";
-import { useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { animate, motion, useMotionValue, useTransform, type Transition } from "framer-motion";
+import { useId, useRef, useState, type FocusEvent, type PointerEvent, type ReactNode } from "react";
+
+import { clamp, DROP, DROP_TOP, dropShape, mix, useTooltipMotion } from "@/lib/tooltip-motion";
+import { isHiddenByIntro } from "@/lib/use-hover-card";
 
 // Ряд кнопок: 32px, шаг 42px (size-8 + gap-intro-links-gap).
 const BUTTON = 32;
 const STEP = 42;
 const BUTTON_RADIUS = 13.333;
 
-// Подсказка над кнопкой.
+// Подсказка над кнопкой или ссылкой.
 const GAP = 6;
 const HEIGHT = 26;
 
-// Капля, из которой вырастает подсказка. В начале целиком спрятана за кнопкой.
-const DROP = 14;
-const DROP_TOP = 5;
-
-const OPEN: Transition = { type: "spring", stiffness: 130, damping: 18 };
-const CLOSE: Transition = { type: "spring", stiffness: 170, damping: 26 };
-// При переходе к соседней кнопке передний край капли идёт быстрее заднего.
+// При переходе к соседнему элементу передний край капли идёт быстрее заднего.
 const LEAD: Transition = { type: "spring", stiffness: 300, damping: 29 };
 const TRAIL: Transition = { type: "spring", stiffness: 170, damping: 23 };
-const FADE: Transition = { duration: 0.15, ease: "easeOut" };
 // Смена текста: старый гаснет раньше, чем проявится новый.
 const TEXT_IN: Transition = { duration: 0.15, delay: 0.08, ease: "easeOut" };
 const TEXT_OUT: Transition = { duration: 0.08, ease: "easeOut" };
-
-const clamp = (value: number) => Math.min(1, Math.max(0, value));
-const mix = (from: number, to: number, amount: number) => from + (to - from) * amount;
-const center = (index: number) => index * STEP + BUTTON / 2;
 
 function roundedRect(x: number, y: number, width: number, height: number, radius: number) {
   const r = Math.min(radius, width / 2, height / 2);
@@ -44,19 +29,19 @@ function roundedRect(x: number, y: number, width: number, height: number, radius
   return `M${x + r} ${y}h${width - 2 * r}${arc(r, r)}v${height - 2 * r}${arc(-r, r)}h${2 * r - width}${arc(-r, -r)}v${2 * r - height}${arc(r, -r)}z`;
 }
 
-/** Капля с шейкой. progress: 0 — внутри кнопки, 1 — раскрытая подсказка. */
-function dropPath(progress: number, left: number, right: number) {
+/** Основание под кнопкой, на 1px меньше неё: контур кнопки не меняется. */
+const basePath = (x: number) => roundedRect(x + 1, 1, BUTTON - 2, BUTTON - 2, BUTTON_RADIUS - 1);
+
+/** Капля с шейкой. progress: 0 — внутри кнопки, 1 — раскрытая подсказка. centers — середины элементов. */
+function dropPath(progress: number, left: number, right: number, centers: number[]) {
   const x = (left + right) / 2;
   // Между кнопками капля идёт поверху, чтобы не показаться в просвете.
-  const nearest = center(Math.max(0, Math.round((x - BUTTON / 2) / STEP)));
-  const away = clamp((Math.abs(x - nearest) - 3) / 9);
+  const distance = Math.min(...centers.map((center) => Math.abs(x - center)));
+  const away = clamp((distance - 3) / 9);
 
-  const rise = Math.max(Math.sin((clamp(progress / 0.75) * Math.PI) / 2), away);
-  const spread = Math.max(0, (progress - 0.3) / 0.7) ** 1.4;
-
-  const width = mix(DROP, right - left, spread);
-  const height = mix(DROP, HEIGHT, clamp(spread * 1.3));
-  const bottom = mix(DROP_TOP + DROP, -GAP, rise);
+  const { rise, width, height } = dropShape(progress, right - left, HEIGHT);
+  // В начале капля целиком спрятана за кнопкой.
+  const bottom = mix(DROP_TOP + DROP, -GAP, Math.max(rise, away));
   const drop = roundedRect(x - width / 2, bottom - height, width, height, HEIGHT / 2);
 
   const neck = mix(DROP, 0, clamp((progress - 0.2) / 0.65)) * (1 - away);
@@ -67,97 +52,117 @@ function dropPath(progress: number, left: number, right: number) {
 }
 
 interface GooeyTooltipProps {
-  /** Подписи в порядке кнопок. */
+  /** Подписи в порядке элементов. */
   labels: string[];
-  /** Список кнопок: каждая — в своём <li>. */
+  /**
+   * button — ряд кнопок 32×32, каждая в своём <li>; капля выходит из-за кнопки.
+   * link — ссылки [data-tooltip-link] в тексте; капля выходит из-за верхнего края ссылки.
+   */
+  anchor?: "button" | "link";
   children: ReactNode;
 }
 
-/** Подсказка, которая вытекает из кнопки каплей и перетекает к соседней. */
-export function GooeyTooltip({ labels, children }: GooeyTooltipProps) {
-  const reduceMotion = useReducedMotion();
+/** Подсказка, которая вытекает из кнопки или ссылки каплей и перетекает к соседней. */
+export function GooeyTooltip({ labels, anchor = "button", children }: GooeyTooltipProps) {
+  const { reduceMotion, progress, fade, visibility, textOpacity, textBlur, ...tooltip } = useTooltipMotion();
   const [active, setActive] = useState(-1);
+  const filterId = useId();
+  const isLink = anchor === "link";
+  const containerRef = useRef<HTMLDivElement>(null);
   const labelRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
-  const progress = useMotionValue(0);
   const left = useMotionValue(0);
   const right = useMotionValue(0);
-  // Только для prefers-reduced-motion: подсказка проявляется целиком.
-  const fade = useMotionValue(1);
+  // Верх элемента: у кнопок всегда 0, у ссылок зависит от строки.
+  const top = useMotionValue(0);
+  const centers = useMotionValue<number[]>([]);
 
-  const path = useTransform([progress, left, right], ([p, l, r]: number[]) => dropPath(p, l, r));
-  const visibility = useTransform([progress, fade], ([p, f]: number[]) =>
-    p > 0.002 && f > 0 ? "visible" : "hidden",
-  );
   const x = useTransform([left, right], ([l, r]: number[]) => (l + r) / 2);
-  const textShown = useTransform(progress, [0.72, 0.97], [0, 1]);
-  const textOpacity = useTransform([textShown, fade], ([t, f]: number[]) => t * f);
-  const textBlur = useTransform(textShown, (t) => (t < 1 ? `blur(${4 * (1 - t)}px)` : "none"));
+  const textY = useTransform(top, (t) => t - GAP - HEIGHT);
+  const path = useTransform(() => {
+    const drop = dropPath(progress.get(), left.get(), right.get(), centers.get());
+    // У ссылок основание одно, едет вместе с каплей и целиком обрезано.
+    return isLink ? drop + basePath(x.get() - BUTTON / 2) : drop;
+  });
+
+  function getAnchors() {
+    return Array.from(containerRef.current?.querySelectorAll<HTMLElement>(isLink ? "[data-tooltip-link]" : "li") ?? []);
+  }
 
   function show(index: number) {
     const label = labelRefs.current[index];
-    if (!label) return;
+    const anchors = getAnchors();
+    if (!label || !containerRef.current || isHiddenByIntro(anchors[index])) return;
+
+    const origin = containerRef.current.getBoundingClientRect();
+    const rects = anchors.map((item) => item.getBoundingClientRect());
+    centers.set(rects.map((rect) => Math.round(rect.left + rect.width / 2 - origin.left)));
+    const center = centers.get()[index];
+    const nextTop = Math.round(rects[index].top - origin.top);
 
     // Чётная ширина: края подсказки попадают в целые пиксели.
     const half = Math.round(label.offsetWidth / 2);
-    const nextLeft = center(index) - half;
-    const nextRight = center(index) + half;
+    const nextLeft = center - half;
+    const nextRight = center + half;
     const hidden = visibility.get() === "hidden";
 
     setActive(index);
 
-    // Пока капля спрятана за кнопкой, её можно сразу поставить за другую.
+    // Пока капля спрятана, её можно сразу поставить к другому элементу.
     if (hidden || reduceMotion || progress.get() < 0.1) {
       left.jump(nextLeft);
       right.jump(nextRight);
+      top.jump(nextTop);
     } else {
       const toRight = nextLeft + nextRight > left.get() + right.get();
       animate(left, nextLeft, toRight ? TRAIL : LEAD);
       animate(right, nextRight, toRight ? LEAD : TRAIL);
+      animate(top, nextTop, LEAD);
     }
 
-    if (reduceMotion) {
-      if (hidden) fade.jump(0);
-      progress.jump(1);
-      animate(fade, 1, FADE);
-    } else {
-      fade.jump(1);
-      animate(progress, 1, OPEN);
-    }
+    tooltip.show();
   }
 
   function handlePointerOver(event: PointerEvent<HTMLDivElement>) {
     if (event.pointerType === "touch") return;
 
     const target = event.target as Node;
-    const items = Array.from(event.currentTarget.querySelectorAll("li"));
-    const index = items.findIndex((item) => item.contains(target));
-    // В просвете между кнопками подсказка остаётся на месте.
+    const index = getAnchors().findIndex((item) => item.contains(target));
     if (index !== -1) show(index);
+    // В просвете между кнопками подсказка остаётся на месте, на тексте между ссылками — уходит.
+    else if (isLink) tooltip.hide();
   }
 
-  function hide() {
-    if (reduceMotion) animate(fade, 0, FADE);
-    else animate(progress, 0, CLOSE);
+  // У ссылок адрес виден и с клавиатуры.
+  function handleFocus({ target }: FocusEvent<HTMLDivElement>) {
+    if (target.matches(":focus-visible")) show(getAnchors().indexOf(target));
   }
 
   return (
-    <div className="relative isolate" onPointerOver={handlePointerOver} onPointerLeave={hide}>
+    <div
+      ref={containerRef}
+      className="relative isolate"
+      onPointerOver={handlePointerOver}
+      onPointerLeave={tooltip.hide}
+      onFocus={isLink ? handleFocus : undefined}
+      onBlur={isLink ? tooltip.hide : undefined}
+    >
       <motion.svg
         aria-hidden="true"
-        width={BUTTON}
+        width={isLink ? "100%" : BUTTON}
         height={BUTTON}
-        className="pointer-events-none absolute top-0 left-0 -z-10 overflow-visible"
-        style={{ visibility, opacity: fade }}
+        // Кнопка закрывает каплю собой. Ссылка — нет, поэтому всё ниже её верхнего края обрезано.
+        className={`pointer-events-none absolute top-0 left-0 overflow-visible ${isLink ? "z-10 [clip-path:inset(-60px_-80px_100%)]" : "-z-10"}`}
+        style={{ y: top, visibility, opacity: fade }}
       >
         <defs>
           {/* Область фильтра с запасом, чтобы не обрезать подсказку по краям. */}
           <filter
-            id="gooey-tooltip"
+            id={filterId}
             filterUnits="userSpaceOnUse"
-            x={-80}
+            x={isLink ? "-20%" : -80}
             y={-60}
-            width={labels.length * STEP + 160}
+            width={isLink ? "140%" : labels.length * STEP + 160}
             height={BUTTON + 80}
             colorInterpolationFilters="sRGB"
           >
@@ -175,18 +180,8 @@ export function GooeyTooltip({ labels, children }: GooeyTooltipProps) {
             </feMerge>
           </filter>
         </defs>
-        <g filter="url(#gooey-tooltip)">
-          {/* Основания под кнопками, на 1px меньше: контур кнопок не меняется. */}
-          {labels.map((label, index) => (
-            <rect
-              key={label}
-              x={index * STEP + 1}
-              y={1}
-              width={BUTTON - 2}
-              height={BUTTON - 2}
-              rx={BUTTON_RADIUS - 1}
-            />
-          ))}
+        <g filter={`url(#${filterId})`}>
+          {!isLink && labels.map((label, index) => <path key={label} d={basePath(index * STEP)} />)}
           <motion.path d={path} />
         </g>
       </motion.svg>
@@ -195,8 +190,8 @@ export function GooeyTooltip({ labels, children }: GooeyTooltipProps) {
 
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-0 text-caption-medium text-on-dark select-none"
-        style={{ x, y: -(GAP + HEIGHT), visibility, opacity: textOpacity, filter: textBlur }}
+        className="pointer-events-none absolute top-0 left-0 z-10 text-caption-medium text-on-dark select-none"
+        style={{ x, y: textY, visibility, opacity: textOpacity, filter: textBlur }}
       >
         {labels.map((label, index) => (
           <motion.span

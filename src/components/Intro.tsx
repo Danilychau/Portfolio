@@ -3,7 +3,17 @@ import { GooeyTooltip } from "@/components/GooeyTooltip";
 import { RichText } from "@/components/RichText";
 import { RotatingWords } from "@/components/RotatingWords";
 import { contacts, profile } from "@/data/portfolio";
+import type { RichText as RichTextValue } from "@/data/types";
 import { formatMonthYear, toDateTimeAttr } from "@/lib/format";
+
+/** Адреса сайтов для подсказок — в порядке ссылок абзаца, без https://. */
+function siteLabels(paragraph: RichTextValue): string[] {
+  return paragraph.flatMap((part) =>
+    typeof part !== "string" && "project" in part && "href" in part.project
+      ? [part.project.href.replace("https://", "")]
+      : [],
+  );
+}
 
 /** Шапка: мини-аватар с именем, опыт, описание, ссылки (Figma 7580:2977, блок имени — 2450:11691). */
 export function Intro() {
@@ -54,9 +64,13 @@ export function Intro() {
 
       {/* Описание: в интро проявляется по словам */}
       {bio.map((paragraph, index) => (
-        <p key={index} data-intro-part="hero">
-          <RichText value={paragraph} splitWords />
-        </p>
+        <div key={index} data-intro-part="hero">
+          <GooeyTooltip anchor="link" labels={siteLabels(paragraph)}>
+            <p>
+              <RichText value={paragraph} splitWords />
+            </p>
+          </GooeyTooltip>
+        </div>
       ))}
 
       <div className="flex flex-col items-start gap-intro-links">

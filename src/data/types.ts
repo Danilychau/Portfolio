@@ -40,18 +40,11 @@ export interface RichTextSegment {
   href?: string;
 }
 
-/** Сайт проекта: в плашке адрес показан без https://. */
-export interface ProjectSite {
-  href: string;
-  /** Иконка 16×16, путь от public. */
-  icon: string;
-}
-
-/** Подчёркнутое название проекта в тексте с плашкой (src/data/project-links.ts). Слово и плашка ведут на сайт. */
+/** Подчёркнутое название проекта в тексте — ссылка на сайт с подсказкой (src/data/project-links.ts). */
 export interface ProjectWithSite {
   text: string;
-  /** Плашка-ссылка на сайт проекта у слова (HoverLabel). */
-  site: ProjectSite;
+  /** Сайт проекта: в подсказке адрес показан без https://. */
+  href: string;
 }
 
 /** Подчёркнутое название проекта с карточкой-превью при наведении (ProjectLink). */

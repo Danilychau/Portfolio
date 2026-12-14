@@ -23,7 +23,7 @@ interface Placement {
 /** Закрывает открытую карточку: одновременно открыта только одна. */
 let closeCurrent: (() => void) | null = null;
 
-/** Во время интро главной слово ещё не проявилось: карточка и плашка не должны опережать текст. */
+/** Во время интро главной слово ещё не проявилось: карточка и подсказка не должны опережать текст. */
 export function isHiddenByIntro(anchor: HTMLElement): boolean {
   const word = anchor.querySelector("[data-word]");
   return word !== null && Number(getComputedStyle(word).opacity) < 0.5;

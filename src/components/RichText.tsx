@@ -1,6 +1,5 @@
 import { Fragment, type ReactNode } from "react";
 
-import { HoverLabel } from "@/components/HoverLabel";
 import { ProjectLink } from "@/components/ProjectLink";
 import type { RichText as RichTextValue, RichTextSegment } from "@/data/types";
 
@@ -36,7 +35,8 @@ function splitIntoWords(text: string): ReactNode[] {
 
 /**
  * Рендерит строку с выделениями. Выделения начертанием — <strong>.
- * Ссылки и названия проектов всегда подчёркнуты (блок «О себе»); у названий — плашка HoverLabel.
+ * Ссылки и названия проектов всегда подчёркнуты (блок «О себе»); подсказку
+ * с адресом у названий даёт GooeyTooltip вокруг абзаца (Intro).
  * splitWords — обычный и приглушённый текст бьётся на слова [data-word], а ссылки
  * и выделения начертанием помечаются [data-word] целиком и проявляются одним куском.
  */
@@ -55,7 +55,21 @@ export function RichText({
     if ("project" in part) {
       const { project } = part;
       if ("image" in project) return <ProjectLink key={index} text={project.text} image={project.image} />;
-      return <HoverLabel key={index} text={project.text} site={project.site} />;
+      return (
+        <a
+          key={index}
+          data-tooltip-link=""
+          href={project.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-sm [display:inline-block] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+        >
+          {/* Двигается только само слово, область наведения стоит на месте */}
+          <span data-word="" className="[display:inline-block]">
+            <span className="link-word link-underline">{project.text}</span>
+          </span>
+        </a>
+      );
     }
 
     const color = [part.muted && "text-muted", part.italic && "italic"].filter(Boolean).join(" ") || undefined;

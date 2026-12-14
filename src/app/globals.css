@@ -14,11 +14,6 @@
     --link-lift: 0px;
   }
 
-  /* Плашка у подчёркнутых слов (HoverLabel) */
-  --hover-label-fill: rgb(255 255 255 / 0.84);
-  --hover-label-edge: rgb(5 30 29 / 0.1);
-  --hover-label-ink: #000000;
-
   /* Цвета */
   --background: #ffffff;
   --foreground: #111111;
@@ -171,7 +166,7 @@
   /* Плашка «Счет idpay / Пополнить через СБП» поверх экрана (UI приложения) */
   --sheet: rgb(18 16 24 / 0.8);
   --sheet-text: #fbfbfb;
-  --sheet-icon: #f7f7f7;
+  --sheet-icon: #ffffff;
   --sheet-button: #403f47;
   /*
    * Обводка плашки (Figma 7530:4733): 0.925px по центру контура, два линейных
@@ -350,9 +345,6 @@
   --color-sms-cell-active: var(--sms-cell-active);
   --color-sms-ink: var(--sms-ink);
   --color-on-dark: var(--on-dark);
-  --color-hover-label-fill: var(--hover-label-fill);
-  --color-hover-label-edge: var(--hover-label-edge);
-  --color-hover-label-ink: var(--hover-label-ink);
   --color-on-dark-muted: var(--on-dark-muted);
   --color-on-dark-soft: var(--on-dark-soft);
   --color-card-subtle: var(--card-subtle);
@@ -656,8 +648,6 @@
   --shadow-card-feature: inset 8.58px 7.92px 26.994px -13.2px rgb(255 255 255 / 0.3);
   /* Еле заметная тень под кнопкой звуков */
   --shadow-sound-button: 0 1px 2px rgb(0 0 0 / 0.04);
-  /* Плашка у подчёркнутых слов (HoverLabel) */
-  --shadow-hover-label: 0 12px 28px rgb(5 30 29 / 0.12);
 
   /* Появление блоков страницы ([data-in]): мягкий ease-out без отскока */
   --ease-soft: cubic-bezier(0.2, 0.6, 0.2, 1);
@@ -732,12 +722,6 @@
   --text-label--line-height: 20px;
   --text-label--letter-spacing: -0.005em;
   --text-label--font-weight: 400;
-
-  /* Плашка у подчёркнутых слов (HoverLabel) */
-  --text-hover-label: 12px;
-  --text-hover-label--line-height: 16px;
-  --text-hover-label--letter-spacing: -0.06px;
-  --text-hover-label--font-weight: 500;
 
   --text-caption: 12px;
   --text-caption--line-height: 16px;
@@ -1426,43 +1410,17 @@ body {
 }
 
 /*
- * Слово с карточкой (ProjectLink) или плашкой (HoverLabel): поднимается на 2px вместе с подчёркиванием, пока они на экране.
+ * Слово с карточкой (ProjectLink) поднимается на 2px вместе с подчёркиванием, пока она на экране,
+ * слово-ссылка с подсказкой (RichText) — пока на ней курсор или фокус с клавиатуры.
  * Двигается только текст внутри ссылки, сама ссылка и область наведения стоят на месте.
  * При prefers-reduced-motion --link-lift равен 0.
  */
 @utility link-word {
   transition: transform var(--link-duration) var(--link-ease);
 
-  &[data-open] {
+  &[data-open],
+  a:is(:hover, :focus-visible) & {
     transform: translateY(calc(-1 * var(--link-lift)));
-  }
-}
-
-/*
- * Плашка-ссылка у подчёркнутых слов (HoverLabel). Положение задаёт обёртка из JS,
- * без перехода. Анимируются только opacity и scale.
- * По бокам отступ 12px: поле 11px + обводка 1px. Высота 32px.
- */
-@utility hover-label {
-  @apply flex h-8 items-center gap-2 rounded-round border border-hover-label-edge bg-hover-label-fill px-2.75 text-hover-label whitespace-nowrap text-hover-label-ink shadow-hover-label;
-  opacity: 0;
-  scale: 0.96;
-  transition:
-    opacity 120ms ease,
-    scale 160ms cubic-bezier(0.23, 1, 0.32, 1);
-
-  &[data-open] {
-    opacity: 1;
-    scale: 1;
-
-    @starting-style {
-      opacity: 0;
-      scale: 0.96;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
   }
 }
 
