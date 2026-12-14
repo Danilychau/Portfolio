@@ -40,11 +40,33 @@ export interface RichTextSegment {
   href?: string;
 }
 
+/** Сайт проекта: в плашке адрес показан без https://. */
+export interface ProjectSite {
+  href: string;
+  /** Иконка 16×16, путь от public. */
+  icon: string;
+}
+
+/** Подчёркнутое название проекта в тексте с плашкой (src/data/project-links.ts). Слово и плашка ведут на сайт. */
+export interface ProjectWithSite {
+  text: string;
+  /** Плашка-ссылка на сайт проекта у слова (HoverLabel). */
+  site: ProjectSite;
+}
+
+/** Подчёркнутое название проекта с карточкой-превью при наведении (ProjectLink). */
+export interface ProjectWithCard {
+  text: string;
+  /** Картинка карточки целиком: путь от public без суффикса, файлы @1x–@4x.webp. */
+  image: string;
+}
+
 /**
  * Текст с выделениями внутри строки.
- * Обычная строка — text-body основным цветом, объект — фрагмент с выделением.
+ * Обычная строка — text-body основным цветом, объект — фрагмент с выделением
+ * или название проекта.
  */
-export type RichText = ReadonlyArray<string | RichTextSegment>;
+export type RichText = ReadonlyArray<string | RichTextSegment | { project: ProjectWithSite | ProjectWithCard }>;
 
 export interface ImageAsset {
   /** Путь от public, например /images/cases/idpay-onboarding-1.png */

@@ -1,11 +1,16 @@
 import { Fragment, type ReactNode } from "react";
 
+import { HoverLabel } from "@/components/HoverLabel";
+import { ProjectLink } from "@/components/ProjectLink";
 import type { RichText as RichTextValue, RichTextSegment } from "@/data/types";
 
 const weightClass: Record<NonNullable<RichTextSegment["weight"]>, string> = {
   medium: "font-medium",
   semibold: "font-semibold",
 };
+
+const linkClass =
+  "link-underline rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground";
 
 /** Атрибут слова для интро главной (HomeIntro): каждое такое слово проявляется из блюра. */
 const wordAttr = { "data-word": "" } as const;
@@ -31,7 +36,7 @@ function splitIntoWords(text: string): ReactNode[] {
 
 /**
  * Рендерит строку с выделениями. Выделения начертанием — <strong>.
- * Ссылки всегда подчёркнуты (блок «О себе»).
+ * Ссылки и названия проектов всегда подчёркнуты (блок «О себе»); у названий — плашка HoverLabel.
  * splitWords — обычный и приглушённый текст бьётся на слова [data-word], а ссылки
  * и выделения начертанием помечаются [data-word] целиком и проявляются одним куском.
  */
@@ -47,6 +52,12 @@ export function RichText({
   return value.map((part, index) => {
     if (typeof part === "string") return splitWords ? <Fragment key={index}>{splitIntoWords(part)}</Fragment> : part;
 
+    if ("project" in part) {
+      const { project } = part;
+      if ("image" in project) return <ProjectLink key={index} text={project.text} image={project.image} />;
+      return <HoverLabel key={index} text={project.text} site={project.site} />;
+    }
+
     const color = [part.muted && "text-muted", part.italic && "italic"].filter(Boolean).join(" ") || undefined;
 
     if (part.href) {
@@ -55,14 +66,7 @@ export function RichText({
           key={index}
           href={part.href}
           {...unit}
-          className={[
-            color,
-            part.weight && weightClass[part.weight],
-            "link-underline",
-            "rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
-          ]
-            .filter(Boolean)
-            .join(" ")}
+          className={[color, part.weight && weightClass[part.weight], linkClass, "link-lift"].filter(Boolean).join(" ")}
         >
           {part.text}
         </a>

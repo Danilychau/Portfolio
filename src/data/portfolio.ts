@@ -1,3 +1,4 @@
+import { projectLinks } from "./project-links";
 import type { ContactLink, Contacts, Job, Profile, SectionHeading } from "./types";
 
 // Контент перенесён из макета Figma (Portfolio, фрейм «-»).
@@ -39,8 +40,7 @@ export const profile: Profile = {
       " ",
       { text: "в", muted: true },
       " ",
-      // TODO: ссылки на idpay, Кант и МТС Музыку — заглушки.
-      { text: "idpay", href: "#" },
+      { project: projectLinks.idpay },
       " ",
       { text: "(Совкомбанк)", muted: true },
       " ",
@@ -56,18 +56,17 @@ export const profile: Profile = {
       " ",
       { text: "Раньше работал в", muted: true },
       " ",
-      { text: "Кант", href: "#" },
+      { project: projectLinks.mts },
       " ",
       { text: "и", muted: true },
       " ",
-      { text: "МТС Музыка", href: "#" },
+      { project: projectLinks.kant },
       ".",
     ],
     [
       { text: "Проектирую своё мобильное приложение", muted: true },
       " ",
-      // TODO: ссылка на Impulse — заглушка.
-      { text: "Impulse", href: "#" },
+      { project: projectLinks.impulse },
       ".",
     ],
   ],
