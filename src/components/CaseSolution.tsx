@@ -1,4 +1,5 @@
 import { BeforeAfter } from "@/components/BeforeAfter";
+import { PhoneCarousel } from "@/components/PhoneCarousel";
 import { RichText } from "@/components/RichText";
 import { ScaledCard } from "@/components/ScaledCard";
 import { ScreenImage } from "@/components/ScreenImage";
@@ -135,6 +136,7 @@ function PhoneCard({
           style={{ top: shot.top }}
         />
         {shot.scrollList && <ScrollList list={shot.scrollList} top={shot.top} />}
+        {shot.carousel && <PhoneCarousel cards={shot.carousel} top={shot.top} />}
       </div>
       {shot.caption && <figcaption className="text-center text-body text-muted">{shot.caption}</figcaption>}
     </figure>

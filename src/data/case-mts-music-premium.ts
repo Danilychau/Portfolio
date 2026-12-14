@@ -21,6 +21,12 @@ function problemShot(name: string, sourceWidth: 640 | 750, alt: string): MockupI
 /** Путь к экрану «Решения» без суффикса и расширения. */
 const solution = (name: string) => `/images/cases/mts-music-premium-solution/${name}`;
 
+/** Карточка сервиса @3x (Figma 7601:3840). */
+const service = (name: string, alt: string) => ({
+  src: `/images/cases/mts-music-premium-services/${name}@3x.png`,
+  alt,
+});
+
 /**
  * Кейс «МТС Музыка. Вместе с Premium» (Figma 7542:8175).
  * Меню (Figma 7542:8345) — общее, caseNav.sections; блоки добавляем по порядку макета.
@@ -179,12 +185,25 @@ export const mtsMusicPremium: CaseContent = {
         text: "Обновил дизайн карточек сервисов и добавил новые. Пагинатор показывает, что карточек несколько, и помогает листать карусель.",
         shots: [
           {
-            image: phoneScreenSharp(
-              solution("services"),
-              "card",
-              "Раздел «Что ещё может МТС Premium»: карусель с карточкой KION и пагинатором",
-            ),
-            top: -95.29,
+            // Экран без плеера, карусели и точек: карусель живая (PhoneCarousel), панель «МТС Музыка»
+            // взята с экрана plans — в исходном экспорте её перекрывал плеер. Низ срезан на 3600px.
+            image: {
+              ...phoneScreenSharp(
+                solution("services-clean"),
+                "card",
+                "Раздел «Что ещё может МТС Premium»: карусель карточек сервисов и пагинатор",
+              ),
+              height: 520.5,
+            },
+            // В макете −95.29; на 7px выше, чтобы низ карточки не резал строку «Только на музыку»
+            top: -102.29,
+            carousel: [
+              service("kion", "KION: смотрите фильмы и сериалы в онлайн-кинотеатре"),
+              service("stroki", "Строки: книги и аудиокниги"),
+              service("urent", "МТС Юрент: бесплатный старт и 5% кешбэка на самокатах"),
+              service("cashback", "МТС Cashback: кешбэк за покупки в экосистеме МТС"),
+              service("belka-car", "Belka Car: кешбэк 15% на каршеринг"),
+            ],
           },
           {
             image: phoneScreenSharp(

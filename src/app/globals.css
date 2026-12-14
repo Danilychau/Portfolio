@@ -31,6 +31,9 @@
   --control: #0a0a0a;
   /* Неактивные точки карусели 8×8 */
   --indicator: #d9d9d9;
+  /* Точки карусели внутри экрана МТС Музыки (PhoneCarousel): неактивная и активная */
+  --phone-dot: #2a2d30;
+  --phone-dot-active: #8d969f;
   /* Активная точка карусели 30×8 */
   --gradient-indicator: linear-gradient(90deg, #a8d4ff 0%, #765cff 50%, #fff5a8 100%);
   /* То же в кейсе Канта (Figma 7573:3776) */
@@ -321,6 +324,8 @@
   --color-divider: var(--divider);
   --color-rule: var(--rule);
   --color-indicator: var(--indicator);
+  --color-phone-dot: var(--phone-dot);
+  --color-phone-dot-active: var(--phone-dot-active);
   --color-control: var(--control);
   --color-card: var(--card);
   --color-card-dark: var(--card-dark);
@@ -1196,6 +1201,75 @@ body {
     .list-scroll {
       animation: list-scroll 9.5s linear infinite;
       will-change: transform;
+    }
+  }
+}
+
+/*
+ * Карточки сервисов (МТС Музыка «Вместе с Premium») сами листаются внутри телефона, 13 с по кругу:
+ * 5 шагов по 2.6 с — 2 с стоит, 0.6 с едет на карточку влево. В ленте 7 слотов: 5 карточек
+ * и копии первых двух; 100% — копия первой карточки, поэтому возврат к 0% не виден.
+ * При prefers-reduced-motion лента стоит на первой карточке.
+ */
+@keyframes card-carousel {
+  0%,
+  15.385% {
+    transform: translateX(0);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  20%,
+  35.385% {
+    transform: translateX(calc(-100% * 1 / 7));
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  40%,
+  55.385% {
+    transform: translateX(calc(-100% * 2 / 7));
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  60%,
+  75.385% {
+    transform: translateX(calc(-100% * 3 / 7));
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  80%,
+  95.385% {
+    transform: translateX(calc(-100% * 4 / 7));
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  100% {
+    transform: translateX(calc(-100% * 5 / 7));
+  }
+}
+
+/*
+ * Точка под каруселью горит свой шаг и гаснет вместе с уходом карточки; 95.385–100% — загорается,
+ * пока её карточка едет на место. У каждой точки свой сдвиг (animation-delay в PhoneCarousel).
+ */
+@keyframes card-carousel-dot {
+  0%,
+  15.385% {
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  20%,
+  95.385% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .card-carousel {
+      animation: card-carousel 13s linear infinite;
+      will-change: transform;
+    }
+    .card-carousel-dot {
+      animation: card-carousel-dot 13s linear infinite;
     }
   }
 }

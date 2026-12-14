@@ -794,6 +794,14 @@ export interface PhoneCardShot {
   caption?: string;
   /** Список, который прокручивается внутри экрана поверх image. */
   scrollList?: PhoneScrollList;
+  /** Карточки карусели, которая сама листается внутри экрана поверх image. */
+  carousel?: readonly PhoneCarouselCard[];
+}
+
+/** Карточка карусели внутри экрана: квадратный экспорт 292×292 @3x. */
+export interface PhoneCarouselCard {
+  src: string;
+  alt: string;
 }
 
 /**
