@@ -733,6 +733,16 @@ export interface BeforeAfterShot {
   image: MockupImage;
   /** ««До»», ««Сейчас»» */
   caption: string;
+  /** Длинный экран, который прокручивается внутри телефона поверх image. */
+  scroll?: ScreenScroll;
+}
+
+/** Скриншот экрана целиком (375pt по ширине) и запас под ним, pt — если его нет в самом файле. */
+export interface ScreenScroll {
+  src: string;
+  bottomSpace?: number;
+  /** Низ кнопки в hero, pt от верха экрана: когда она уходит под шапку «МТС Premium», шапка появляется. */
+  heroButtonBottom?: number;
 }
 
 /** Пара экранов для сравнения: слева — как было, справа — как стало. */

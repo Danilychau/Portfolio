@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 
+import { PremiumHeader, premiumHeaderAt } from "@/components/PremiumHeader";
 import { premiumScroll } from "@/data/premium-scroll";
 
 const { mockup, screen, page, header, images, scroll, barBlur } = premiumScroll;
@@ -15,7 +16,7 @@ const PT = screen.width / page.width;
 const shift = (y: number) => `translateY(${(-(y / page.contentHeight) * 100).toFixed(4)}%)`;
 
 /** Прокрутка, pt, с которой hero-кнопка целиком спрятана под шапкой. */
-const HEADER_AT = header.heroButtonBottom - header.height;
+const HEADER_AT = premiumHeaderAt(header.heroButtonBottom);
 
 /** Текущая прокрутка контента, pt — из его transform в эту секунду анимации. */
 function scrolledPt(content: HTMLElement) {
@@ -149,18 +150,7 @@ export function PremiumScrollAnimation({ alt }: { alt: string }) {
           />
 
           {/* Компактная шапка: над контентом и подложкой статус-бара, под рамкой с 9:41. */}
-          {/* eslint-disable-next-line @next/next/no-img-element -- заранее уменьшенные файлы, без оптимизатора */}
-          <img
-            ref={headerRef}
-            src={images.header.src}
-            srcSet={images.header.srcSet}
-            sizes={images.header.sizes}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="premium-header absolute top-0 left-0 w-full max-w-none"
-            style={{ "--premium-header-shift": u(-8 * PT) } as CSSProperties}
-          />
+          <PremiumHeader ref={headerRef} />
 
           {/* Таб-бар с мини-плеером: размытая подложка, сверху иконки и текст (на чёрном → screen). */}
           <div className="absolute inset-x-0 bottom-0 bg-premium-bar" style={{ ...barMaterial, height: u(page.tabBar * PT) }} />

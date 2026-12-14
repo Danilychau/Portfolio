@@ -131,6 +131,8 @@ export const mtsMusicPremium: CaseContent = {
           "Страница подписки до редизайна: заголовок «Подписка МТС Premium» и крупная карточка преимущества",
         ),
         caption: "«До»",
+        // Запас снизу, чтобы последняя карточка не пряталась под таб-баром; в after.png он уже есть
+        scroll: { src: "/cases/mts/before.png", bottomSpace: 177, heroButtonBottom: 314 },
       },
       {
         image: phoneScreenSharp(
@@ -139,6 +141,7 @@ export const mtsMusicPremium: CaseContent = {
           "Страница подписки сейчас: логотип МТС Premium, кнопка «Подключить бесплатно» и сетка преимуществ",
         ),
         caption: "«Сейчас»",
+        scroll: { src: "/cases/mts/after.png", heroButtonBottom: 379 },
       },
     ],
     // top — положение телефона в карточке: кадр из макета + 0.71px до самой картинки
