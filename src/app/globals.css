@@ -170,6 +170,9 @@
   --gradient-premium-test: linear-gradient(31.5deg, var(--premium-stops));
   --gradient-premium-steps: linear-gradient(58.02deg, var(--premium-stops));
   --gradient-premium-steps-unit: linear-gradient(45.54deg, var(--premium-stops));
+  /* Яркость шагов таймлайна (opacity белого), текущий — 1: предстоящий — серый из макета, пройденный темнее */
+  --step-next: 0.7;
+  --step-done: 0.45;
   /* Линия таймлайна «4 шага» (Figma 7565:3262) */
   --gradient-timeline: linear-gradient(
     180deg,
@@ -1585,5 +1588,165 @@ body {
   93.333%,
   100% {
     opacity: 0;
+  }
+}
+
+/*
+ * Таймлайн «4 шага» у МТС Музыки «Вместе с Premium» (AboutLogoGrid), цикл 6 с:
+ * шаг — 1.5 с (25%), переход — первые 0.35 с шага (5.833%).
+ * Яркость текста и буллета: текущий — 1, предстоящий — --step-next, пройденный — --step-done.
+ * Без анимации (prefers-reduced-motion) — конец цикла: активна «Доработка».
+ */
+.story-step-1,
+.story-step-2,
+.story-step-3 {
+  opacity: var(--step-done);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .story-ring {
+    animation: story-ring 6s linear infinite;
+  }
+
+  .story-ring-last {
+    animation: story-ring-last 6s linear infinite;
+  }
+
+  .story-step-1 {
+    animation: story-step-1 6s linear infinite;
+  }
+
+  .story-step-2 {
+    animation: story-step-2 6s linear infinite;
+  }
+
+  .story-step-3 {
+    animation: story-step-3 6s linear infinite;
+  }
+
+  .story-step-4 {
+    animation: story-step-4 6s linear infinite;
+  }
+
+  .story[data-paused] * {
+    animation-play-state: paused;
+  }
+}
+
+/* Шаг таймлайна — 22px */
+@keyframes story-ring {
+  0% {
+    opacity: 0;
+    transform: none;
+    animation-timing-function: ease-in-out;
+  }
+  5.833%,
+  25% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: ease-in-out;
+  }
+  30.833%,
+  50% {
+    opacity: 1;
+    transform: translateY(22px);
+    animation-timing-function: ease-in-out;
+  }
+  55.833%,
+  75% {
+    opacity: 1;
+    transform: translateY(44px);
+    animation-timing-function: ease-in-out;
+  }
+  80.833%,
+  100% {
+    opacity: 1;
+    transform: translateY(66px);
+  }
+}
+
+/* Ореол на последней точке: подхватывает скользящий в конце цикла и гаснет */
+@keyframes story-ring-last {
+  0% {
+    opacity: 1;
+    animation-timing-function: ease-in-out;
+  }
+  5.833%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes story-step-1 {
+  0% {
+    opacity: var(--step-done);
+    animation-timing-function: ease-in-out;
+  }
+  5.833%,
+  25% {
+    opacity: 1;
+    animation-timing-function: ease-in-out;
+  }
+  30.833%,
+  100% {
+    opacity: var(--step-done);
+  }
+}
+
+@keyframes story-step-2 {
+  0% {
+    opacity: var(--step-done);
+    animation-timing-function: ease-in-out;
+  }
+  5.833%,
+  25% {
+    opacity: var(--step-next);
+    animation-timing-function: ease-in-out;
+  }
+  30.833%,
+  50% {
+    opacity: 1;
+    animation-timing-function: ease-in-out;
+  }
+  55.833%,
+  100% {
+    opacity: var(--step-done);
+  }
+}
+
+@keyframes story-step-3 {
+  0% {
+    opacity: var(--step-done);
+    animation-timing-function: ease-in-out;
+  }
+  5.833%,
+  50% {
+    opacity: var(--step-next);
+    animation-timing-function: ease-in-out;
+  }
+  55.833%,
+  75% {
+    opacity: 1;
+    animation-timing-function: ease-in-out;
+  }
+  80.833%,
+  100% {
+    opacity: var(--step-done);
+  }
+}
+
+@keyframes story-step-4 {
+  0% {
+    opacity: 1;
+    animation-timing-function: ease-in-out;
+  }
+  5.833%,
+  75% {
+    opacity: var(--step-next);
+    animation-timing-function: ease-in-out;
+  }
+  80.833%,
+  100% {
+    opacity: 1;
   }
 }

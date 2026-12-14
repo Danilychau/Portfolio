@@ -1,3 +1,8 @@
+"use client";
+
+import { useInView } from "framer-motion";
+import { useRef } from "react";
+
 import { CardGlow } from "@/components/CardGlow";
 import { GradientText } from "@/components/GradientText";
 import { StatCaption } from "@/components/StatCaption";
@@ -84,24 +89,36 @@ function StepsCard({ value, unit, items }: CaseAboutLogoGrid["steps"]) {
   );
 }
 
-/** Таймлайн 231×88 (Figma 7565:3261): шаг 22px, последний пункт — текущий, с ореолом. */
+/**
+ * Таймлайн 231×88 (Figma 7565:3261): шаг 22px, в макете текущий — последний пункт, с ореолом.
+ * Цикл 6 с (классы story-* в globals.css, рассчитаны на 4 шага): ореол скользит от точки к точке,
+ * текст и буллет текущего шага белые, предстоящих — приглушены, пройденных — самые тёмные.
+ * С последней точки на первую ореол не едет — гаснет и проявляется. Вне экрана — пауза,
+ * при prefers-reduced-motion стоит конец цикла: активна «Доработка».
+ */
 function Timeline({ items }: Pick<CaseAboutLogoGrid["steps"], "items">) {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref);
+
   return (
-    <div className="absolute top-[82px] left-5 h-[88px] w-[231px] max-sm:relative max-sm:top-0 max-sm:mt-[82px] max-sm:mb-6">
+    <div
+      ref={ref}
+      data-paused={inView ? undefined : ""}
+      className="story absolute top-[82px] left-5 h-[88px] w-[231px] max-sm:relative max-sm:top-0 max-sm:mt-[82px] max-sm:mb-6"
+    >
       <div aria-hidden="true" className="absolute -top-1 left-[7px] h-24 w-0.5 bg-(image:--gradient-timeline)" />
+      <span aria-hidden="true" className={`story-ring opacity-0 ${ringClass}`} />
       <ol>
         {items.map((item, index) => {
           const isLast = index === items.length - 1;
           return (
-            <li
-              key={item}
-              className={`relative h-[22px] pt-px pl-7 text-card-body whitespace-nowrap ${isLast ? "text-on-dark" : "text-on-dark/70"}`}
-            >
-              {isLast && (
-                <span aria-hidden="true" className="absolute top-[3px] left-0 size-4 rounded-full bg-on-dark/24" />
-              )}
-              <span aria-hidden="true" className="absolute top-[7px] left-1 size-2 rounded-full bg-on-dark" />
-              {item}
+            <li key={item} className="relative h-[22px] pt-px pl-7 text-card-body whitespace-nowrap text-on-dark">
+              {isLast && <span aria-hidden="true" className={`story-ring-last ${ringClass}`} />}
+              {/* Непрозрачная подложка: сквозь приглушённый буллет не видна линия */}
+              <span aria-hidden="true" className="absolute top-[7px] left-1 size-2 rounded-full bg-card-ink">
+                <span className={`block size-full rounded-full bg-on-dark ${stepClass[index]}`} />
+              </span>
+              <span className={stepClass[index]}>{item}</span>
             </li>
           );
         })}
@@ -109,3 +126,9 @@ function Timeline({ items }: Pick<CaseAboutLogoGrid["steps"], "items">) {
     </div>
   );
 }
+
+/** Яркость текста и буллета шага по ходу цикла. */
+const stepClass = ["story-step-1", "story-step-2", "story-step-3", "story-step-4"];
+
+/** Ореол 16×16 вокруг точки. */
+const ringClass = "absolute top-[3px] left-0 size-4 rounded-full bg-on-dark/24";
