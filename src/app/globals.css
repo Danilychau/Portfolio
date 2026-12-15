@@ -46,6 +46,11 @@
   /* Точки карусели внутри экрана МТС Музыки (PhoneCarousel): неактивная и активная */
   --phone-dot: #2a2d30;
   --phone-dot-active: #8d969f;
+
+  /* Галерея в карточке товара, Кант (Figma 7634:4406): фон фото и точки */
+  --kant-card: #f7f7f7;
+  --kant-dot: #e6e6e6;
+  --kant-dot-active: #757474;
   /* Активная точка карусели 30×8 */
   --gradient-indicator: linear-gradient(90deg, #a8d4ff 0%, #765cff 50%, #fff5a8 100%);
   /* То же в кейсе Канта (Figma 7573:3776) */
@@ -338,6 +343,9 @@
   --color-indicator: var(--indicator);
   --color-phone-dot: var(--phone-dot);
   --color-phone-dot-active: var(--phone-dot-active);
+  --color-kant-card: var(--kant-card);
+  --color-kant-dot: var(--kant-dot);
+  --color-kant-dot-active: var(--kant-dot-active);
   --color-control: var(--control);
   --color-card: var(--card);
   --color-card-dark: var(--card-dark);
@@ -1306,6 +1314,92 @@ body {
     }
     .card-carousel-dot {
       animation: card-carousel-dot 13s linear infinite;
+    }
+  }
+}
+
+/*
+ * Фото в карточке товара (Кант, CardGallery) листаются справа налево, 7.2 с по кругу:
+ * 3 шага по 2.4 с — 1.8 с стоит, 0.6 с едет. Кривая — как у свайпа iOS: быстрый старт, мягкая
+ * остановка. В ленте 4 слота: 3 фото и копия первого, поэтому возврат к 0% не виден.
+ * При prefers-reduced-motion лента стоит на месте, на первом фото.
+ */
+@keyframes card-gallery {
+  0%,
+  25% {
+    transform: translateX(0);
+    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  33.333%,
+  58.333% {
+    transform: translateX(-25%);
+    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  66.667%,
+  91.667% {
+    transform: translateX(-50%);
+    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  100% {
+    transform: translateX(-75%);
+  }
+}
+
+/* Точка гаснет, когда её фото уезжает, и загорается, когда приезжает; сдвиг — animation-delay в CardGallery. */
+@keyframes card-gallery-dot {
+  0%,
+  25% {
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  33.333%,
+  91.667% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .card-gallery {
+      animation: card-gallery 7.2s linear infinite;
+      will-change: transform;
+    }
+    .card-gallery-dot {
+      animation: card-gallery-dot 7.2s linear infinite;
+    }
+  }
+}
+
+/*
+ * Чипсы категорий (Кант, ChipsScroll) скроллятся до конца списка и обратно, 8 с по кругу:
+ * 1.2 с стоят в начале, 2.9 с едут, 1 с стоят в конце, 2.9 с едут назад. Кривая — мягкий старт
+ * и долгое затухание инерции, без отскока. При prefers-reduced-motion стоят в начале списка.
+ */
+@keyframes chips-scroll {
+  0%,
+  15% {
+    transform: translateX(0);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.1, 1);
+  }
+  51.25%,
+  63.75% {
+    transform: translateX(var(--chips-travel));
+    animation-timing-function: cubic-bezier(0.4, 0, 0.1, 1);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .chips-scroll {
+      animation: chips-scroll 8s linear infinite;
+      will-change: transform;
     }
   }
 }

@@ -873,6 +873,37 @@ export interface ScaledCardContent {
   left?: number;
   /** Подпись внутри подложки, слева вверху; до sm скрыта. */
   label?: string;
+  /** Фото, которые сами листаются в карточке товара поверх image. */
+  gallery?: CardGalleryContent;
+  /** Строка чипсов, которая сама скроллится под image: в картинке прозрачное окно. */
+  chips?: ChipsScrollContent;
+}
+
+/** Горизонтальный скролл чипсов (ChipsScroll). Размеры — px картинки телефона. */
+export interface ChipsScrollContent {
+  /** Вся строка одной картинкой. */
+  strip: { src: string; srcSet: string; sizes: string; width: number; height: number };
+  screen: { width: number; height: number };
+  window: { left: number; top: number; width: number; height: number };
+  /** Отступ первого чипса слева и последнего — справа от края window. */
+  inset: number;
+}
+
+/** Галерея в карточке товара (CardGallery). Размеры — px исходника экрана; dots — от угла window. */
+export interface CardGalleryContent {
+  /** Ровно три фото: на них рассчитана анимация .card-gallery. */
+  photos: readonly [CardGalleryPhoto, CardGalleryPhoto, CardGalleryPhoto];
+  sizes: string;
+  /** Неподвижный слой поверх фото, размером с window. */
+  controls: string;
+  screen: { width: number; height: number };
+  window: { left: number; top: number; width: number; height: number; radius: number };
+  dots: { left: number; top: number; width: number; height: number; step: number };
+}
+
+export interface CardGalleryPhoto {
+  src: string;
+  srcSet: string;
 }
 
 /** Блок «Решение» МТС Музыки «Вместе с Premium» (Figma 7542:8313) и Канта (7572:3550): «До / Сейчас» и пункты с экранами. */

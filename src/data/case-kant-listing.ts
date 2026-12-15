@@ -1,4 +1,6 @@
 import { kantBeforeAfter } from "./kant-before-after";
+import { kantCardGallery } from "./kant-card-gallery";
+import { kantChips } from "./kant-chips";
 import { phoneScreenSharp } from "./phone-screen";
 import type { CaseContent, MockupImage } from "./types";
 
@@ -181,6 +183,7 @@ export const kantListing: CaseContent = {
           height: 488,
           image: solutionPhone("card", "Новые карточки товаров: фото, скидка, цена, рассрочка, рейтинг и доступные цвета"),
           top: -137,
+          gallery: kantCardGallery,
         },
       },
       {
@@ -189,8 +192,9 @@ export const kantListing: CaseContent = {
         text: "Категории стали чипсами с иконками, а быстрые фильтры вынесены над\u00a0списком.",
         card: {
           height: 400,
-          image: solutionPhone("header", "Шапка каталога: категории чипсами с иконками и быстрые фильтры над списком"),
+          image: solutionPhone("header-window", "Шапка каталога: категории чипсами с иконками и быстрые фильтры над списком"),
           top: 32,
+          chips: kantChips,
         },
       },
       {
