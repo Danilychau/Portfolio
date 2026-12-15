@@ -1,3 +1,4 @@
+import { kantBeforeAfter } from "./kant-before-after";
 import { phoneScreenSharp } from "./phone-screen";
 import type { CaseContent, MockupImage } from "./types";
 
@@ -160,6 +161,7 @@ export const kantListing: CaseContent = {
       {
         image: solutionScreen("page-before", "Листинг «Распродажа» до редизайна: карточки товаров сливаются друг с другом"),
         caption: "«До»",
+        scroll: kantBeforeAfter.before,
       },
       {
         image: solutionScreen(
@@ -167,6 +169,7 @@ export const kantListing: CaseContent = {
           "Новый листинг «Распродажа»: категории чипсами, быстрые фильтры и карточки товаров с отступами",
         ),
         caption: "«После»",
+        scroll: kantBeforeAfter.after,
       },
     ],
     comparisonVariant: "medium",

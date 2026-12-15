@@ -752,8 +752,33 @@ export interface BeforeAfterShot {
   scroll?: ScreenScroll;
 }
 
+/** Длинный экран внутри телефона: одним файлом или нарезанный на куски. */
+export type ScreenScroll = SingleScreenScroll | SlicedScreenScroll;
+
+/**
+ * Длинный экран, нарезанный по высоте (лимиты декодирования мобильного Safari), со своим мокапом:
+ * статус-бар и таб-бар — в самом мокапе, страница видна в вырезанном окне.
+ */
+export interface SlicedScreenScroll {
+  /** Мокап 1985×4096 с вырезанным окном. */
+  frame: { src: string; srcSet: string };
+  /** Куски страницы сверху вниз и их размеры, px файла. */
+  slices: readonly { src: string; width: number; height: number }[];
+  /** Вектор поверх страницы: место и размер, pt. */
+  overlays?: readonly { src: string; x: number; y: number; width: number; height: number }[];
+  /** Ширина страницы в макете, pt. */
+  pageWidth: number;
+  /** Страница на сайте, CSS px: чётная ширина (телефон 224px, страница по центру) и отступ от верха телефона. */
+  width: number;
+  top: number;
+  /** Низ окна — верх таб-бара, px мокапа. */
+  windowBottom: number;
+  /** До какого места страницы докручивать, pt. */
+  contentBottom: number;
+}
+
 /** Скриншот экрана целиком (375pt по ширине) и запас под ним, pt — если его нет в самом файле. */
-export interface ScreenScroll {
+export interface SingleScreenScroll {
   src: string;
   bottomSpace?: number;
   /** Низ кнопки в hero, pt от верха экрана: когда она уходит под шапку «МТС Premium», шапка появляется. */

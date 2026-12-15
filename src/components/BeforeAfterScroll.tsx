@@ -4,7 +4,7 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 
 import { PremiumHeader, premiumHeaderAt } from "@/components/PremiumHeader";
 import { beforeAfterScroll } from "@/data/before-after-scroll";
-import type { ScreenScroll } from "@/data/types";
+import type { ScreenScroll, SingleScreenScroll, SlicedScreenScroll } from "@/data/types";
 
 const { mockup, screen, pageWidth, frame, tabBar, statusBar, screenSizes, speed, ramp, holdTop, holdBottom, back } =
   beforeAfterScroll;
@@ -15,6 +15,9 @@ const u = (px: number) => `calc(var(--u) * ${px})`;
 const PT = screen.width / pageWidth;
 /** Высота дисплея, pt. */
 const VIEWPORT = screen.height / PT;
+/** Ширина телефона на странице, px (sizes корпуса), и сколько pt экрана в одном CSS-пикселе. */
+const PHONE_WIDTH = 224;
+const PT_PER_PX = mockup.width / PHONE_WIDTH / PT;
 
 // Точные кривые равноускоренного движения: на стыке с линейным участком скорость не скачет.
 const ACCELERATE = "cubic-bezier(0.3333, 0, 0.6667, 0.3333)";
@@ -26,8 +29,12 @@ const rampFor = (distance: number) => Math.min(ramp, distance / speed);
 /** Время прокрутки вниз, с. */
 const scrollTime = (distance: number) => distance / speed + rampFor(distance);
 
-/** Высота картинки и дистанция прокрутки, pt — из реальных размеров файла. */
-function measure(image: HTMLImageElement) {
+/** Высота экрана и дистанция прокрутки, pt: у нарезанного заданы в разметке, у картинки — из размеров файла. */
+function measure(content: HTMLElement) {
+  if (!(content instanceof HTMLImageElement)) {
+    return { height: Number(content.dataset.height), distance: Number(content.dataset.distance) };
+  }
+  const image = content;
   const height = (image.naturalHeight / image.naturalWidth) * pageWidth;
   const bottomSpace = Number(image.dataset.bottomSpace);
   return { height, distance: Math.max(0, height + bottomSpace - VIEWPORT) };
@@ -68,7 +75,7 @@ export function ScrollTimeline({ className, children }: { className: string; chi
     const root = rootRef.current;
     if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const contents = [...root.querySelectorAll<HTMLImageElement>("[data-scroll-content]")];
+    const contents = [...root.querySelectorAll<HTMLElement>("[data-scroll-content]")];
     const images = [...root.querySelectorAll<HTMLImageElement>("[data-scroll-screen] img")];
     let animations: Animation[] = [];
     let observer: IntersectionObserver | undefined;
@@ -161,12 +168,10 @@ const screenBox: CSSProperties = {
 
 const statusBarHeight = statusBar.solid + statusBar.fade;
 
-/**
- * Живой телефон поверх статичного мокапа, того же размера (className). Слои снизу вверх:
- * длинный экран (двигается только он) → таб-бар → подложка статус-бара →
- * шапка «МТС Premium · Подключить», если задана, → корпус с островом и 9:41.
- */
+/** Живой телефон поверх статичного мокапа, того же размера (className). */
 export function ScrollingScreen({ scroll, className }: { scroll: ScreenScroll; className: string }) {
+  const sliced = "slices" in scroll;
+
   return (
     <div
       aria-hidden
@@ -175,42 +180,11 @@ export function ScrollingScreen({ scroll, className }: { scroll: ScreenScroll; c
       style={{ aspectRatio: `${mockup.width} / ${mockup.height}` }}
     >
       <div className="absolute inset-0" style={{ "--u": `calc(100cqw / ${mockup.width})` } as CSSProperties}>
-        <div className="absolute isolate overflow-clip bg-premium-screen" style={screenBox}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- готовый экспорт, без оптимизатора */}
-          <img
-            data-scroll-content
-            data-bottom-space={scroll.bottomSpace ?? 0}
-            src={scroll.src}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="absolute top-0 left-0 h-auto w-full max-w-none will-change-transform"
-          />
-          {/* eslint-disable-next-line @next/next/no-img-element -- готовый экспорт, без оптимизатора */}
-          <img
-            src={tabBar}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="absolute bottom-0 left-0 h-auto w-full max-w-none"
-          />
-          <div
-            className="absolute inset-x-0 top-0 bg-linear-to-b from-premium-screen to-transparent"
-            style={
-              {
-                height: u(statusBarHeight * PT),
-                "--tw-gradient-from-position": `${(statusBar.solid / statusBarHeight) * 100}%`,
-              } as CSSProperties
-            }
-          />
-          {scroll.heroButtonBottom !== undefined && (
-            <PremiumHeader sizes={screenSizes} showAt={premiumHeaderAt(scroll.heroButtonBottom)} />
-          )}
-        </div>
+        {sliced ? <SlicedLayers scroll={scroll} /> : <SingleLayers scroll={scroll} />}
         {/* eslint-disable-next-line @next/next/no-img-element -- заранее уменьшенные файлы, без оптимизатора */}
         <img
-          src={frame.src}
-          srcSet={frame.srcSet}
+          src={sliced ? scroll.frame.src : frame.src}
+          srcSet={sliced ? scroll.frame.srcSet : frame.srcSet}
           sizes={frame.sizes}
           alt=""
           loading="lazy"
@@ -218,6 +192,103 @@ export function ScrollingScreen({ scroll, className }: { scroll: ScreenScroll; c
           className="absolute inset-0 size-full"
         />
       </div>
+    </div>
+  );
+}
+
+/**
+ * Нарезанная страница под окном мокапа. Ширина, отступы и стыки кусков — целые пиксели:
+ * двигается весь столбик одним слоем, поэтому между кусками нет щелей.
+ */
+function SlicedLayers({ scroll }: { scroll: SlicedScreenScroll }) {
+  const { slices, overlays = [], windowBottom, contentBottom, top } = scroll;
+  /** pt макета → CSS px. */
+  const px = (pt: number) => (pt / scroll.pageWidth) * scroll.width;
+  const height = px(contentBottom);
+  const visible = (windowBottom / mockup.width) * PHONE_WIDTH - top;
+  const distance = height - visible;
+
+  return (
+    // Скругление дисплея — на всю высоту телефона: страница стоит по целым пикселям телефона, а не дисплея
+    <div
+      className="absolute inset-0 isolate overflow-clip bg-background"
+      style={{ clipPath: `inset(${u(screen.inset)} round ${u(screen.radius)})` }}
+    >
+      <div
+        data-scroll-content
+        data-height={height * PT_PER_PX}
+        data-distance={distance * PT_PER_PX}
+        className="absolute will-change-transform"
+        style={{ top, left: (PHONE_WIDTH - scroll.width) / 2, width: scroll.width, height }}
+      >
+        {slices.map((slice) => (
+          // eslint-disable-next-line @next/next/no-img-element -- экспорт @3x без потерь, без оптимизатора
+          <img
+            key={slice.src}
+            src={slice.src}
+            width={slice.width}
+            height={slice.height}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="block w-full max-w-none"
+            style={{ height: (slice.height / slice.width) * scroll.width }}
+          />
+        ))}
+        {overlays.map(({ src, x, y, width, height }) => (
+          // eslint-disable-next-line @next/next/no-img-element -- вектор из Figma, без оптимизатора
+          <img
+            key={src}
+            src={src}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="absolute max-w-none"
+            style={{ left: px(x), top: px(y), width: px(width), height: px(height) }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Экран одним файлом. Слои снизу вверх: длинный экран (двигается только он) → таб-бар → подложка статус-бара →
+ * шапка «МТС Premium · Подключить», если задана, → корпус с островом и 9:41.
+ */
+function SingleLayers({ scroll }: { scroll: SingleScreenScroll }) {
+  return (
+    <div className="absolute isolate overflow-clip bg-premium-screen" style={screenBox}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- готовый экспорт, без оптимизатора */}
+      <img
+        data-scroll-content
+        data-bottom-space={scroll.bottomSpace ?? 0}
+        src={scroll.src}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        className="absolute top-0 left-0 h-auto w-full max-w-none will-change-transform"
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element -- готовый экспорт, без оптимизатора */}
+      <img
+        src={tabBar}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        className="absolute bottom-0 left-0 h-auto w-full max-w-none"
+      />
+      <div
+        className="absolute inset-x-0 top-0 bg-linear-to-b from-premium-screen to-transparent"
+        style={
+          {
+            height: u(statusBarHeight * PT),
+            "--tw-gradient-from-position": `${(statusBar.solid / statusBarHeight) * 100}%`,
+          } as CSSProperties
+        }
+      />
+      {scroll.heroButtonBottom !== undefined && (
+        <PremiumHeader sizes={screenSizes} showAt={premiumHeaderAt(scroll.heroButtonBottom)} />
+      )}
     </div>
   );
 }
