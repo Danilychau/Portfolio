@@ -98,7 +98,7 @@ export const scrollProgressLabel = "Прогресс прокрутки стра
 
 // TODO: настоящие ссылки — пока заглушки.
 export const CV_URL = "#";
-export const TELEGRAM_URL = "#";
+export const TELEGRAM_URL = "https://t.me/Danilychau";
 export const LINKEDIN_URL = "#";
 
 // Иконки выгружены из макета (Figma 7580:2998 и 7580:3002).
