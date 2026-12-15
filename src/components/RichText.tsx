@@ -35,7 +35,7 @@ function splitIntoWords(text: string): ReactNode[] {
 
 /**
  * Рендерит строку с выделениями. Выделения начертанием — <strong>.
- * Ссылки и названия проектов всегда подчёркнуты (блок «О себе»); подсказку
+ * Обычные ссылки подчёркнуты, названия проектов — нет (выделены цветом); подсказку
  * с адресом у названий даёт GooeyTooltip вокруг абзаца (Intro).
  * splitWords — обычный и приглушённый текст бьётся на слова [data-word], а ссылки
  * и выделения начертанием помечаются [data-word] целиком и проявляются одним куском.
@@ -66,7 +66,7 @@ export function RichText({
         >
           {/* Двигается только само слово, область наведения стоит на месте */}
           <span data-word="" className="[display:inline-block]">
-            <span className="link-word link-underline">{project.text}</span>
+            <span className="link-word [display:inline-block]">{project.text}</span>
           </span>
         </a>
       );

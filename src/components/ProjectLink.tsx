@@ -53,7 +53,7 @@ export function ProjectLink({ text, image }: ProjectLinkProps) {
     <span ref={anchorRef} className="cursor-default [display:inline-block]" {...anchorProps}>
       {/* Двигается только само слово, область наведения стоит на месте */}
       <span data-word="" className="[display:inline-block]">
-        <span data-open={open || undefined} className="link-word link-underline">
+        <span data-open={open || undefined} className="link-word [display:inline-block]">
           {text}
         </span>
       </span>
