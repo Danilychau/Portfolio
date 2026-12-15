@@ -103,7 +103,7 @@ export const idpayOnboarding: CaseContent = {
     facts: [
       { label: "Роль", value: "Senior Product Designer" },
       { label: "Команда", value: "1 PD, 1 PM, 1BA, 1QA, 2 DEV" },
-      { label: "Срок", value: "1.5 месяца" },
+      { label: "Срок", value: "3 недели" },
       { label: "Платформа", value: "iOS, Android" },
     ],
     description:

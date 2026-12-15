@@ -81,7 +81,7 @@ export const idpayTopUp: CaseContent = {
     facts: [
       { label: "Роль", value: "Senior Product Designer" },
       { label: "Команда", value: "1 PD, 1 PM, 2 DEV" },
-      { label: "Срок", value: "2 месяца" },
+      { label: "Срок", value: "14 дней" },
       { label: "Платформа", value: "iOS, Android" },
     ],
     description:

@@ -42,7 +42,7 @@ export const mtsMusicPremium: CaseContent = {
     facts: [
       { label: "Роль", value: "Product Designer" },
       { label: "Команда", value: "1 PD, 1 PM, 1 QA, 2 DEV" },
-      { label: "Срок", value: "1 месяц" },
+      { label: "Срок", value: "12 дней" },
       { label: "Платформа", value: "iOS, Android" },
     ],
     description:
