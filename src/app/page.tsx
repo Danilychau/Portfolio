@@ -5,6 +5,7 @@ import { caseContents } from "@/data/case-page";
 import { Footer } from "@/components/Footer";
 import { HomeIntro } from "@/components/HomeIntro";
 import { Intro } from "@/components/Intro";
+import { ScrollProgress } from "@/components/ScrollProgress";
 import { SoundToggle } from "@/components/SoundToggle";
 import { casesHeading, profile } from "@/data/portfolio";
 
@@ -66,6 +67,9 @@ export default function Home() {
       <div data-intro-part="bar" className="fixed right-corner-right bottom-corner-bottom z-50">
         <SoundToggle />
       </div>
+
+      {/* Счётчик скролла в правом верхнем углу — только на главной */}
+      <ScrollProgress />
 
       {/* Интро при загрузке: волна блюра по описанию (src/lib/home-intro.ts) */}
       <HomeIntro />

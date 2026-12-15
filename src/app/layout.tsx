@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import localFont from "next/font/local";
 
-import { ScrollProgress } from "@/components/ScrollProgress";
 import { SoundProvider } from "@/components/SoundProvider";
 import { PRE_ANIM_SCRIPT } from "@/lib/home-intro";
 import "./globals.css";
@@ -45,7 +44,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col font-sans text-body">
         <SoundProvider>{children}</SoundProvider>
-        <ScrollProgress />
       </body>
     </html>
   );
