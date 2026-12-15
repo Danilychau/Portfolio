@@ -402,6 +402,16 @@
   --container-column: 550px; /* max-w-column */
   --spacing-page-top: 80px; /* pt-page-top: верх страницы → первый блок (sm+) */
   --spacing-page-top-mobile: 32px; /* pt-page-top-mobile: то же до sm, на всех страницах */
+  /*
+   * Первый экран главной. Под ним до края окна остаётся 72px: плашка «Кейсы» (40)
+   * и отступ до карточек (32), так что карточки начинаются ровно за краем окна.
+   */
+  --spacing-hero-peek: calc(var(--text-label--line-height) + 2 * var(--spacing-pill-y) + var(--spacing-heading));
+  --spacing-hero: calc(100svh - var(--spacing-hero-peek)); /* min-h-hero */
+  --spacing-hero-top: min(var(--spacing-page-top), 10svh); /* pt-hero-top: на низких окнах сжимается (sm+) */
+  --spacing-hero-top-mobile: min(var(--spacing-page-top-mobile), 3svh); /* pt-hero-top-mobile: то же до sm */
+  --spacing-hero-bottom: calc(var(--spacing-hero-top) + 8px); /* pb-hero-bottom: с peek шапка на 40px выше середины окна (sm+) */
+  --spacing-hero-bottom-mobile: calc(var(--spacing-hero-top-mobile) + 8px); /* pb-hero-bottom-mobile: то же до sm */
   --spacing-page-gutter: 20px; /* px-page-gutter: боковые поля на мобильных */
   --spacing-section: 72px; /* gap-section: шапка → «Кейсы» */
   --spacing-footer: 100px; /* gap-footer: последний кейс → футер (в макете 104, по решению — 100) */

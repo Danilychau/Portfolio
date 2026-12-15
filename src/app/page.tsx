@@ -13,34 +13,45 @@ const casesWithPage = new Set(caseContents.map(({ slug }) => slug));
 
 export default function Home() {
   return (
-    <main className="flex flex-1 justify-center bg-background px-page-gutter pt-page-top-mobile sm:pt-page-top pb-page-bottom">
-      {/* Центральная колонка: 550px на десктопе, 100% минус поля 20px на мобильных */}
-      <div className="flex w-full max-w-column flex-col gap-footer">
-        <div className="flex flex-col gap-16">
-          {/* Шапка: аватар, имя, опыт, описание, ссылки. 64px до «Кейсов» */}
+    <main className="flex flex-1 flex-col bg-background px-page-gutter pb-page-bottom">
+      {/*
+        Первый экран: окно минус «Кейсы» — заголовок виден внизу без скролла, карточки
+        начинаются сразу под краем окна. Шапка на 40px выше середины окна.
+        На очень низких окнах растёт по контенту.
+      */}
+      <section
+        data-slot="hero"
+        className="flex min-h-hero flex-col items-center justify-center pt-hero-top-mobile pb-hero-bottom-mobile sm:pt-hero-top sm:pb-hero-bottom"
+      >
+        <div className="w-full max-w-column">
+          {/* Шапка: аватар, имя, опыт, описание, ссылки */}
           <Intro />
-
-          {/* Секция «Кейсы» */}
-          <section id="cases" data-slot="cases" className="flex flex-col gap-heading">
-            {/* Заголовок-плашка «↓ Кейсы» */}
-            {/* Интро: после шапки по очереди проявляются «Кейсы», карточки, футер */}
-            <div data-intro-part="section">
-              <CasesHeading heading={casesHeading} />
-            </div>
-
-            {/* Список кейсов */}
-            <ul className="flex flex-col gap-case">
-              {cases.map((item) => (
-                <li key={item.slug} data-intro-part="section">
-                  <CaseCard
-                    {...toCaseCardProps(item)}
-                    href={casesWithPage.has(item.slug) ? `/cases/${item.slug}` : undefined}
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
         </div>
+      </section>
+
+      {/* Кейсы и футер: по центру, в одну линию с шапкой. До md — во всю ширину, от md — 550px */}
+      <div className="mx-auto flex w-full flex-col gap-footer md:max-w-column">
+        {/* Секция «Кейсы» */}
+        <section id="cases" data-slot="cases" className="flex flex-col gap-heading">
+          {/* Заголовок-плашка «↓ Кейсы» */}
+          {/* Интро: после шапки по очереди проявляются «Кейсы», карточки, футер */}
+          {/* z-41: над блюром у нижнего края окна (z-40), иначе на первом экране заголовок размыт */}
+          <div data-intro-part="section" className="relative z-41">
+            <CasesHeading heading={casesHeading} />
+          </div>
+
+          {/* Список кейсов */}
+          <ul className="flex flex-col gap-case">
+            {cases.map((item) => (
+              <li key={item.slug} data-intro-part="section">
+                <CaseCard
+                  {...toCaseCardProps(item)}
+                  href={casesWithPage.has(item.slug) ? `/cases/${item.slug}` : undefined}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
 
         {/* Футер: город и живое время (100px от последнего кейса, 20px до низа) */}
         <Footer location={profile.location} introSection />
