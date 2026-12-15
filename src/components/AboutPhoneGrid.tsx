@@ -29,30 +29,40 @@ function PhoneCard({ title, text, phone, account }: CaseAboutPhoneGrid["hero"]) 
       <CardGlow />
 
       {/*
-        Телефон 246.586×501 в 139px от верха, центр на 31.2px правее середины карточки;
-        снизу и справа его обрезает карточка (overflow-hidden). Экран растворяется
-        в чёрном градиентом поверх картинки. Ниже sm карточка шире макетной,
-        поэтому телефон стоит ровно по центру.
+        Телефон вместе с плашкой по кругу выезжает из-за правого края карточки
+        в позицию макета и уезжает обратно — та же анимация feature-slide, что
+        в «Быстрой идентификации» idpay (CaseAbout). Слой размером с карточку,
+        поэтому 50% в --slide-from — половина её ширины. Старт за краем считаем
+        по плашке, она левее телефона: полплашки 137.38px с обводкой минус сдвиг
+        её центра (sm+ 30.74px, ниже sm −0.46px), +1–2px запаса.
       */}
-      <div className="absolute top-[139px] left-1/2 h-[501px] sm:left-[calc(50%+31.2px)] w-[246.586px] -translate-x-1/2 overflow-hidden rounded-[40.503px]">
-        <picture>
-          {phone.webpSrcSet && <source type="image/webp" srcSet={phone.webpSrcSet} />}
-          {/* Мимо next/image: точный экспорт из макета, без оптимизатора */}
-          <img
-            src={phone.src}
-            srcSet={phone.srcSet}
-            width={phone.width}
-            height={phone.height}
-            alt={phone.alt}
-            loading="lazy"
-            decoding="async"
-            className="size-full max-w-none object-cover"
-          />
-        </picture>
-        <div aria-hidden="true" className="absolute inset-0 bg-(image:--gradient-phone-fade)" />
-      </div>
+      <div className="feature-slide absolute inset-0 [--slide-from:calc(50%+140px)] sm:[--slide-from:calc(50%+108px)]">
+        {/*
+          Телефон 246.586×501 в 139px от верха, центр на 31.2px правее середины карточки;
+          снизу и справа его обрезает карточка (overflow-hidden). Экран растворяется
+          в чёрном градиентом поверх картинки. Ниже sm карточка шире макетной,
+          поэтому телефон стоит ровно по центру.
+        */}
+        <div className="absolute top-[139px] left-1/2 h-[501px] sm:left-[calc(50%+31.2px)] w-[246.586px] -translate-x-1/2 overflow-hidden rounded-[40.503px]">
+          <picture>
+            {phone.webpSrcSet && <source type="image/webp" srcSet={phone.webpSrcSet} />}
+            {/* Мимо next/image: точный экспорт из макета, без оптимизатора */}
+            <img
+              src={phone.src}
+              srcSet={phone.srcSet}
+              width={phone.width}
+              height={phone.height}
+              alt={phone.alt}
+              loading="lazy"
+              decoding="async"
+              className="size-full max-w-none object-cover"
+            />
+          </picture>
+          <div aria-hidden="true" className="absolute inset-0 bg-(image:--gradient-phone-fade)" />
+        </div>
 
-      <AccountSheet {...account} />
+        <AccountSheet {...account} />
+      </div>
 
       {/* Заголовок в 24px сверху и 20px слева, подзаголовок 14/20 через 8px */}
       <div className="relative px-5 pt-6">

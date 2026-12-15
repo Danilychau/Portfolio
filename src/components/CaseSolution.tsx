@@ -1,3 +1,4 @@
+import { AmountInputAnimation } from "@/components/AmountInputAnimation";
 import { BeforeAfter } from "@/components/BeforeAfter";
 import { PhoneCarousel } from "@/components/PhoneCarousel";
 import { RichText } from "@/components/RichText";
@@ -136,6 +137,7 @@ function PhoneCard({
           style={{ top: shot.top }}
         />
         {shot.scrollList && <ScrollList list={shot.scrollList} top={shot.top} />}
+        {shot.amountInput && <AmountInputAnimation input={shot.amountInput} top={shot.top} />}
         {shot.carousel && <PhoneCarousel cards={shot.carousel} top={shot.top} />}
       </div>
       {shot.caption && <figcaption className="text-center text-body text-muted">{shot.caption}</figcaption>}

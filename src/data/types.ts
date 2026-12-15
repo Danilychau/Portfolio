@@ -809,6 +809,8 @@ export interface PhoneCardShot {
   caption?: string;
   /** Список, который прокручивается внутри экрана поверх image. */
   scrollList?: PhoneScrollList;
+  /** Суммы, которые вводятся в поле поверх image. */
+  amountInput?: PhoneAmountInput;
   /** Карточки карусели, которая сама листается внутри экрана поверх image. */
   carousel?: readonly PhoneCarouselCard[];
 }
@@ -818,6 +820,9 @@ export interface PhoneCarouselCard {
   src: string;
   alt: string;
 }
+
+/** Суммы, которые по кругу набираются и стираются в поле. Только цифры, без пробелов и ₽. */
+export type PhoneAmountInput = readonly string[];
 
 /**
  * Прокручиваемый список поверх статичного экрана. left, top, width — CSS-проценты

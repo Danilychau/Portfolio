@@ -277,6 +277,7 @@ export const idpayTopUp: CaseContent = {
           ),
           top: 32,
           caption: "«Ввод суммы»",
+          amountInput: ["20000", "45000"],
         },
       ],
       success: {
