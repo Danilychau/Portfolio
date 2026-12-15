@@ -417,6 +417,13 @@
    */
   --container-nav: 109px; /* w-nav: ширина бокового меню */
   --spacing-nav-offset: 32px; /* ml-nav-offset: левый край экрана → меню (иконка «Назад» и тексты пунктов) */
+  /*
+   * Элементы в углах окна: счётчик скролла (top/right) и кнопка звука (right/bottom).
+   * Отступ от всех краёв один — как у меню кейса, плюс safe-area.
+   */
+  --spacing-corner-top: calc(var(--spacing-nav-offset) + env(safe-area-inset-top, 0px));
+  --spacing-corner-right: calc(var(--spacing-nav-offset) + env(safe-area-inset-right, 0px));
+  --spacing-corner-bottom: calc(var(--spacing-nav-offset) + env(safe-area-inset-bottom, 0px));
   --spacing-nav-gap: 16px; /* минимальный зазор меню → колонка контента */
   /*
    * grid-cols-case-page: [меню + зазор] [колонка 550] [остаток].
@@ -733,6 +740,12 @@
   --text-footer--line-height: 20px;
   --text-footer--letter-spacing: -0.005em;
   --text-footer--font-weight: 500;
+
+  /* Счётчик прогресса скролла «18%»: Inter Medium 12/16, трекинг -0.5% */
+  --text-scroll-progress: 12px;
+  --text-scroll-progress--line-height: 16px;
+  --text-scroll-progress--letter-spacing: -0.005em;
+  --text-scroll-progress--font-weight: 500;
 
   --text-caption-medium: 12px;
   --text-caption-medium--line-height: 16px;

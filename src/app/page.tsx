@@ -48,11 +48,11 @@ export default function Home() {
 
       {/*
         Кнопка звуков: зафиксирована в правом нижнем углу окна, в 32px от правого
-        и нижнего края — как меню кейса от левого края (nav-offset). Вне шапки:
+        и нижнего края — как счётчик скролла от правого и верхнего (corner-*). Вне шапки:
         анимация появления заперла бы z-index внутри неё под блюром (z-40).
         В интро проявляется вместе с блоком имени.
       */}
-      <div data-intro-part="bar" className="fixed right-nav-offset bottom-nav-offset z-50">
+      <div data-intro-part="bar" className="fixed right-corner-right bottom-corner-bottom z-50">
         <SoundToggle />
       </div>
 

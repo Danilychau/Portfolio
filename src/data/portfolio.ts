@@ -93,6 +93,9 @@ export const casesHeading: SectionHeading = {
   label: "Кейсы",
 };
 
+/** Название счётчика прогресса скролла для скринридеров. */
+export const scrollProgressLabel = "Прогресс прокрутки страницы";
+
 // TODO: настоящие ссылки — пока заглушки.
 export const CV_URL = "#";
 export const TELEGRAM_URL = "#";
