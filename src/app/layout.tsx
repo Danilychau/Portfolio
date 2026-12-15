@@ -30,7 +30,7 @@ const interArrow = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Портфолио",
+  title: "danilychau-design",
   description: "Сайт-портфолио",
 };
 
