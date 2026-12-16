@@ -8,17 +8,17 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 const variants = {
   accent: {
     block: "pt-summary-top pb-summary-bottom text-body-medium",
-    marker: "-mx-marker-x px-marker-x pt-marker-top pb-marker-bottom [background:var(--research-marker)]",
+    marker: "-ml-marker-l -mr-marker-x pt-marker-top pr-marker-x pb-marker-bottom pl-marker-l [background:var(--research-marker)]",
   },
   violet: {
     block: "py-summary-violet-y text-body-medium",
     marker:
-      "-ml-marker-violet-l -mr-marker-violet-r bg-marker-violet pt-marker-violet-top pr-marker-violet-r pb-marker-violet-bottom pl-marker-violet-l [mask:var(--research-marker-violet-mask)]",
+      "-ml-marker-l -mr-marker-violet-r bg-marker-violet pt-marker-violet-top pr-marker-violet-r pb-marker-violet-bottom pl-marker-l [mask:var(--research-marker-violet-mask)]",
   },
   kant: {
     block: "pt-1.5 pb-[5px] text-body",
     marker:
-      "-ml-marker-kant-l -mr-marker-kant-r bg-kant pt-marker-kant-top pr-marker-kant-r pb-marker-kant-bottom pl-marker-kant-l [mask:var(--research-marker-kant-mask)] max-sm:pb-marker-kant-bottom-wrap max-sm:[mask:var(--research-marker-kant-mask-wrap)]",
+      "-ml-marker-l -mr-marker-kant-r bg-kant pt-marker-kant-top pr-marker-kant-r pb-marker-kant-bottom pl-marker-l [mask:var(--research-marker-kant-mask)] max-sm:pb-marker-kant-bottom-wrap max-sm:[mask:var(--research-marker-kant-mask-wrap)]",
   },
 };
 

@@ -526,13 +526,18 @@
   --spacing-insight-text: 12px; /* gap-insight-text: наблюдение → вывод «→» */
   --spacing-summary-top: 10px; /* pt-summary-top: верх блока → текст итогового вывода */
   --spacing-summary-bottom: 3px; /* pb-summary-bottom: текст → низ блока (73 = 10 + 60 + 3) */
-  --spacing-marker-x: 9px; /* мазок маркера выходит за текст слева на 9px (-1.64% от 550) */
+  /*
+   * Выступ маркера слева от текста, общий для всех вариантов: 0.4em чистой подложки
+   * плюс запас на неровный край. SVG тянется по длине строки, и край заходит внутрь
+   * до 0.9% её ширины, поэтому запас задан в процентах (1.5%), а не в пикселях.
+   */
+  --spacing-marker-l: calc(0.4em + 1.5%);
+  --spacing-marker-x: 9px; /* выступ мазка справа от текста (idpay) */
   --spacing-marker-top: 4.8px; /* поле над строкой: мазок начинается на 3.3px выше строки */
   --spacing-marker-bottom: 5.5px; /* поле под строкой: мазок заканчивается на 4px ниже строки */
   --spacing-metric-overhang: 0.15em; /* pr/-mr-metric-overhang: место под выступ курсива у цифр с bg-clip-text */
   --spacing-research-stat: 143px; /* h-research-stat: карточки «6» и «~80%» МТС Музыки */
   --spacing-summary-violet-y: 6px; /* py-summary-violet-y: поля блока вывода МТС (52 = 6 + 40 + 6) */
-  --spacing-marker-violet-l: 6px; /* мазки начинаются на 6px левее текста (-1.09% от 550) */
   --spacing-marker-violet-r: 10px; /* и заканчиваются примерно на 10px правее конца строки */
   --spacing-marker-violet-top: 10.65px; /* рамка мазков: 9.15px над строкой (контентная область 17px) */
   --spacing-marker-violet-bottom: 6px; /* и 4.5px под ней — итого 33.65px */
@@ -540,7 +545,6 @@
   /* «Исследование» Канта (Figma 7572:3635) */
   --spacing-marketplaces-card: 178px; /* h-marketplaces-card: карточки 271×178 */
   --spacing-marketplaces-card-mobile: 154px; /* h-marketplaces-card-mobile: до sm карточки ниже, заголовок → список 16px */
-  --spacing-marker-kant-l: 6px; /* мазки начинаются на 6px левее текста */
   --spacing-marker-kant-r: 7px; /* и заканчиваются правее конца строки */
   --spacing-marker-kant-top: 4.675px; /* рамка мазков: 3.175px над строкой (контентная область 17px) */
   --spacing-marker-kant-bottom: 6.5px; /* и 5px под ней — итого 28.175px */
