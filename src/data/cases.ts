@@ -7,7 +7,7 @@ const screens = (slug: string, alt: string): CaseScreens => [
   { base: `/images/cases/${slug}-3`, alt: `${alt}, экран 3` },
 ];
 
-// Кейсы в порядке макета. Пока подключён только первый — остальные добавляем по одному, сверяя с Figma.
+// Порядок массива — порядок карточек на главной. Impulse — третий, в макете он последний.
 export const cases: CaseStudy[] = [
   // Figma 7475:4399
   {
@@ -48,6 +48,21 @@ export const cases: CaseStudy[] = [
     tags: ["Media", "Монетизация", "Retention"],
     screens: screens("mts-music-paywall", "Экраны пейволла МТС Музыки"),
     screensGap: 20,
+  },
+  // Figma 7475:4527
+  {
+    slug: "impulse",
+    company: "Impulse",
+    role: "Product Designer",
+    date: "present",
+    logo: { src: "/images/logos/impulse.svg", alt: "Логотип Impulse" },
+    result: ["Проектирую сервис end-to-end"],
+    description:
+      "Создаю личный инструмент, помогающий остановиться, сделать осознанный выбор и постепенно вернуть контроль над привычками.",
+    tags: ["Mobile", "Health", "Личный"],
+    screens: screens("impulse", "Экраны приложения Impulse"),
+    screensGap: 20,
+    cursorLabel: "Скоро",
   },
   // Figma 7475:4451
   {
@@ -116,20 +131,5 @@ export const cases: CaseStudy[] = [
     screensGap: 20,
     // Первый экран — листинг прокручивается вместе со страницей (Figma 2508:33139).
     liveScreen: "phone-scroll",
-  },
-  // Figma 7475:4527
-  {
-    slug: "impulse",
-    company: "Impulse",
-    role: "Product Designer",
-    date: "present",
-    logo: { src: "/images/logos/impulse.svg", alt: "Логотип Impulse" },
-    result: ["В процессе"],
-    description:
-      "Спроектировал сервис с нуля: одна кнопка на главном экране для момента срыва, оценка силы желания и отслеживание прогресса по дням.",
-    tags: ["Mobile", "Health", "Личный"],
-    screens: screens("impulse", "Экраны приложения Impulse"),
-    screensGap: 20,
-    cursorLabel: "Скоро",
   },
 ];
