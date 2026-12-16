@@ -96,9 +96,9 @@ export const casesHeading: SectionHeading = {
 /** Название счётчика прогресса скролла для скринридеров. */
 export const scrollProgressLabel = "Прогресс прокрутки страницы";
 
-// TODO: настоящие ссылки — пока заглушки.
-export const CV_URL = "#";
+export const CV_URL = "https://drive.google.com/file/d/1PbFtbbtvTzbVrXPqF49G9wqwJMCbA5Rx/view?usp=sharing";
 export const TELEGRAM_URL = "https://t.me/Danilychau";
+// TODO: настоящая ссылка — пока заглушка.
 export const LINKEDIN_URL = "#";
 
 // Иконки выгружены из макета (Figma 7580:2998 и 7580:3002).
@@ -118,6 +118,7 @@ export const contacts: Contacts = {
     ariaLabel: "Резюме (CV)",
     tooltip: "Резюме",
     href: CV_URL,
+    newTab: true,
   },
   links: [
     telegramLink,

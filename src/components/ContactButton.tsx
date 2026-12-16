@@ -12,6 +12,8 @@ export function ContactButton({ link }: { link: ContactLink }) {
   return (
     <a
       href={link.href}
+      target={link.newTab ? "_blank" : undefined}
+      rel={link.newTab ? "noopener noreferrer" : undefined}
       aria-label={link.ariaLabel}
       className={icon?.hasBackground ? buttonClass : `${buttonClass} bg-(image:--gradient-button)`}
     >

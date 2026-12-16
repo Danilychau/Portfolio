@@ -199,6 +199,8 @@ export interface ContactLink {
   /** Текст подсказки при наведении. */
   tooltip: string;
   href: string;
+  /** Открывать в новой вкладке. */
+  newTab?: boolean;
   /** Без иконки в кнопке показывается label, например «CV». */
   icon?: IconAsset;
 }
