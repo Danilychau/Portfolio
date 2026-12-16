@@ -5,8 +5,6 @@
  */
 export const SOUND_STORAGE_KEY = "interaction-sound-enabled";
 export const SOUND_CHANGE_EVENT = "sound-preference-change";
-/** На узких экранах звуков нет совсем: audio не создаются, кнопка скрыта. */
-export const SOUND_DISABLED_QUERY = "(max-width: 760px)";
 
 // Запасное значение, если localStorage недоступен (приватный режим, запрет cookies).
 let memoryValue = true;
@@ -40,14 +38,4 @@ export function subscribeSoundEnabled(onChange: () => void) {
     window.removeEventListener("storage", onStorage);
     window.removeEventListener(SOUND_CHANGE_EVENT, onChange);
   };
-}
-
-export function isSoundDisabledDevice(): boolean {
-  return window.matchMedia(SOUND_DISABLED_QUERY).matches;
-}
-
-export function subscribeSoundDisabledDevice(onChange: () => void) {
-  const query = window.matchMedia(SOUND_DISABLED_QUERY);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
 }

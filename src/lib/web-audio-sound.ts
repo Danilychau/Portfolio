@@ -8,41 +8,53 @@ import { isWebKit } from "@/lib/webkit";
 const buffers = new Map<InteractionSoundName, AudioBuffer>();
 const playing = new Map<InteractionSoundName, AudioBufferSourceNode>();
 let context: AudioContext | null = null;
-let loading = false;
+/** Звук, который не начался за это время, уже не связан с кликом. */
+const STALE_SOUND_MS = 300;
 
-/** Заранее скачивает и декодирует звуки. Контекст вывода для этого не нужен. */
+/**
+ * Заранее создаёт общий контекст, скачивает и декодирует звуки. До первого нажатия
+ * контекст молчит (suspended). Если создать его в самом нажатии, первый звук выходит
+ * на ~50 мс позже.
+ */
 export function loadWebAudioSounds() {
-  if (loading || !isWebKit()) return;
-  loading = true;
-  const decoder = new OfflineAudioContext(1, 1, 44100);
+  if (context || !isWebKit()) return;
+  const audioContext = new AudioContext({ latencyHint: "interactive" });
+  context = audioContext;
   for (const name of Object.keys(interactionSounds) as InteractionSoundName[]) {
     fetch(interactionSounds[name])
       .then((response) => response.arrayBuffer())
-      .then((data) => decoder.decodeAudioData(data))
+      .then((data) => audioContext.decodeAudioData(data))
       .then((buffer) => buffers.set(name, buffer))
       // Не загрузился — этот звук сыграет <audio>.
       .catch(() => {});
   }
 }
 
-/** Включает вывод звука. Safari разрешает это только внутри действия человека. */
+/**
+ * Включает вывод звука: в начале (suspended) и после звонка или сна (interrupted в iOS).
+ * Safari разрешает это только внутри действия человека.
+ */
 export function unlockWebAudio() {
-  if (!isWebKit()) return;
-  context ??= new AudioContext({ latencyHint: "interactive" });
-  if (context.state !== "running") context.resume().catch(() => {});
+  if (context && context.state !== "running") context.resume().catch(() => {});
 }
 
-/** Играет звук с начала. false — сыграть не вышло, нужен <audio>. */
+/** Играет звук с начала, не дожидаясь resume(). false — сыграть не вышло, нужен <audio>. */
 export function playWebAudio(name: InteractionSoundName): boolean {
   const buffer = buffers.get(name);
-  if (!buffer || !isWebKit()) return false;
+  if (!buffer || !context) return false;
+  const audioContext = context;
   unlockWebAudio();
-  if (!context) return false;
   playing.get(name)?.stop();
-  const source = context.createBufferSource();
+  const source = audioContext.createBufferSource();
   source.buffer = buffer;
-  source.connect(context.destination);
+  source.connect(audioContext.destination);
   source.start();
   playing.set(name, source);
+  // Вывод так и не включился (идёт звонок) — не копим клики, чтобы они не прозвучали потом разом.
+  if (audioContext.state !== "running") {
+    setTimeout(() => {
+      if (audioContext.state !== "running") source.stop();
+    }, STALE_SOUND_MS);
+  }
   return true;
 }

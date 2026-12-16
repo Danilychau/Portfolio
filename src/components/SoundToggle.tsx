@@ -13,7 +13,7 @@ const partClass =
 const shown = `${partClass} opacity-100 scale-100`;
 const hidden = `${partClass} opacity-0 scale-80`;
 
-/** Кнопка звуков интерфейса 32×32 (иконки Lucide volume-2 / volume-x). На мобильных скрыта. */
+/** Кнопка звуков интерфейса 32×32 (иконки Lucide volume-2 / volume-x). */
 export function SoundToggle() {
   const { isSoundEnabled, toggleSound } = useInteractionSound();
   const label = isSoundEnabled ? soundToggleLabels.turnOff : soundToggleLabels.turnOn;
@@ -26,7 +26,7 @@ export function SoundToggle() {
       aria-pressed={isSoundEnabled}
       aria-label={label}
       title={label}
-      className="sound-button flex size-8 shrink-0 cursor-pointer items-center justify-center text-foreground max-[760px]:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+      className="sound-button flex size-8 shrink-0 cursor-pointer items-center justify-center text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
     >
       <svg
         aria-hidden="true"

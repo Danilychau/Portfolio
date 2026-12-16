@@ -1506,8 +1506,11 @@ body {
     transition: --sound-fill 0.2s ease;
   }
 
-  .sound-button:hover {
-    --sound-fill: var(--sound-button-fill-hover);
+  /* Только с мышью: на тач-экране ховер залипает после тапа */
+  @media (hover: hover) {
+    .sound-button:hover {
+      --sound-fill: var(--sound-button-fill-hover);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

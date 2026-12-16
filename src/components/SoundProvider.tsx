@@ -4,9 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 
 import { interactionSounds, type InteractionSoundName } from "@/data/sound";
 import {
-  isSoundDisabledDevice,
   readSoundEnabled,
-  subscribeSoundDisabledDevice,
   subscribeSoundEnabled,
   writeSoundEnabled,
 } from "@/lib/interaction-sound";
@@ -14,9 +12,9 @@ import { loadWebAudioSounds, playWebAudio, unlockWebAudio } from "@/lib/web-audi
 
 type InteractionSound = {
   isSoundEnabled: boolean;
-  /** Лёгкий клик; молчит, если звук выключен или экран мобильный. */
+  /** Лёгкий клик; молчит, если звук выключен. */
   playTap: () => void;
-  /** Переключает звук и всегда проигрывает toggle_on / toggle_off (кроме мобильных). */
+  /** Переключает звук и всегда проигрывает toggle_on / toggle_off. */
   toggleSound: () => void;
 };
 
@@ -34,12 +32,9 @@ const TAP_TARGET = 'a[href], button, [role="button"], [data-sound="tap"]';
 
 export function SoundProvider({ children }: { children: ReactNode }) {
   const isSoundEnabled = useSyncExternalStore(subscribeSoundEnabled, readSoundEnabled, () => true);
-  // На сервере считаем экран мобильным: audio появятся только на клиенте и только на десктопе.
-  const isMobile = useSyncExternalStore(subscribeSoundDisabledDevice, isSoundDisabledDevice, () => true);
   const audio = useRef<Partial<Record<InteractionSoundName, HTMLAudioElement>>>({});
 
   const play = useCallback((name: InteractionSoundName) => {
-    if (isSoundDisabledDevice()) return;
     if (playWebAudio(name)) return;
     const element = audio.current[name];
     if (!element) return;
@@ -53,7 +48,6 @@ export function SoundProvider({ children }: { children: ReactNode }) {
   }, [play]);
 
   const toggleSound = useCallback(() => {
-    if (isSoundDisabledDevice()) return;
     const next = !readSoundEnabled();
     writeSoundEnabled(next);
     play(next ? "toggleOn" : "toggleOff");
@@ -61,11 +55,10 @@ export function SoundProvider({ children }: { children: ReactNode }) {
 
   // Safari: звуки готовы заранее, вывод включается ещё на нажатии, до click.
   useEffect(() => {
-    if (isMobile) return;
     loadWebAudioSounds();
     document.addEventListener("pointerdown", unlockWebAudio);
     return () => document.removeEventListener("pointerdown", unlockWebAudio);
-  }, [isMobile]);
+  }, []);
 
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
@@ -74,8 +67,10 @@ export function SoundProvider({ children }: { children: ReactNode }) {
       if (!target || target.closest('[data-sound="off"]')) return;
       playTap();
     };
-    document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
+    // capture на window: звук стартует раньше, чем Link начнёт переход. Именно click, а не
+    // pointerdown: при скролле пальцем click не приходит, и звука нет.
+    window.addEventListener("click", onClick, true);
+    return () => window.removeEventListener("click", onClick, true);
   }, [playTap]);
 
   const value = useMemo(() => ({ isSoundEnabled, playTap, toggleSound }), [isSoundEnabled, playTap, toggleSound]);
@@ -83,19 +78,18 @@ export function SoundProvider({ children }: { children: ReactNode }) {
   return (
     <SoundContext value={value}>
       {children}
-      {!isMobile &&
-        soundNames.map((name) => (
-          <audio
-            key={name}
-            ref={(element) => {
-              if (element) audio.current[name] = element;
-              else delete audio.current[name];
-            }}
-            src={interactionSounds[name]}
-            preload="auto"
-            aria-hidden="true"
-          />
-        ))}
+      {soundNames.map((name) => (
+        <audio
+          key={name}
+          ref={(element) => {
+            if (element) audio.current[name] = element;
+            else delete audio.current[name];
+          }}
+          src={interactionSounds[name]}
+          preload="auto"
+          aria-hidden="true"
+        />
+      ))}
     </SoundContext>
   );
 }

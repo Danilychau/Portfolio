@@ -5,7 +5,7 @@ import { useSyncExternalStore } from "react";
 import { scrollProgressLabel } from "@/data/portfolio";
 
 /**
- * На узких экранах счётчика нет: брейкпоинт тот же, что у кнопки звука (max-[760px]:hidden).
+ * На узких экранах счётчика нет (max-[760px]:hidden).
  * Именно «<», не max-width: так Tailwind компилирует max-[760px], и ровно на 760px счётчик виден.
  */
 const HIDDEN_QUERY = "(width < 760px)";
