@@ -10,7 +10,7 @@ export function AboutPhotoGrid({ grid }: { grid: CaseAboutPhotoGrid }) {
   const [traffic, conversion] = grid.metrics;
 
   return (
-    <div className="grid gap-bento sm:grid-cols-2">
+    <div data-reveal className="grid gap-bento sm:grid-cols-2">
       <PhotoCard {...grid.hero} />
       <MetricCard metric={traffic} className="h-bento-traffic pt-[33px]" />
       <MetricCard metric={conversion} className="h-bento-lead pt-6" />

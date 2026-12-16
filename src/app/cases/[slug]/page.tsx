@@ -3,6 +3,7 @@ import { Suspense, type CSSProperties } from "react";
 import { CaseAbout } from "@/components/CaseAbout";
 import { CaseContacts } from "@/components/CaseContacts";
 import { CaseContext } from "@/components/CaseContext";
+import { CaseMotion } from "@/components/CaseMotion";
 import { CaseProblem } from "@/components/CaseProblem";
 import { CaseResearch } from "@/components/CaseResearch";
 import { CaseResult } from "@/components/CaseResult";
@@ -14,15 +15,6 @@ import { cases } from "@/data/cases";
 import { caseContacts, getCaseContent, getCaseNav } from "@/data/case-page";
 import { profile } from "@/data/portfolio";
 import type { CaseContent, CaseSectionLink } from "@/data/types";
-import { enterIn, sectionIndex } from "@/lib/enter-in";
-
-/**
- * Появление страницы: меню (0), разделы по очереди, затем «Контакты» и футер.
- * Контакты стоят вне <Suspense> и не знают slug — берём их место после самого
- * длинного кейса; они далеко внизу, лишняя пауза не видна.
- */
-const maxSections = Math.max(...cases.map(({ slug }) => getCaseNav(slug).sections.length));
-const contactsIndex = sectionIndex(maxSections);
 
 export function generateStaticParams() {
   return cases.map(({ slug }) => ({ slug }));
@@ -36,6 +28,8 @@ export function generateStaticParams() {
  * После разделов — «Контакты» (#contacts) и футер с живым временем, как на главной.
  * id секций — якоря бокового меню; scroll-mt-page-top ставит раздел
  * после перехода по якорю в 80px от верха — на уровень меню.
+ *
+ * Ряды карточек и картинок (data-reveal) всплывают при скролле (CaseMotion).
  *
  * params читаются только внутри <Suspense> — с Cache Components чтение
  * на уровне страницы блокирует мгновенную навигацию. Для slug из
@@ -51,14 +45,14 @@ export default function CasePage({ params }: PageProps<"/cases/[slug]">) {
         </Suspense>
 
         {/* Контакты (Figma 7599:3163): через gap-block 56px после «Результата» */}
-        <div id="contacts" data-slot="case-contacts" {...enterIn(contactsIndex)} className="scroll-mt-page-top">
+        <div id="contacts" data-slot="case-contacts" className="scroll-mt-page-top">
           <CaseContacts content={caseContacts} />
         </div>
       </div>
 
       {/* Город и живое время (Figma 7499:3000) — тот же футер, что на главной:
           gap-footer 100px от контактов, pb-page-bottom 20px до низа (в макете 104 и 80) */}
-      <Footer location={profile.location} enterIndex={sectionIndex(maxSections + 1)} />
+      <Footer location={profile.location} />
     </div>
   );
 }
@@ -72,14 +66,13 @@ async function Sections({ params }: Pick<PageProps<"/cases/[slug]">, "params">) 
     ? ({ "--gradient-indicator": `var(${content.indicatorGradient})` } as CSSProperties)
     : undefined;
 
-  return getCaseNav(slug).sections.map((section, index) => (
+  const sections = getCaseNav(slug).sections.map((section, index) => (
     // empty:hidden — у неизвестного slug секция пустая и не оставляет пустой шаг gap-block.
     <section
       key={section.id}
       id={section.id}
       data-slot={`case-${section.id}`}
-      {...enterIn(sectionIndex(index))}
-      style={{ ...enterIn(sectionIndex(index)).style, ...indicator }}
+      style={indicator}
       className={
         content?.tightFirstGap && index === 0
           ? // Отступ после раздела — block-first 40px: вычитаем разницу с gap-block.
@@ -90,6 +83,13 @@ async function Sections({ params }: Pick<PageProps<"/cases/[slug]">, "params">) 
       {content ? <Section section={section} content={content} /> : null}
     </section>
   ));
+
+  return (
+    <>
+      {sections}
+      <CaseMotion />
+    </>
+  );
 }
 
 /** Блок кейса по якорю; блока ещё нет — заглушка. */

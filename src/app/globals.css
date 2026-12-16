@@ -912,7 +912,7 @@ body {
 }
 
 /*
- * Появление страницы сверху вниз при каждой загрузке (src/lib/enter-in.ts).
+ * Появление /styleguide сверху вниз при каждой загрузке (src/lib/enter-in.ts).
  * Блок с data-in проявляется по очереди: задержка — индекс --i × 38ms + 60ms.
  * Только opacity — без сдвига, блюра и смены раскладки. fill-mode both держит
  * блок невидимым до конца задержки, чтобы он не мелькнул.
@@ -933,6 +933,28 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   [data-in] {
+    animation: none !important;
+  }
+}
+
+/*
+ * Ряды фото и макетов кейса всплывают при скролле (src/lib/case-reveal.ts). Переход есть только
+ * на появление, прячется ряд мгновенно. После появления сдвига нет, поэтому картинки остаются резкими.
+ * Зацикленные анимации внутри скрытого ряда выключены и начинаются заново вместе с его появлением.
+ */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal-state="shown"] {
+    transition:
+      opacity 1s ease,
+      transform 1s ease;
+  }
+
+  [data-reveal-state="hidden"] {
+    opacity: 0;
+    transform: translateY(27px);
+  }
+
+  [data-reveal-state="hidden"] * {
     animation: none !important;
   }
 }
@@ -1237,6 +1259,7 @@ body {
  * Телефон в карточках «Быстрая идентификация» и «СБП» (idpay) и «Все условия под кнопкой» (МТС Музыка) выезжает справа и уезжает обратно, 4.2 с по кругу:
  * 0–0.9 с — выезд одним мягким движением прямо в позицию макета, без перелёта (ease-out cubic),
  * 0.9–3.3 с — стоит, 3.3–3.9 с — уезжает вправо (ease-in), 3.9–4.2 с — пауза за краем.
+ * Цикл начинается с 0.9 с: в раскрытой карточке телефон уже стоит на месте.
  * Старт за краем карточки задаёт --slide-from. При prefers-reduced-motion телефон стоит на месте.
  */
 @keyframes feature-slide {
@@ -1259,6 +1282,7 @@ body {
   @media (prefers-reduced-motion: no-preference) {
     .feature-slide {
       animation: feature-slide 4.2s linear infinite;
+      animation-delay: -0.9s;
       will-change: transform;
     }
   }
@@ -1822,6 +1846,7 @@ body {
  *   2.4–3.6 с (–80%)       свечение усиливается и возвращается;
  *   3.6–4.2 с (–93.333%)   линия исчезает по opacity;
  *   4.2–4.5 с              пауза.
+ * Цикл начинается с 2.4 с: в раскрытой карточке волна уже нарисована.
  * Длина пути — 1 (pathLength). Без анимации (prefers-reduced-motion) волна стоит целиком.
  */
 .wave-glow {
@@ -1843,6 +1868,11 @@ body {
     animation:
       wave-draw 4.5s linear infinite,
       wave-pulse 4.5s linear infinite;
+  }
+
+  .wave,
+  .wave-line {
+    animation-delay: -2.4s;
   }
 
   .wave[data-paused],

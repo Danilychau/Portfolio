@@ -26,7 +26,7 @@ export function ScaledCard({ card }: { card: ScaledCardContent }) {
   const screenStyle = { top: scaled(top), width: scaled(image.width), "--screen-left": scaled(left) } as CSSProperties;
 
   return (
-    <div className="@container">
+    <div data-reveal className="@container">
       <div className="relative overflow-hidden rounded-card bg-surface" style={{ height: scaled(height) }}>
         {/* До картинки: рамка телефона закрывает края строки */}
         {chips && (

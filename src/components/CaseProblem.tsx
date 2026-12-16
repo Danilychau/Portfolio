@@ -67,7 +67,7 @@ function GridProblem({ content }: { content: CaseProblemGridContent }) {
       <div className="flex flex-col gap-problem">
         <TextWithList text={text} items={items} />
 
-        <figure className="flex flex-col gap-strip-gap">
+        <figure data-reveal className="flex flex-col gap-strip-gap">
           <div className="grid grid-cols-2 gap-x-problem-shot-x gap-y-problem-shot-y sm:grid-cols-[repeat(3,var(--spacing-research-shot-w))]">
             {shots.map((shot) => (
               <div key={shot.src} className="rounded-research-shot bg-card p-research-shot-pad">

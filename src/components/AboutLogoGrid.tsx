@@ -16,7 +16,7 @@ import type { CaseAboutLogoGrid } from "@/data/types";
  */
 export function AboutLogoGrid({ grid }: { grid: CaseAboutLogoGrid }) {
   return (
-    <div className="grid gap-bento sm:grid-cols-2">
+    <div data-reveal className="grid gap-bento sm:grid-cols-2">
       <LogoCard {...grid.hero} />
       <StatCard
         metric={grid.test}

@@ -2,7 +2,6 @@ import { Suspense } from "react";
 
 import { CaseNav } from "@/components/CaseNav";
 import { getCaseNav } from "@/data/case-page";
-import { enterIn } from "@/lib/enter-in";
 
 /**
  * Каркас внутренней страницы кейса (Figma 7499:2999).
@@ -21,8 +20,8 @@ import { enterIn } from "@/lib/enter-in";
  */
 export default function CaseLayout({ children, params }: LayoutProps<"/cases/[slug]">) {
   return (
-    <div className="flex flex-1 flex-col items-center bg-background px-page-gutter pt-page-top-mobile sm:pt-page-top pb-page-bottom lg:grid lg:grid-cols-case-page lg:items-start lg:px-0">
-      <aside data-slot="case-nav" {...enterIn(0)} className="mb-nav-content w-full max-w-column lg:sticky lg:top-page-top lg:mb-0 lg:ml-nav-offset lg:w-nav">
+    <div data-slot="case-page" className="flex flex-1 flex-col items-center bg-background px-page-gutter pt-page-top-mobile sm:pt-page-top pb-page-bottom lg:grid lg:grid-cols-case-page lg:items-start lg:px-0">
+      <aside data-slot="case-nav" className="mb-nav-content w-full max-w-column lg:sticky lg:top-page-top lg:mb-0 lg:ml-nav-offset lg:w-nav">
         <Suspense fallback={null}>
           <Nav params={params} />
         </Suspense>

@@ -126,7 +126,7 @@ function PhoneCard({
   height?: "h-solution-shot" | "h-solution-crop";
 }) {
   return (
-    <figure className="flex flex-col gap-solution-caption">
+    <figure data-reveal className="flex flex-col gap-solution-caption">
       <div className={`relative ${height} overflow-hidden rounded-card bg-surface`}>
         <ScreenImage
           image={shot.image}
@@ -174,7 +174,7 @@ function SuccessCard({ content }: { content: CaseSolutionRedesignContent["sbp"][
   const { title, text, image, caption } = content;
 
   return (
-    <figure className="flex flex-col gap-solution-caption">
+    <figure data-reveal className="flex flex-col gap-solution-caption">
       <div className="relative flex flex-col overflow-hidden rounded-card bg-surface sm:h-sbp-success">
         <div className="relative h-sbp-success-mobile sm:absolute sm:inset-0 sm:h-auto">
           <ScreenImage
@@ -259,7 +259,7 @@ function PaywallSolution({ content }: { content: CaseSolutionPaywallContent }) {
         </div>
 
         <div className="flex flex-col gap-solution-shots">
-          <figure className="flex flex-col gap-solution-caption">
+          <figure data-reveal className="flex flex-col gap-solution-caption">
             <div className="flex min-h-paywall-card justify-center overflow-hidden rounded-card bg-surface px-4 pt-paywall-card-top pb-8">
               <PaywallScreen screen={screen} className="h-auto w-paywall-screen max-w-full self-start" />
             </div>
@@ -276,7 +276,7 @@ function PaywallSolution({ content }: { content: CaseSolutionPaywallContent }) {
             --slide-from — старт за краем: sm+ — 550 − 316 = 234px, +2px запаса,
             до sm — полкарточки (≤ 50vw) и полтелефона.
           */}
-          <div className="relative flex flex-col overflow-hidden rounded-card bg-surface sm:h-paywall-crop">
+          <div data-reveal className="relative flex flex-col overflow-hidden rounded-card bg-surface sm:h-paywall-crop">
             <div aria-hidden="true" className="relative h-paywall-crop-mobile sm:absolute sm:inset-0 sm:h-auto">
               <PaywallScreen
                 screen={screen}

@@ -12,7 +12,7 @@ export function AboutChartGrid({ grid }: { grid: CaseAboutChartGrid }) {
   const [revenue, churn] = grid.metrics;
 
   return (
-    <div className="grid gap-bento sm:grid-cols-2">
+    <div data-reveal className="grid gap-bento sm:grid-cols-2">
       <ChartCard {...grid.chart} />
       <RevenueCard metric={revenue} />
       <ChurnCard metric={churn} />

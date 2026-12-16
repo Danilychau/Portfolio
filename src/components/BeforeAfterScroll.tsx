@@ -150,7 +150,7 @@ export function ScrollTimeline({ className, children }: { className: string; chi
   }, []);
 
   return (
-    <div ref={rootRef} className={`group/scroll ${className}`}>
+    <div ref={rootRef} data-reveal className={`group/scroll ${className}`}>
       {children}
     </div>
   );

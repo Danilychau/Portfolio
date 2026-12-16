@@ -76,7 +76,9 @@ function BenchmarkInsight({ insight }: { insight: CaseBenchmarkInsight }) {
         </p>
       </div>
 
-      <ResearchShotRow label={insight.label} shots={insight.shots} />
+      <div data-reveal>
+        <ResearchShotRow label={insight.label} shots={insight.shots} />
+      </div>
     </div>
   );
 }
@@ -96,7 +98,7 @@ function StatsResearch({ content }: { content: CaseResearchStatsContent }) {
 
       <div className="flex flex-col gap-research">
         {/* Карточки по 271px через gap-bento 8px; до sm — друг под другом */}
-        <div className="grid gap-bento sm:grid-cols-2">
+        <div data-reveal className="grid gap-bento sm:grid-cols-2">
           <StatCard
             metric={light}
             gradient="--gradient-research-stat-light"
@@ -142,7 +144,7 @@ function CardsResearch({ content }: { content: CaseResearchCardsContent }) {
 
       <div className="flex flex-col gap-research">
         {/* Карточки по 269px через 12px; до sm — друг под другом */}
-        <div className="grid gap-research-cards sm:grid-cols-2">
+        <div data-reveal className="grid gap-research-cards sm:grid-cols-2">
           <div className="flex flex-col items-start gap-research-card rounded-card bg-card-subtle p-research-card">
             <div
               aria-hidden="true"

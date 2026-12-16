@@ -13,7 +13,7 @@ export function AboutPhoneGrid({ grid }: { grid: CaseAboutPhoneGrid }) {
   const [conversion, retention] = grid.metrics;
 
   return (
-    <div className="grid gap-bento sm:grid-cols-2">
+    <div data-reveal className="grid gap-bento sm:grid-cols-2">
       <PhoneCard {...grid.hero} />
       <LeadMetricCard metric={conversion} />
       <CenteredMetricCard metric={retention} />

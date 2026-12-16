@@ -4,7 +4,6 @@ import { useRef, useSyncExternalStore } from "react";
 
 import { ProgressiveBlur } from "@/components/ProgressiveBlur";
 import type { Profile } from "@/data/types";
-import { enterIn } from "@/lib/enter-in";
 
 type Location = Profile["location"];
 
@@ -63,17 +62,15 @@ const getServerMinuteSnapshot = () => null;
  * Время живое (Intl, часовой пояс из данных), обновляется раз в минуту.
  * На сервере, до гидратации и без JS — статичная строка из макета.
  * Вместе с футером на страницу приходит блюр у нижнего края окна: над футером он скрывается.
- * enterIndex — место футера в появлении страницы ([data-in]); introSection — футер
+ * introSection — футер
  * проявляется в интро главной (src/lib/home-intro.ts). Блюр не анимируется:
  * opacity на его предке отрезала бы backdrop-filter от страницы.
  */
 export function Footer({
   location,
-  enterIndex,
   introSection = false,
 }: {
   location: Location;
-  enterIndex?: number;
   introSection?: boolean;
 }) {
   const minute = useSyncExternalStore(subscribeToMinutes, getMinuteSnapshot, getServerMinuteSnapshot);
@@ -84,7 +81,6 @@ export function Footer({
     <>
       <footer
         ref={ref}
-        {...(enterIndex === undefined ? {} : enterIn(enterIndex))}
         data-intro-part={introSection ? "section" : undefined}
       >
         <p className="text-footer text-foreground">{text}</p>

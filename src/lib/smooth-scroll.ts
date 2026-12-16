@@ -1,3 +1,5 @@
+import Lenis from "lenis";
+
 import { isWebKit } from "@/lib/webkit";
 
 /** Плавная прокрутка Chrome по замерам: √(путь в px) кадров по 1/60 с и кривая cubic-bezier(0.4, 0, 0, 1). */
@@ -68,17 +70,28 @@ const clamp = (value: number, max: number) => Math.min(Math.max(value, 0), Math.
 
 const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** Инерционный скролл открытого кейса; на других страницах и при prefers-reduced-motion его нет. */
+let lenis: Lenis | null = null;
+
+/** Включает Lenis с настройками по умолчанию; возвращает функцию остановки. */
+export function startInertiaScroll(): () => void {
+  if (prefersReducedMotion()) return () => {};
+  const instance = new Lenis({
+    autoRaf: true,
+    // Жест вбок отдаём браузеру: иначе карусели не листаются тачпадом, если палец чуть ушёл по вертикали.
+    virtualScroll: ({ deltaX, deltaY }) => Math.abs(deltaX) <= Math.abs(deltaY),
+  });
+  lenis = instance;
+  return () => {
+    instance.destroy();
+    if (lenis === instance) lenis = null;
+  };
+}
+
 /** Прокручивает страницу к началу элемента с учётом его scroll-margin. */
 export function scrollToElement(target: HTMLElement) {
-  const reduced = prefersReducedMotion();
-  const page = document.scrollingElement;
-  if (reduced || !page || !isWebKit()) {
-    target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-    return;
-  }
-  const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
-  const top = page.scrollTop + target.getBoundingClientRect().top - margin;
-  animateScroll(page, "scrollTop", clamp(top, page.scrollHeight - page.clientHeight), target);
+  if (lenis) lenis.scrollTo(target);
+  else target.scrollIntoView({ block: "start" });
 }
 
 /** Прокручивает ленту со scroll-snap к позиции left. step — расстояние между позициями. */

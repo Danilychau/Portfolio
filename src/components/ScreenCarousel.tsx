@@ -11,14 +11,15 @@ const EAGER_SLIDES = 3;
  */
 export function ScreenCarousel({ label, slides, caption }: CaseScreenCarousel) {
   return (
-    <figure className="flex flex-col gap-strip-gap">
+    <figure data-reveal className="flex flex-col gap-strip-gap">
       <Carousel
         label={label}
         items={slides.map(({ image, caption: note }, index) => (
           <div key={image.src} className="flex flex-col items-center">
             <picture
-              // Экраны phoneScreenSharp — целой ширины, иначе браузер сглаживает их и текст мылится
-              className={`block aspect-case-screen ${image.sizes ? "w-[round(down,100%,1px)]" : "w-full"}`}
+              // Экраны phoneScreenSharp — целой ширины, иначе браузер сглаживает их и текст мылится.
+              // before — подложка на время загрузки: чуть меньше корпуса, под готовой картинкой её не видно
+              className={`relative isolate block aspect-case-screen before:absolute before:inset-1 before:-z-10 before:rounded-3xl before:bg-surface ${image.sizes ? "w-[round(down,100%,1px)]" : "w-full"}`}
             >
               {/* sizes — двойная ширина экрана: для srcSet с описателями ширины (350w … 1985w)
                   берётся файл с запасом. У phoneScreenSharp sizes свои — файл ровно под пиксели экрана */}

@@ -25,7 +25,7 @@ export function BeforeAfter({ pair, variant = "default" }: { pair: BeforeAfterPa
   return pair.some((shot) => shot.scroll) ? (
     <ScrollTimeline className={className}>{shots}</ScrollTimeline>
   ) : (
-    <div className={className}>{shots}</div>
+    <div data-reveal className={className}>{shots}</div>
   );
 }
 

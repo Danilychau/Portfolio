@@ -46,7 +46,7 @@ export function PremiumResearch({ content }: { content: CaseResearchRespondentsC
       <div className="flex flex-col gap-research">
         <p className="text-body-medium">{text}</p>
 
-        <div className="grid gap-bento sm:grid-cols-2">
+        <div data-reveal className="grid gap-bento sm:grid-cols-2">
           <FormatsCard {...formats} />
           <RespondentsCard {...respondents} />
         </div>

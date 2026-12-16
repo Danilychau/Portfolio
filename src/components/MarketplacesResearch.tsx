@@ -20,7 +20,7 @@ export function MarketplacesResearch({ content }: { content: CaseResearchMarketp
           <p className="text-body">{benchmarks.text}</p>
         </div>
 
-        <div className="grid gap-bento sm:grid-cols-2">
+        <div data-reveal className="grid gap-bento sm:grid-cols-2">
           <ComparedCard {...compared} />
           <MarketplacesCard {...marketplaces} />
         </div>

@@ -72,7 +72,7 @@ function ShowcaseGrid({ grid: highlights }: { grid: CaseAboutShowcaseGrid }) {
     // Две колонки по 271px через 8px (с sm колонка контента всегда 550px).
     // Ниже sm — одна колонка, карточки во всю ширину; мокапы прижаты к правому краю,
     // как в макете (экраны уходят за край карточки).
-    <div className="flex flex-col gap-bento sm:flex-row">
+    <div data-reveal className="flex flex-col gap-bento sm:flex-row">
       <div className="flex flex-col gap-bento sm:flex-1">
         <HeroCard card={highlights.hero} />
         <StepsCard {...highlights.steps} />

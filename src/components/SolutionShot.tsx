@@ -1,6 +1,5 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 
 import { OnboardingFlowAnimation } from "@/components/OnboardingFlowAnimation";
@@ -13,8 +12,7 @@ import type { CaseSolutionShot } from "@/data/types";
  * Карточка 550×488 блока «Решение» (Figma 7499:3253): фон surface,
  * скругление 28px, обрезка. Телефон 287px — по центру, на top от верха.
  * Подпись (Figma 7499:3280) — через 16px под карточкой, muted, по центру.
- * Карточка плавно проявляется, когда доходит до экрана, — экраны этапа
- * показываются по очереди по мере прокрутки. При reduced motion — без анимации.
+ * Карточка с подписью всплывает при скролле (data-reveal, src/lib/case-reveal.ts).
  */
 export function SolutionShot({
   shot,
@@ -23,16 +21,8 @@ export function SolutionShot({
   shot: CaseSolutionShot;
   caption?: string;
 }) {
-  const reduceMotion = useReducedMotion();
-
   return (
-    <motion.figure
-      initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.3 }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className="flex flex-col gap-solution-caption"
-    >
+    <figure data-reveal className="flex flex-col gap-solution-caption">
       <div className="relative h-solution-shot w-full overflow-hidden rounded-card bg-surface">
         {shot.live ? (
           // Тот же флоу, что в превью кейса на главной: onboarding-flow — номер и SMS,
@@ -76,6 +66,6 @@ export function SolutionShot({
           {caption}
         </figcaption>
       )}
-    </motion.figure>
+    </figure>
   );
 }
