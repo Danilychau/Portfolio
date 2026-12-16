@@ -50,6 +50,7 @@ function place(anchor: HTMLElement, height: number, gap: number): Placement {
  */
 export function useHoverCard({ height, gap, closeDelay = 0 }: HoverCardOptions) {
   const anchorRef = useRef<HTMLSpanElement>(null);
+  const openFrame = useRef(0);
   const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [placement, setPlacement] = useState<Placement | null>(null);
   const [open, setOpen] = useState(false);
@@ -57,6 +58,7 @@ export function useHoverCard({ height, gap, closeDelay = 0 }: HoverCardOptions) 
 
   function hide() {
     clearTimeout(closeTimer.current);
+    cancelAnimationFrame(openFrame.current);
     setOpen(false);
   }
 
@@ -67,7 +69,11 @@ export function useHoverCard({ height, gap, closeDelay = 0 }: HoverCardOptions) 
     closeCurrent = hide;
     clearTimeout(closeTimer.current);
     setPlacement(place(anchorRef.current, height, gap));
-    setOpen(true);
+    if (open || "CSSStartingStyleRule" in window) return setOpen(true);
+    // Safari до 17.5 без @starting-style: карточка сначала рисуется закрытой, потом открывается переходом.
+    openFrame.current = requestAnimationFrame(() => {
+      openFrame.current = requestAnimationFrame(() => setOpen(true));
+    });
   }
 
   /** Убирает карточку сразу, без анимации. */
@@ -76,7 +82,13 @@ export function useHoverCard({ height, gap, closeDelay = 0 }: HoverCardOptions) 
     setPlacement(null);
   }
 
-  useEffect(() => () => clearTimeout(closeTimer.current), []);
+  useEffect(
+    () => () => {
+      clearTimeout(closeTimer.current);
+      cancelAnimationFrame(openFrame.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!mounted) return;

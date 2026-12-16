@@ -10,6 +10,7 @@ import {
   subscribeSoundEnabled,
   writeSoundEnabled,
 } from "@/lib/interaction-sound";
+import { loadWebAudioSounds, playWebAudio, unlockWebAudio } from "@/lib/web-audio-sound";
 
 type InteractionSound = {
   isSoundEnabled: boolean;
@@ -39,6 +40,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
 
   const play = useCallback((name: InteractionSoundName) => {
     if (isSoundDisabledDevice()) return;
+    if (playWebAudio(name)) return;
     const element = audio.current[name];
     if (!element) return;
     // С начала: быстрые повторные клики перезапускают звук, а не ждут конца.
@@ -56,6 +58,14 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     writeSoundEnabled(next);
     play(next ? "toggleOn" : "toggleOff");
   }, [play]);
+
+  // Safari: звуки готовы заранее, вывод включается ещё на нажатии, до click.
+  useEffect(() => {
+    if (isMobile) return;
+    loadWebAudioSounds();
+    document.addEventListener("pointerdown", unlockWebAudio);
+    return () => document.removeEventListener("pointerdown", unlockWebAudio);
+  }, [isMobile]);
 
   useEffect(() => {
     const onClick = (event: MouseEvent) => {

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { scrollToElement } from "@/lib/smooth-scroll";
 import type { CaseNavContent, CaseSectionId } from "@/data/types";
 
 /**
@@ -61,7 +62,15 @@ export function CaseNav({ nav }: { nav: CaseNavContent }) {
 
     // Конец скролла: проверяем, не долистали ли до низа (короткий последний
     // раздел линию не пересекает).
-    window.addEventListener("scrollend", update);
+    // В Safari до 26.2 события scrollend нет: концом считаем паузу в scroll.
+    const hasScrollEnd = "onscrollend" in window;
+    let scrollPause: ReturnType<typeof setTimeout> | undefined;
+    const onScroll = () => {
+      clearTimeout(scrollPause);
+      scrollPause = setTimeout(update, 100);
+    };
+    if (hasScrollEnd) window.addEventListener("scrollend", update);
+    else window.addEventListener("scroll", onScroll, { passive: true });
 
     // Человек сам взялся за прокрутку — колесо, касание, перетаскивание
     // полосы, клавиши — scroll-spy снова ведёт подсветку.
@@ -74,6 +83,8 @@ export function CaseNav({ nav }: { nav: CaseNavContent }) {
     return () => {
       observer.disconnect();
       window.removeEventListener("scrollend", update);
+      window.removeEventListener("scroll", onScroll);
+      clearTimeout(scrollPause);
       unpinEvents.forEach((type) => window.removeEventListener(type, unpin));
     };
   }, [nav.sections]);
@@ -83,11 +94,10 @@ export function CaseNav({ nav }: { nav: CaseNavContent }) {
     if (!target) return;
     event.preventDefault();
 
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     pinned.current = true;
     setActive(id);
     // Отступ сверху задаёт scroll-margin секции (scroll-mt-page-top).
-    target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    scrollToElement(target);
     history.replaceState(null, "", `#${id}`);
   };
 

@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState, type RefObject } from "react";
 
+import { scrollTrackBy, scrollTrackTo } from "@/lib/smooth-scroll";
+
 /** Допуск, px: дробные scrollLeft и субпиксельные ширины не дают ровно 0 или max. */
 const EDGE_TOLERANCE = 2;
 
@@ -68,19 +70,17 @@ export function useCarouselScroll(
     return () => observer.disconnect();
   }, [trackRef, update]);
 
-  const scrollBehavior = (): ScrollBehavior =>
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-
   /** На один шаг в сторону; scroll-snap доводит ленту до начала позиции. */
   const scrollByStep = (direction: -1 | 1) => {
-    trackRef.current?.scrollBy({ left: direction * getStep(), behavior: scrollBehavior() });
+    if (trackRef.current) scrollTrackBy(trackRef.current, direction, getStep());
   };
 
   const scrollToPosition = (index: number) => {
     const track = trackRef.current;
     if (!track) return;
+    const step = getStep();
     const max = track.scrollWidth - track.clientWidth;
-    track.scrollTo({ left: Math.min(index * getStep(), max), behavior: scrollBehavior() });
+    scrollTrackTo(track, Math.min(index * step, max), step);
   };
 
   return { state, onScroll: update, scrollByStep, scrollToPosition };

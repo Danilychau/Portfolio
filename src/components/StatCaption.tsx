@@ -1,3 +1,4 @@
+import { CaptionText } from "@/components/CaptionText";
 import { RichText } from "@/components/RichText";
 import type { RichText as RichTextValue } from "@/data/types";
 
@@ -40,11 +41,11 @@ export function StatCaption({ value, className }: { value: RichTextValue | strin
   const parts = typeof value === "string" ? [value] : value;
 
   return (
-    <p className={`max-md:w-full max-md:max-w-none max-md:text-pretty max-md:whitespace-normal ${className}`}>
+    <CaptionText className={`max-md:w-full max-md:max-w-none max-md:text-pretty max-md:whitespace-normal ${className}`}>
       {parts.map((part, index) =>
         typeof part === "string" ? <BoundText key={index} text={part} /> : <RichText key={index} value={[part]} />,
       )}
-    </p>
+    </CaptionText>
   );
 }
 

@@ -1043,6 +1043,7 @@ body {
   19.0476% {
     transform: scale(1);
     filter: brightness(1);
+    animation-timing-function: cubic-bezier(0.28, 0.28, 0.12, 0.96); /* Safari до 17.2 не знает linear() */
     animation-timing-function: linear(0, 0.0354, 0.1173, 0.22, 0.3277, 0.4313, 0.526, 0.6096, 0.6817, 0.7428, 0.7938, 0.836, 0.8705, 0.8985, 0.9211, 0.9392, 0.9537, 0.9652, 0.9743, 0.9815, 0.9872, 0.9916, 0.9951, 0.9979, 1);
   }
   26.9841%,
@@ -1114,6 +1115,7 @@ body {
   19.0476% {
     transform: translate(var(--launch-dx), var(--launch-dy)) scale(var(--launch-scale));
     clip-path: inset(var(--launch-clip-y) 0 round var(--launch-icon-r));
+    animation-timing-function: cubic-bezier(0.28, 0.28, 0.12, 0.96); /* Safari до 17.2 не знает linear() */
     animation-timing-function: linear(0, 0.0354, 0.1173, 0.22, 0.3277, 0.4313, 0.526, 0.6096, 0.6817, 0.7428, 0.7938, 0.836, 0.8705, 0.8985, 0.9211, 0.9392, 0.9537, 0.9652, 0.9743, 0.9815, 0.9872, 0.9916, 0.9951, 0.9979, 1);
   }
   26.9841%,
