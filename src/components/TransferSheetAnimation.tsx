@@ -231,6 +231,8 @@ interface Els {
  * Новая цифра — две копии: размытая вспыхивает и гаснет, поверх проступает чёткая.
  * Радиус blur постоянный, меняется только opacity: если анимировать сам радиус, Safari
  * мылит текст даже при сотых долях пикселя, и цифры грязные до последнего кадра.
+ * Подъём — целыми пикселями экрана: дробный сдвиг Safari округляет вверх, и новые цифры
+ * до последнего кадра стоят на пиксель ниже соседних, а потом дёргаются на место.
  * Цифры сразу стоят на своих местах и не наезжают друг на друга; в поле суммы ₽ плавно
  * уезжает вправо за счёт отрицательного отступа последнего слота.
  */
@@ -242,6 +244,7 @@ function paintNumber(
   { align, stagger }: { align: Align; stagger: number },
 ) {
   const d = T.digits;
+  const dpr = window.devicePixelRatio || 1;
   let growth = 0;
   slots.forEach((slot, i) => {
     const e = els[i];
@@ -253,7 +256,8 @@ function paintNumber(
     if (slot.same) return;
     const k = progress(t, start + slot.order * stagger, d.dur);
     const moving = k > 0 && k < 1;
-    const shift = moving ? `translateY(${d.shift * (1 - easeOut(k))}px)` : "none";
+    const dy = moving ? Math.round(d.shift * (1 - easeOut(k)) * dpr) / dpr : 0;
+    const shift = dy > 0 ? `translateY(${dy}px)` : "none";
     // старый символ гаснет сразу, до того как проступит новый
     e.from.style.opacity = String(1 - clamp(k * 5));
     // размытая копия уходит раньше, чем чёткая проступит целиком: иначе вокруг цифр серый ореол
