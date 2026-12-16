@@ -1806,14 +1806,23 @@ body {
   }
 }
 
+/*
+ * Линия сбрасывается на 96.667% — посреди пустой паузы (wave-fade: 93.333–100%), а не на стыке
+ * циклов. Opacity в Safari ведёт композитор, а dashoffset перерисовывает страница на кадр-два
+ * позже: при сбросе на стыке волна на миг вспыхивала целиком.
+ */
 @keyframes wave-draw {
   0% {
     stroke-dashoffset: 1;
     animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
   }
   53.333%,
-  100% {
+  96.666% {
     stroke-dashoffset: 0;
+  }
+  96.667%,
+  100% {
+    stroke-dashoffset: 1;
   }
 }
 
