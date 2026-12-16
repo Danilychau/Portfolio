@@ -19,7 +19,7 @@ export const profile: Profile = {
     ].join(", "),
     alt: "Никита Данилычев",
   },
-  updatedAt: { year: 2026, month: 11 },
+  updatedAt: { year: 2026, month: 12 },
   location: { city: "Москва", timeZone: "Europe/Moscow", fallback: "Москва, 20:12 (UTC+3)" },
   experience: {
     value: "3+",
