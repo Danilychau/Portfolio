@@ -8,17 +8,17 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 const variants = {
   accent: {
     block: "pt-summary-top pb-summary-bottom text-body-medium",
-    marker: "-ml-marker-l -mr-marker-x pt-marker-top pr-marker-x pb-marker-bottom pl-marker-l [background:var(--research-marker)]",
+    marker: "-mt-marker-top -mr-marker-x -mb-marker-bottom -ml-marker-l pt-marker-top pr-marker-x pb-marker-bottom pl-marker-l [background:var(--research-marker)]",
   },
   violet: {
     block: "py-summary-violet-y text-body-medium",
     marker:
-      "-ml-marker-l -mr-marker-violet-r bg-marker-violet pt-marker-violet-top pr-marker-violet-r pb-marker-violet-bottom pl-marker-l [mask:var(--research-marker-violet-mask)]",
+      "-mt-marker-violet-top -mr-marker-violet-r -mb-marker-violet-bottom -ml-marker-l bg-marker-violet pt-marker-violet-top pr-marker-violet-r pb-marker-violet-bottom pl-marker-l [mask:var(--research-marker-violet-mask)]",
   },
   kant: {
     block: "pt-1.5 pb-[5px] text-body",
     marker:
-      "-ml-marker-l -mr-marker-kant-r bg-kant pt-marker-kant-top pr-marker-kant-r pb-marker-kant-bottom pl-marker-l [mask:var(--research-marker-kant-mask)] max-sm:pb-marker-kant-bottom-wrap max-sm:[mask:var(--research-marker-kant-mask-wrap)]",
+      "-mt-marker-kant-top -mr-marker-kant-r -mb-marker-kant-bottom -ml-marker-l bg-kant pt-marker-kant-top pr-marker-kant-r pb-marker-kant-bottom pl-marker-l [mask:var(--research-marker-kant-mask)] max-sm:-mb-marker-kant-bottom-wrap max-sm:pb-marker-kant-bottom-wrap max-sm:[mask:var(--research-marker-kant-mask-wrap)]",
   },
 };
 
@@ -27,7 +27,7 @@ const THRESHOLD = 0.45;
 const ROOT_MARGIN = "0px 0px -8% 0px";
 
 /**
- * Пока строки не измерены (без JS, prefers-reduced-motion), разметка как в макете:
+ * Пока строки не измерены (до гидратации, без JS), разметка как в макете:
  * финальный вид, переносы делает браузер. Потом построчно:
  * idle — маркер и текст скрыты, ждём попадания в кадр; playing — анимация; done — финал.
  */
@@ -61,13 +61,18 @@ function measureLines(node: Text): string[] {
  * violet — МТС Музыка (Figma 7525:4433): плоский и наклонный мазки #8F52D4.
  * kant — Кант (Figma 7572:3706): то же, #F95721, текст Regular.
  *
+ * Мазок — отдельный слой под строкой, а не padding вокруг текста: Safari 26 отбрасывает
+ * левые padding и отрицательный margin inline-элемента в начале строки, и маркер начинается
+ * вплотную к буквам. inset-y 1.5px — от строки 20px до контентной области 17px,
+ * от которой отсчитаны поля мазков.
+ *
  * Мазки соседних строк перекрываются, поэтому они — отдельный слой с прозрачной копией
  * текста, а белый текст лежит поверх в той же ячейке грида (relative — выше слоя с маской).
  *
  * Появление (один раз, когда блок въехал в кадр): каждая строка маркера «прокрашивается»
  * слева направо, текст открывается тем же движением чуть позже, строки идут каскадом.
  * Тайминги — CSS-переменные в .summary-reveal (globals.css). Без JS и при
- * prefers-reduced-motion блок сразу в финальном виде.
+ * prefers-reduced-motion (стили там же) блок сразу в финальном виде.
  */
 export function ResearchSummary({ text, variant = "accent" }: { text: string; variant?: keyof typeof variants }) {
   const { block, marker } = variants[variant];
@@ -82,7 +87,6 @@ export function ResearchSummary({ text, variant = "accent" }: { text: string; va
     const root = rootRef.current;
     const node = measureRef.current?.firstChild;
     if (!root || !(node instanceof Text)) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let width = -1;
     const resize = new ResizeObserver(() => {
@@ -133,8 +137,13 @@ export function ResearchSummary({ text, variant = "accent" }: { text: string; va
       <p aria-hidden="true" className="col-start-1 row-start-1 text-transparent select-none">
         {split ? (
           lines.map((line, index) => (
-            <span key={index} className="summary-marker-line block w-fit whitespace-nowrap" style={lineStyle(index)}>
-              <span className={marker}>{line}</span>
+            <span
+              key={index}
+              className="summary-marker-line relative block w-fit whitespace-nowrap"
+              style={lineStyle(index)}
+            >
+              <span className={`absolute inset-x-0 inset-y-[1.5px] ${marker}`} />
+              {line}
             </span>
           ))
         ) : (
