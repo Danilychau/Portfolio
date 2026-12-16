@@ -40,9 +40,9 @@ const T = {
   pressSpring: { stiffness: 400, damping: 25 }, // возврат после нажатия
   cursorPress: 0.88, // курсор тоже чуть «вдавливается»
   ripple: { dur: 0.4, to: 1.9 },
-  digits: { dur: 0.35, stagger: 0.03, shift: 0.55 /* em */, blur: 3 },
+  digits: { dur: 0.2, shift: 4 /* px */, blur: 1.5 /* px */ },
+  amountStagger: 0.02, // слева направо, вслед за уезжающим ₽
   debitDelay: 0.05,
-  debit: { dur: 0.18, shift: 4 /* px */ }, // «Сумма списания»: без blur, см. paintDebit
   // Шаг 2 — кнопка «Рассчитать сумму перевода»
   moveToButton: { start: 2.3, dur: 0.35 }, // ease-in-out
   buttonPress: { start: 2.65, dur: 0.1, scale: 0.97 },
@@ -165,9 +165,8 @@ function pressScale(t: number, p: Press) {
 /*
  * Смена суммы как iOS numericText: символы раскладываются по слотам. Поле суммы
  * выровнено влево — слоты совпадают слева, «Сумма списания» — вправо (единицы с
- * единицами). Совпавший символ не трогается, изменившийся уходит вверх с fade и
- * blur, новый приходит снизу. Ширина слота плавно идёт от старого глифа к новому:
- * ₽ не прыгает (справа вообще стоит на месте), ничего не дрожит.
+ * единицами). Совпавший символ не трогается, изменившийся гаснет, новый проявляется
+ * через blur с лёгким подъёмом. ₽ не прыгает (справа вообще стоит на месте).
  */
 type Align = "left" | "right";
 interface Slot {
@@ -202,6 +201,8 @@ interface SlotEls {
   slot: HTMLSpanElement | null;
   from: HTMLSpanElement | null;
   to: HTMLSpanElement | null;
+  /** Размытая копия to */
+  blur: HTMLSpanElement | null;
   /** Ширины глифов в точках макета, меряются после загрузки шрифта */
   widths?: [number, number];
 }
@@ -226,51 +227,47 @@ interface Els {
   debit: SlotEls[];
 }
 
+/**
+ * Новая цифра — две копии: размытая вспыхивает и гаснет, поверх проступает чёткая.
+ * Радиус blur постоянный, меняется только opacity: если анимировать сам радиус, Safari
+ * мылит текст даже при сотых долях пикселя, и цифры грязные до последнего кадра.
+ * Цифры сразу стоят на своих местах и не наезжают друг на друга; в поле суммы ₽ плавно
+ * уезжает вправо за счёт отрицательного отступа последнего слота.
+ */
 function paintNumber(
   slots: readonly Slot[],
   els: SlotEls[],
   t: number,
   start: number,
+  { align, stagger }: { align: Align; stagger: number },
 ) {
   const d = T.digits;
+  let growth = 0;
   slots.forEach((slot, i) => {
     const e = els[i];
-    if (!e?.slot || !e.from || !e.to) return;
-    const p = slot.same
-      ? 0
-      : easeOut(progress(t, start + slot.order * d.stagger, d.dur));
-    if (e.widths) e.slot.style.width = s(lerp(e.widths[0], e.widths[1], p));
+    if (!e?.slot || !e.from || !e.to || !e.blur) return;
+    if (e.widths) {
+      e.slot.style.width = s(e.widths[1]);
+      growth += e.widths[1] - e.widths[0];
+    }
     if (slot.same) return;
-    // старый уходит вверх и гаснет быстрее, чем приходит новый
-    const out = clamp(p * 1.6);
-    e.from.style.transform = `translateY(${-d.shift * out}em)`;
-    e.from.style.opacity = String(1 - out);
-    e.from.style.filter =
-      out > 0 && out < 1 ? `blur(${s(d.blur * out)})` : "none";
-    e.to.style.transform = `translateY(${d.shift * (1 - p)}em)`;
-    e.to.style.opacity = String(p);
-    e.to.style.filter = p > 0 && p < 1 ? `blur(${s(d.blur * (1 - p))})` : "none";
+    const k = progress(t, start + slot.order * stagger, d.dur);
+    const moving = k > 0 && k < 1;
+    const shift = moving ? `translateY(${d.shift * (1 - easeOut(k))}px)` : "none";
+    // старый символ гаснет сразу, до того как проступит новый
+    e.from.style.opacity = String(1 - clamp(k * 5));
+    // размытая копия уходит раньше, чем чёткая проступит целиком: иначе вокруг цифр серый ореол
+    e.blur.style.opacity = String(0.8 * clamp(Math.min(k / 0.25, (0.65 - k) / 0.4)));
+    e.blur.style.filter = moving ? `blur(${d.blur}px)` : "none";
+    e.blur.style.transform = shift;
+    e.to.style.opacity = String(easeInOut(clamp((k - 0.1) / 0.7)));
+    e.to.style.transform = shift;
   });
-}
-
-/**
- * «Сумма списания»: новые цифры проявляются сразу на своих местах (fade + подъём на 4px),
- * совпавшие не трогаются. Без blur: Safari размывает текст даже при радиусе в сотые доли
- * пикселя, и цифры оставались мыльными до конца анимации. Ширина слота сразу конечная,
- * чтобы цифры не наезжали друг на друга; строка прижата вправо, поэтому «0 ₽» не сдвигается.
- */
-function paintDebit(els: SlotEls[], t: number, start: number) {
-  const p = easeOut(progress(t, start, T.debit.dur));
-  DEBIT_SLOTS.forEach((slot, i) => {
-    const e = els[i];
-    if (!e?.slot || !e.from || !e.to) return;
-    if (e.widths) e.slot.style.width = s(e.widths[1]);
-    if (slot.same) return;
-    e.from.style.opacity = p > 0 ? "0" : "1";
-    e.to.style.opacity = String(p);
-    e.to.style.transform =
-      p > 0 && p < 1 ? `translateY(${T.debit.shift * (1 - p)}px)` : "none";
-  });
+  const last = els.at(-1)?.slot;
+  if (align === "left" && last) {
+    const p = easeOut(progress(t, start, d.dur + stagger * slots.length));
+    last.style.marginRight = s(-growth * (1 - p));
+  }
 }
 
 function paint({ el, amount, debit }: Els, t: number) {
@@ -320,8 +317,14 @@ function paint({ el, amount, debit }: Els, t: number) {
             spring(t - release1, T.pressSpring.stiffness, T.pressSpring.damping);
     el.chip.style.background = `color-mix(in srgb, var(--transfer-chip-pressed) ${clamp(dark) * 100}%, var(--flow-field))`;
   }
-  paintNumber(AMOUNT_SLOTS, amount, t, release1);
-  paintDebit(debit, t, release1 + T.debitDelay);
+  paintNumber(AMOUNT_SLOTS, amount, t, release1, {
+    align: "left",
+    stagger: T.amountStagger,
+  });
+  paintNumber(DEBIT_SLOTS, debit, t, release1 + T.debitDelay, {
+    align: "right",
+    stagger: 0,
+  });
   if (el.button)
     el.button.style.transform = `scale(${pressScale(t, T.buttonPress)})`;
 
@@ -406,6 +409,7 @@ export function TransferSheetAnimation({ alt }: { alt: string }) {
           slot,
           from: slot.querySelector<HTMLSpanElement>('[data-part="from"]'),
           to: slot.querySelector<HTMLSpanElement>('[data-part="to"]'),
+          blur: slot.querySelector<HTMLSpanElement>('[data-part="blur"]'),
         }));
       const found: Els = { el, amount: slots("amount"), debit: slots("debit") };
       const measure = (slot: SlotEls) => {
@@ -590,13 +594,16 @@ function NumberSlots({
           <span data-part="from" className="absolute top-0 whitespace-pre" style={side}>
             {slot.from}
           </span>
-          <span
-            data-part="to"
-            className="absolute top-0 whitespace-pre"
-            style={{ ...side, opacity: 0 }}
-          >
-            {slot.to}
-          </span>
+          {(["blur", "to"] as const).map((part) => (
+            <span
+              key={part}
+              data-part={part}
+              className="absolute top-0 whitespace-pre"
+              style={{ ...side, opacity: 0 }}
+            >
+              {slot.to}
+            </span>
+          ))}
         </span>
       ))}
     </>
