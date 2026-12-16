@@ -883,6 +883,14 @@
   --text-app-button--font-weight: 400;
 }
 
+/*
+ * Запрещает браузеру тянуть страницу вбок «резинкой» в конце инерции тачпада (macOS).
+ * Не overscroll-behavior-x: он отключил бы в Chrome жест «назад» двумя пальцами.
+ */
+html {
+  overflow-x: clip;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
