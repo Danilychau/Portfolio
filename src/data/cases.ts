@@ -130,5 +130,6 @@ export const cases: CaseStudy[] = [
     tags: ["Mobile", "Health", "Личный"],
     screens: screens("impulse", "Экраны приложения Impulse"),
     screensGap: 20,
+    cursorLabel: "Скоро",
   },
 ];

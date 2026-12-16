@@ -142,6 +142,8 @@ export interface CaseStudy {
    * "phone-scroll" (первый) — листинг «Канта» прокручивается вместе со страницей (src/components/PhoneScroll.tsx).
    */
   liveScreen?: "onboarding-flow" | "app-launch" | "premium-scroll" | "phone-scroll";
+  /** Плашка у курсора при наведении на карточку, например «Скоро». Только для кейсов без своей страницы. */
+  cursorLabel?: string;
 }
 
 /**

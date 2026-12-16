@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { AppLaunchAnimation } from "@/components/AppLaunchAnimation";
+import { CursorLabel } from "@/components/CursorLabel";
 import { OnboardingFlowAnimation } from "@/components/OnboardingFlowAnimation";
 import { PhoneScroll } from "@/components/PhoneScroll";
 import { PremiumScrollAnimation } from "@/components/PremiumScrollAnimation";
@@ -27,6 +28,8 @@ export interface CaseCardProps {
   href?: string;
   /** Один из экранов — живая анимация вместо картинки (CaseStudy.liveScreen). */
   liveScreen?: CaseStudy["liveScreen"];
+  /** Плашка у курсора при наведении на карточку. Нет — карточка без плашки. */
+  cursorLabel?: string;
 }
 
 /** Какой по счёту экран заменяет живая анимация. */
@@ -56,6 +59,7 @@ export function toCaseCardProps(item: CaseStudy): CaseCardProps {
     tags: item.tags,
     screensGap: item.screensGap,
     liveScreen: item.liveScreen,
+    cursorLabel: item.cursorLabel,
   };
 }
 
@@ -81,6 +85,7 @@ export function CaseCard({
   screensGap = 16,
   href,
   liveScreen,
+  cursorLabel,
 }: CaseCardProps) {
   const hasText = metric !== undefined || description !== undefined;
 
@@ -205,7 +210,7 @@ export function CaseCard({
     </article>
   );
 
-  if (!href) return card;
+  if (!href) return cursorLabel ? <CursorLabel label={cursorLabel}>{card}</CursorLabel> : card;
 
   // Вся карточка — одна ссылка; внутри не должно быть других ссылок и кнопок.
   // Подложка на ховере и фокусе — ::before позади контента (isolate держит -z-1 внутри ссылки).
