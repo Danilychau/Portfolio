@@ -27,8 +27,8 @@ const THRESHOLD = 0.45;
 const ROOT_MARGIN = "0px 0px -8% 0px";
 
 /**
- * Пока строки не измерены (до гидратации, без JS), разметка как в макете:
- * финальный вид, переносы делает браузер. Потом построчно:
+ * Пока строки не измерены, разметка как в макете, переносы делает браузер: без JS это
+ * финальный вид, с JS блок до гидратации скрыт (globals.css). Потом построчно:
  * idle — маркер и текст скрыты, ждём попадания в кадр; playing — анимация; done — финал.
  */
 type RevealState = "idle" | "playing" | "done";
@@ -71,7 +71,9 @@ function measureLines(node: Text): string[] {
  *
  * Появление (один раз, когда блок въехал в кадр): каждая строка маркера «прокрашивается»
  * слева направо, текст открывается тем же движением чуть позже, строки идут каскадом.
- * Тайминги — CSS-переменные в .summary-reveal (globals.css). Без JS и при
+ * Клип анимируется на самом мазке, а не на строке вокруг него: Safari на каждом кадре
+ * перерисовывает только бокс элемента с клипом, и всё, что выходит за строку (края мазка),
+ * пропадало до конца анимации. Тайминги — в .summary-reveal (globals.css). Без JS и при
  * prefers-reduced-motion (стили там же) блок сразу в финальном виде.
  */
 export function ResearchSummary({ text, variant = "accent" }: { text: string; variant?: keyof typeof variants }) {
@@ -81,27 +83,35 @@ export function ResearchSummary({ text, variant = "accent" }: { text: string; va
   const [lines, setLines] = useState<string[] | null>(null);
   const [state, setState] = useState<RevealState>("idle");
 
-  // Разбиение на строки: при подключении (ResizeObserver срабатывает сразу, до отрисовки)
-  // и заново при каждом изменении ширины.
+  // Разбиение на строки: при подключении (ResizeObserver срабатывает сразу, до отрисовки),
+  // заново при каждом изменении ширины и после загрузки шрифтов.
   useLayoutEffect(() => {
     const root = rootRef.current;
     const node = measureRef.current?.firstChild;
     if (!root || !(node instanceof Text)) return;
 
+    let active = true;
     let width = -1;
+    const measure = () => {
+      const next = measureLines(node);
+      setLines((prev) => (prev && prev.join("\n") === next.join("\n") ? prev : next));
+    };
     const resize = new ResizeObserver(() => {
       if (root.offsetWidth === width) return;
       width = root.offsetWidth;
-      setLines((prev) => {
-        const next = measureLines(node);
-        return prev && prev.join("\n") === next.join("\n") ? prev : next;
-      });
+      measure();
     });
     resize.observe(root);
-    return () => resize.disconnect();
+    void document.fonts.ready.then(() => {
+      if (active) measure();
+    });
+    return () => {
+      active = false;
+      resize.disconnect();
+    };
   }, [text]);
 
-  // Старт один раз, когда блок заметно в кадре.
+  // Старт один раз, когда шрифты загружены и блок заметно в кадре.
   useEffect(() => {
     const root = rootRef.current;
     if (!root || lines === null || state !== "idle") return;
@@ -113,8 +123,14 @@ export function ResearchSummary({ text, variant = "accent" }: { text: string; va
       },
       { threshold: THRESHOLD, rootMargin: ROOT_MARGIN },
     );
-    observer.observe(root);
-    return () => observer.disconnect();
+    let active = true;
+    void document.fonts.ready.then(() => {
+      if (active) observer.observe(root);
+    });
+    return () => {
+      active = false;
+      observer.disconnect();
+    };
   }, [lines, state]);
 
   const split = lines !== null;
@@ -139,10 +155,10 @@ export function ResearchSummary({ text, variant = "accent" }: { text: string; va
           lines.map((line, index) => (
             <span
               key={index}
-              className="summary-marker-line relative block w-fit whitespace-nowrap"
+              className="relative block w-fit whitespace-nowrap"
               style={lineStyle(index)}
             >
-              <span className={`absolute inset-x-0 inset-y-[1.5px] ${marker}`} />
+              <span className={`summary-marker-line absolute inset-x-0 inset-y-[1.5px] ${marker}`} />
               {line}
             </span>
           ))

@@ -932,7 +932,8 @@ body {
  * она не меняется), текст той же строки — тем же движением на --text-delay позже,
  * строки — каскадом через --line-stagger. Длительность и кривая — как у слов описания
  * в интро главной (src/lib/home-intro.ts: 750ms, EASE_MAIN).
- * --reveal-bleed — запас клипа вокруг строки: мазок выходит за текст вверх, вниз и вбок.
+ * --reveal-bleed — запас клипа вокруг строки текста. Бокс мазка шире текста (выступы
+ * маркера), поэтому его запас по бокам меньше на выступ: край клипа идёт тем же путём, что и у текста.
  */
 .summary-reveal {
   --marker-duration: 750ms;
@@ -940,14 +941,35 @@ body {
   --line-stagger: 180ms;
   --marker-ease: cubic-bezier(0.23, 1, 0.32, 1);
   --reveal-bleed: 24px;
+}
+
+.summary-reveal :is(.summary-marker-line, .summary-text-line) {
+  --bleed-l: var(--reveal-bleed);
+  --bleed-r: var(--reveal-bleed);
   --reveal-hidden: inset(
-    calc(-1 * var(--reveal-bleed)) calc(100% + var(--reveal-bleed)) calc(-1 * var(--reveal-bleed))
-      calc(-1 * var(--reveal-bleed))
+    calc(-1 * var(--reveal-bleed)) calc(100% + var(--bleed-l)) calc(-1 * var(--reveal-bleed))
+      calc(-1 * var(--bleed-l))
   );
-  --reveal-shown: inset(calc(-1 * var(--reveal-bleed)));
+  --reveal-shown: inset(
+    calc(-1 * var(--reveal-bleed)) calc(-1 * var(--bleed-r)) calc(-1 * var(--reveal-bleed))
+      calc(-1 * var(--bleed-l))
+  );
+}
+
+.summary-reveal .summary-marker-line {
+  --bleed-l: calc(var(--reveal-bleed) - var(--spacing-marker-l));
+  --bleed-r: calc(var(--reveal-bleed) - var(--spacing-marker-x));
+}
+
+/* С JS блок скрыт и до разбиения на строки: иначе при загрузке посреди страницы мелькнёт весь текст. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .summary-reveal[data-state="idle"] {
+    opacity: 0;
+  }
 }
 
 .summary-reveal[data-state="idle"] :is(.summary-marker-line, .summary-text-line) {
+  -webkit-clip-path: var(--reveal-hidden);
   clip-path: var(--reveal-hidden);
 }
 
@@ -963,15 +985,18 @@ body {
 
 @keyframes summary-reveal {
   from {
+    -webkit-clip-path: var(--reveal-hidden);
     clip-path: var(--reveal-hidden);
   }
   to {
+    -webkit-clip-path: var(--reveal-shown);
     clip-path: var(--reveal-shown);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .summary-reveal :is(.summary-marker-line, .summary-text-line) {
+    -webkit-clip-path: none !important;
     clip-path: none !important;
     animation: none !important;
   }
