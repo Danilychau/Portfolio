@@ -810,6 +810,8 @@
   --text-nav-item--font-weight: 400;
   /* lg:tracking-nav-back: трекинг текста «Назад» в боковом меню (14px, как text-body) */
   --tracking-nav-back: -0.5px;
+  /* tracking-funnel-mobile: весь текст блока «Воронка потерь» (до sm) */
+  --tracking-funnel-mobile: -0.5px;
 
   /* Цифры-метрики «+12%»: 52/46.98 Medium Italic, letter-spacing -4%; курсив — утилитой italic */
   --text-metric: 52px;

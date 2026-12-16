@@ -124,7 +124,8 @@ function CarouselProblem({ content }: { content: CaseProblemCarouselContent }) {
 
         <ScreenCarousel {...carousel} />
 
-        <div className="flex flex-col gap-funnel-title">
+        {/* Трекинг до sm — и на потомках: у текстовых стилей (text-body и др.) он свой */}
+        <div className="flex flex-col gap-funnel-title max-sm:**:tracking-funnel-mobile">
           <h3 className="text-body-medium">{funnel.title}</h3>
           <FunnelTable funnel={funnel} />
         </div>
