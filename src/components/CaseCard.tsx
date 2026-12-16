@@ -193,7 +193,10 @@ export function CaseCard({
 
         <ul className="flex flex-wrap gap-tag-gap">
           {tags.map((tag) => (
-            <li key={tag} className="rounded-tag bg-surface px-tag-x py-tag-y text-caption whitespace-nowrap">
+            <li
+              key={tag}
+              className="rounded-tag bg-surface px-tag-x py-tag-y text-caption whitespace-nowrap transition-colors duration-200 ease-out group-hover/case:bg-background group-focus-visible/case:bg-background"
+            >
               {tag}
             </li>
           ))}
@@ -205,10 +208,13 @@ export function CaseCard({
   if (!href) return card;
 
   // Вся карточка — одна ссылка; внутри не должно быть других ссылок и кнопок.
+  // Подложка на ховере и фокусе — ::before позади контента (isolate держит -z-1 внутри ссылки).
+  // Рамка фокуса идёт по краю подложки.
+  // Она часть ссылки, поэтому клик по ней тоже открывает кейс; на размеры карточки не влияет.
   return (
     <Link
       href={href}
-      className="block cursor-pointer rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground"
+      className="group/case relative isolate block cursor-pointer before:absolute before:-inset-x-case-backdrop-mobile before:-inset-y-case-backdrop before:-z-1 before:rounded-case-backdrop before:bg-case-backdrop before:opacity-0 before:transition-opacity before:duration-200 before:ease-out hover:before:opacity-100 focus-visible:outline-none focus-visible:before:opacity-100 focus-visible:before:outline-2 focus-visible:before:outline-foreground md:before:-inset-x-case-backdrop"
     >
       {card}
     </Link>

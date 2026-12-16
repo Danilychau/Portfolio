@@ -19,6 +19,8 @@
   --foreground: #111111;
   --muted: #8b8b8b;
   --surface: #f6f6f6;
+  /* Подложка карточки кейса на ховере и фокусе, по её краю — рамка фокуса */
+  --case-backdrop: #f6f6f7;
   --border: rgb(231 231 231 / 0.7);
   /* Обводка плашки «Кейсы» и аватара (#a1a1a1 в макете) */
   --outline: #a1a1a1;
@@ -335,6 +337,7 @@
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-surface: var(--surface);
+  --color-case-backdrop: var(--case-backdrop);
   --color-border: var(--border);
   --color-outline: var(--outline);
   --color-accent: var(--accent);
@@ -649,10 +652,13 @@
   --spacing-tag-x: 8px; /* px-tag-x */
   --spacing-tag-y: 4px; /* py-tag-y: 4 + 16 + 4 = 24 */
   --spacing-case-logo: 40px; /* size-case-logo */
+  --spacing-case-backdrop: 24px; /* -inset-case-backdrop: подложка на ховере выступает за карточку */
+  --spacing-case-backdrop-mobile: 12px; /* то же по бокам до md: поля страницы 20px, 8px остаётся до края окна */
   --aspect-case-screen: 175 / 362; /* aspect-case-screen: экран 175×362 */
   --aspect-research-shot: 177.856 / 165.839; /* aspect-research-shot: карточка скриншота */
 
   /* Скругления из макета */
+  --radius-case-backdrop: 32px; /* подложка карточки кейса на ховере */
   --radius-tag: 8px; /* теги кейсов */
   --radius-icon: 14px; /* иконки проектов 40×40 */
   --radius-hover-card: 14px; /* карточки у ссылок на проекты и кейсы */
