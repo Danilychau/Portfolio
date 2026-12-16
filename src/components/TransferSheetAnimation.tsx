@@ -42,7 +42,7 @@ const T = {
   ripple: { dur: 0.4, to: 1.9 },
   digits: { dur: 0.35, stagger: 0.03, shift: 0.55 /* em */, blur: 3 },
   debitDelay: 0.05,
-  debitShift: 0, // em; у «Суммы списания» цифры не выезжают снизу
+  debit: { dur: 0.18, shift: 4 /* px */ }, // «Сумма списания»: без blur, см. paintDebit
   // Шаг 2 — кнопка «Рассчитать сумму перевода»
   moveToButton: { start: 2.3, dur: 0.35 }, // ease-in-out
   buttonPress: { start: 2.65, dur: 0.1, scale: 0.97 },
@@ -226,13 +226,11 @@ interface Els {
   debit: SlotEls[];
 }
 
-/** shift — вертикальный сдвиг цифр в em; 0 — цифры проявляются на месте, без подъёма снизу. */
 function paintNumber(
   slots: readonly Slot[],
   els: SlotEls[],
   t: number,
   start: number,
-  shift: number = T.digits.shift,
 ) {
   const d = T.digits;
   slots.forEach((slot, i) => {
@@ -245,13 +243,33 @@ function paintNumber(
     if (slot.same) return;
     // старый уходит вверх и гаснет быстрее, чем приходит новый
     const out = clamp(p * 1.6);
-    e.from.style.transform = `translateY(${-shift * out}em)`;
+    e.from.style.transform = `translateY(${-d.shift * out}em)`;
     e.from.style.opacity = String(1 - out);
     e.from.style.filter =
       out > 0 && out < 1 ? `blur(${s(d.blur * out)})` : "none";
-    e.to.style.transform = `translateY(${shift * (1 - p)}em)`;
+    e.to.style.transform = `translateY(${d.shift * (1 - p)}em)`;
     e.to.style.opacity = String(p);
     e.to.style.filter = p > 0 && p < 1 ? `blur(${s(d.blur * (1 - p))})` : "none";
+  });
+}
+
+/**
+ * «Сумма списания»: новые цифры проявляются сразу на своих местах (fade + подъём на 4px),
+ * совпавшие не трогаются. Без blur: Safari размывает текст даже при радиусе в сотые доли
+ * пикселя, и цифры оставались мыльными до конца анимации. Ширина слота сразу конечная,
+ * чтобы цифры не наезжали друг на друга; строка прижата вправо, поэтому «0 ₽» не сдвигается.
+ */
+function paintDebit(els: SlotEls[], t: number, start: number) {
+  const p = easeOut(progress(t, start, T.debit.dur));
+  DEBIT_SLOTS.forEach((slot, i) => {
+    const e = els[i];
+    if (!e?.slot || !e.from || !e.to) return;
+    if (e.widths) e.slot.style.width = s(e.widths[1]);
+    if (slot.same) return;
+    e.from.style.opacity = p > 0 ? "0" : "1";
+    e.to.style.opacity = String(p);
+    e.to.style.transform =
+      p > 0 && p < 1 ? `translateY(${T.debit.shift * (1 - p)}px)` : "none";
   });
 }
 
@@ -303,8 +321,7 @@ function paint({ el, amount, debit }: Els, t: number) {
     el.chip.style.background = `color-mix(in srgb, var(--transfer-chip-pressed) ${clamp(dark) * 100}%, var(--flow-field))`;
   }
   paintNumber(AMOUNT_SLOTS, amount, t, release1);
-  // «Сумма списания» — без подъёма снизу: цифры проявляются на месте (fade + blur)
-  paintNumber(DEBIT_SLOTS, debit, t, release1 + T.debitDelay, T.debitShift);
+  paintDebit(debit, t, release1 + T.debitDelay);
   if (el.button)
     el.button.style.transform = `scale(${pressScale(t, T.buttonPress)})`;
 
