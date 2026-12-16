@@ -56,14 +56,29 @@ function buildTimeline() {
   return { total, frames, bar };
 }
 
-/** Дисплей в мокапе: скругление экрана; clip-path дублирует border-radius для Safari. */
+/**
+ * Нахлёст экрана под рамку, px мокапа (≈ 3,5px на странице). Край экрана ровно по вырезу
+ * рамки давал просвет: сглаженные края двух слоёв пропускали фон страницы. Чёрный
+ * борт рамки — от 39 до 85px, поэтому подложка за него не выходит.
+ */
+const BLEED = 40;
+
+/** Чёрная подложка под рамкой: дисплей + нахлёст; clip-path дублирует border-radius для Safari. */
 const screenBox: CSSProperties = {
-  left: u(screen.inset),
-  top: u(screen.inset),
+  left: u(screen.inset - BLEED),
+  top: u(screen.inset - BLEED),
+  width: u(screen.width + BLEED * 2),
+  height: u(screen.height + BLEED * 2),
+  borderRadius: u(screen.radius + BLEED),
+  clipPath: `inset(0 round ${u(screen.radius + BLEED)})`,
+};
+
+/** Сам дисплей внутри подложки: размер и место — как в мокапе, без нахлёста. */
+const displayBox: CSSProperties = {
+  left: u(BLEED),
+  top: u(BLEED),
   width: u(screen.width),
   height: u(screen.height),
-  borderRadius: u(screen.radius),
-  clipPath: `inset(0 round ${u(screen.radius)})`,
 };
 
 /** Материал баров: чёрный 70% + Background blur (Figma Blur 40 = CSS blur 20pt). */
@@ -129,41 +144,43 @@ export function PremiumScrollAnimation({ alt }: { alt: string }) {
         style={{ "--u": `calc(100cqw / ${mockup.width})`, aspectRatio: `${mockup.width} / ${mockup.height}` } as CSSProperties}
       >
         <div className="absolute isolate overflow-hidden bg-premium-screen" style={screenBox}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- заранее уменьшенные файлы, без оптимизатора */}
-          <img
-            ref={contentRef}
-            src={images.content.src}
-            srcSet={images.content.srcSet}
-            sizes={images.content.sizes}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="absolute top-0 left-0 w-full max-w-none will-change-transform"
-            style={{ transform: shift(scroll.start) }}
-          />
+          <div className="absolute overflow-hidden" style={displayBox}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- заранее уменьшенные файлы, без оптимизатора */}
+            <img
+              ref={contentRef}
+              src={images.content.src}
+              srcSet={images.content.srcSet}
+              sizes={images.content.sizes}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="absolute top-0 left-0 w-full max-w-none will-change-transform"
+              style={{ transform: shift(scroll.start) }}
+            />
 
-          {/* Статус-бар: подложка появляется, когда под него уходит контент. 9:41 и остров — в рамке. */}
-          <div
-            ref={barRef}
-            className="absolute inset-x-0 top-0 bg-premium-bar opacity-0"
-            style={{ ...barMaterial, height: u(page.statusBar * PT) }}
-          />
+            {/* Статус-бар: подложка появляется, когда под него уходит контент. 9:41 и остров — в рамке. */}
+            <div
+              ref={barRef}
+              className="absolute inset-x-0 top-0 bg-premium-bar opacity-0"
+              style={{ ...barMaterial, height: u(page.statusBar * PT) }}
+            />
 
-          {/* Компактная шапка: над контентом и подложкой статус-бара, под рамкой с 9:41. */}
-          <PremiumHeader ref={headerRef} />
+            {/* Компактная шапка: над контентом и подложкой статус-бара, под рамкой с 9:41. */}
+            <PremiumHeader ref={headerRef} />
 
-          {/* Таб-бар с мини-плеером: размытая подложка, сверху иконки и текст (на чёрном → screen). */}
-          <div className="absolute inset-x-0 bottom-0 bg-premium-bar" style={{ ...barMaterial, height: u(page.tabBar * PT) }} />
-          {/* eslint-disable-next-line @next/next/no-img-element -- заранее уменьшенные файлы, без оптимизатора */}
-          <img
-            src={images.tabBar.src}
-            srcSet={images.tabBar.srcSet}
-            sizes={images.tabBar.sizes}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="absolute bottom-0 left-0 w-full max-w-none mix-blend-screen"
-          />
+            {/* Таб-бар с мини-плеером: размытая подложка, сверху иконки и текст (на чёрном → screen). */}
+            <div className="absolute inset-x-0 bottom-0 bg-premium-bar" style={{ ...barMaterial, height: u(page.tabBar * PT) }} />
+            {/* eslint-disable-next-line @next/next/no-img-element -- заранее уменьшенные файлы, без оптимизатора */}
+            <img
+              src={images.tabBar.src}
+              srcSet={images.tabBar.srcSet}
+              sizes={images.tabBar.sizes}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="absolute bottom-0 left-0 w-full max-w-none mix-blend-screen"
+            />
+          </div>
         </div>
 
         {/* Рамка телефона — верхний слой: корпус, Dynamic Island, статус-бар 9:41. */}
