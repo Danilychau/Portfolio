@@ -115,6 +115,31 @@ function play(root: ParentNode): () => void {
 }
 
 /**
+ * Интро уже показано на этой загрузке страницы. Переменная модуля, а не sessionStorage:
+ * переходы внутри сайта её сохраняют, а новая вкладка и F5 сбрасывают — интро снова играет.
+ */
+let introPlayed = false;
+
+/** Как появляется главная: полное интро или как контент кейса (src/lib/case-reveal.ts). */
+export type HomeIntroVariant = "intro" | "case";
+
+export function getHomeIntroVariant(): HomeIntroVariant {
+  return introPlayed ? "case" : "intro";
+}
+
+/**
+ * Отмечает интро показанным через кадр после старта. Не сразу: в dev StrictMode
+ * монтирует эффект дважды подряд, и второй запуск иначе принял бы интро за уже сыгранное.
+ * Возвращает отмену — для размонтирования до первого кадра.
+ */
+export function markHomeIntroPlayed(): () => void {
+  const frame = requestAnimationFrame(() => {
+    introPlayed = true;
+  });
+  return () => cancelAnimationFrame(frame);
+}
+
+/**
  * Интро главной. Без анимации (prefers-reduced-motion) всё сразу видно.
  * Вкладка открыта в фоне — контент показывается сразу, интро играет,
  * когда вкладку впервые откроют.

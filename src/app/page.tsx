@@ -44,7 +44,7 @@ export default function Home() {
           {/* Список кейсов */}
           <ul className="flex flex-col gap-case">
             {cases.map((item) => (
-              <li key={item.slug} data-intro-part="section">
+              <li key={item.slug} data-intro-part="section" data-reveal>
                 <CaseCard
                   {...toCaseCardProps(item)}
                   href={casesWithPage.has(item.slug) ? `/cases/${item.slug}` : undefined}
@@ -71,7 +71,10 @@ export default function Home() {
       {/* Счётчик скролла в правом верхнем углу — только на главной */}
       <ScrollProgress />
 
-      {/* Интро при загрузке: волна блюра по описанию (src/lib/home-intro.ts) */}
+      {/*
+        Появление: при первой загрузке — интро с волной блюра (src/lib/home-intro.ts),
+        при возврате на главную — как в кейсе: карточки [data-reveal] всплывают при скролле.
+      */}
       <HomeIntro />
     </main>
   );
