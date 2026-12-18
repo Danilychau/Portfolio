@@ -119,7 +119,17 @@ function StepsCard({ from, to, caption }: CaseAboutShowcaseGrid["steps"]) {
 /** «Регистрация отделена от идентификации» с экраном SMS (Figma 7499:3124). */
 function HeroCard({ card }: { card: CaseShowcase }) {
   return (
-    <div className="relative isolate h-bento-tall-mobile overflow-hidden sm:h-bento-tall rounded-card bg-(image:--gradient-card-hero)">
+    <div className="relative isolate h-bento-tall-mobile overflow-hidden sm:h-bento-tall rounded-card">
+      {/*
+        Фон — отдельный слой во всю карточку. SVG блика без своих размеров: с background-size
+        auto браузер вписывал его по высоте и повторял по ширине (шов на мобильном).
+        cover от левого верхнего угла: на sm+ (271×405) совпадает с макетом 1:1,
+        на мобильном блик остаётся у того же угла.
+      */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 rounded-[inherit] bg-(image:--gradient-card-hero) bg-cover bg-left-top bg-no-repeat"
+      />
       <CardGlow />
       <div className="relative box-content w-[217.56px] pt-[20.72px] pl-[20.72px]">
         <p className="text-card-title whitespace-pre-line text-on-dark">{card.title}</p>
