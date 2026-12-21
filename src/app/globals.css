@@ -96,10 +96,12 @@
   /*
    * Обводка плашки «↓ Кейсы»: 1px INSIDE, те же 6 радиальных градиентов
    * + #E7E7E7 70%, что у аватара. Заливки и эффектов (теней) у узла нет.
+   * SVG встроен в CSS (исходник — public/images/pill-stroke.svg): отдельный файл мог
+   * не загрузиться, и в Safari от плашки оставался один текст.
    */
-  --pill-stroke: url("/images/pill-stroke.svg");
-  /* Стрелка из макета; красится через mask + currentColor */
-  --icon-arrow-down: url("/assets/icons/arrow-down.svg");
+  --pill-stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='81' height='40' viewBox='0 0 81 40' fill='none'%3E%3Cdefs%3E%3CradialGradient id='g0' cx='0' cy='0' r='1' gradientUnits='userSpaceOnUse' gradientTransform='matrix(-22.4196 14.6429 -89.7186 2.3843 91.8482 29.9275)'%3E%3Cstop stop-opacity='0.61'/%3E%3Cstop offset='1' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g1' cx='0' cy='0' r='1' gradientUnits='userSpaceOnUse' gradientTransform='matrix(40.0878 5.5334 -53.0596 19.8985 -28.855 18.6635)'%3E%3Cstop stop-opacity='0.61'/%3E%3Cstop offset='1' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g3' cx='0' cy='0' r='1' gradientUnits='userSpaceOnUse' gradientTransform='matrix(10.4084 1.2896 -12.3656 5.1664 -2.4733 2.4385)'%3E%3Cstop stop-opacity='0.77'/%3E%3Cstop offset='1' stop-color='%232A2A2A' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g4' cx='0' cy='0' r='1' gradientUnits='userSpaceOnUse' gradientTransform='matrix(10.4084 1.2896 -12.3656 5.1664 -2.4733 2.4385)'%3E%3Cstop stop-opacity='0.77'/%3E%3Cstop offset='1' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x='0.5' y='0.5' width='80' height='39' rx='19.5' stroke='url(%23g0)'/%3E%3Crect x='0.5' y='0.5' width='80' height='39' rx='19.5' stroke='url(%23g1)'/%3E%3Crect x='0.5' y='0.5' width='80' height='39' rx='19.5' stroke='url(%23g1)'/%3E%3Crect x='0.5' y='0.5' width='80' height='39' rx='19.5' stroke='url(%23g3)'/%3E%3Crect x='0.5' y='0.5' width='80' height='39' rx='19.5' stroke='url(%23g4)'/%3E%3Crect x='0.5' y='0.5' width='80' height='39' rx='19.5' stroke='url(%23g4)'/%3E%3Crect x='0.5' y='0.5' width='80' height='39' rx='19.5' stroke='%23E7E7E7' stroke-opacity='0.7'/%3E%3C/svg%3E");
+  /* Стрелка из макета; красится через mask + currentColor. Встроена по той же причине (public/assets/icons/arrow-down.svg) */
+  --icon-arrow-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='20' viewBox='0 0 13 20' fill='none'%3E%3Cpath transform='translate(2.0682 5.5455)' d='M4.64418 -1.71661e-05V7.58947L7.5618 4.66263L8.28197 5.37356L4.13637 9.50993L5.48363e-06 5.37356L0.70171 4.66263L3.62856 7.58947V-1.71661e-05H4.64418Z' fill='currentColor'/%3E%3C/svg%3E");
   /* Иконка «Назад» 24×24 в меню кейса (Figma 7499:3232); тоже mask + currentColor */
   --icon-back: url("/assets/icons/back.svg");
   /* Шеврон 18×18 в кнопках карусели (Figma I7499:3332;2741:2752); у «Назад» повёрнут; mask + currentColor */
