@@ -47,7 +47,7 @@ export const kantListing: CaseContent = {
     date: "Июнь 2025",
     facts: [
       { label: "Роль", value: "Product Designer" },
-      { label: "Команда", value: "1 PD, 1 PM" },
+      { label: "Команда", value: "1\u00a0PD, 1\u00a0PM" },
       { label: "Срок", value: "2 недели" },
       { label: "Платформа", value: "Мобильная версия сайта" },
     ],

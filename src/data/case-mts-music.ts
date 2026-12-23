@@ -56,7 +56,7 @@ export const mtsMusicPaywall: CaseContent = {
     date: "Февраль 2025",
     facts: [
       { label: "Роль", value: "Product designer, команда монетизации" },
-      { label: "Команда", value: "1 PD, 1 PM, 1QA, 2 DEV" },
+      { label: "Команда", value: "1\u00a0PD, 1\u00a0PM, 1\u00a0QA, 2\u00a0DEV" },
       { label: "Срок", value: "4 дня" },
       { label: "Платформа", value: "iOS, Android" },
     ],
