@@ -1,6 +1,6 @@
 "use client";
 
-import { useInView, useReducedMotion } from "framer-motion";
+import { useInView } from "framer-motion";
 import {
   useEffect,
   useRef,
@@ -23,6 +23,7 @@ import {
   u,
 } from "@/components/OnboardingFlowAnimation";
 import { transferSheet as data } from "@/data/transfer-sheet";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 /* ───────────────────────── Таймлайн (секунды) — крутить здесь ───────────────────────── */
 
@@ -389,7 +390,7 @@ export function TransferSheetAnimation({ alt }: { alt: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: IN_VIEW_AMOUNT });
-  const reduceMotion = useReducedMotion() === true;
+  const reduceMotion = useReducedMotion();
   const running = inView && !reduceMotion;
 
   const els = useRef<Els | null>(null);

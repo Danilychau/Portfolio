@@ -1,5 +1,7 @@
-import { animate, useMotionValue, useReducedMotion, useTransform, type Transition } from "framer-motion";
+import { animate, useMotionValue, useTransform, type Transition } from "framer-motion";
 import { useCallback } from "react";
+
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 /**
  * Анимация подсказок GooeyTooltip: у кнопок CV, Telegram, LinkedIn

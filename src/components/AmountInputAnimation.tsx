@@ -1,6 +1,6 @@
 "use client";
 
-import { useInView, useReducedMotion } from "framer-motion";
+import { useInView } from "framer-motion";
 import { useMemo, useRef, type CSSProperties } from "react";
 
 import {
@@ -14,6 +14,7 @@ import {
   type Timeline,
 } from "@/components/OnboardingFlowAnimation";
 import type { PhoneAmountInput } from "@/data/types";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 /* ───────────────────────── Тайминги (мс) — крутить здесь ───────────────────────── */
 
@@ -110,7 +111,7 @@ const format = (digits: string) => digits.replace(/\B(?=(\d{3})+$)/g, "\u00a0");
 export function AmountInputAnimation({ input, top }: { input: PhoneAmountInput; top: number }) {
   const fieldRef = useRef<HTMLDivElement>(null);
   const inView = useInView(fieldRef, { amount: 0.5 });
-  const reduceMotion = useReducedMotion() === true;
+  const reduceMotion = useReducedMotion();
   const running = inView && !reduceMotion;
   const timeline = useMemo(() => buildTimeline(input), [input]);
   const { digits, blink, pressed } = useFlowTimeline(running, timeline);

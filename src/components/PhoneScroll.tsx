@@ -1,9 +1,10 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { useRef, type CSSProperties } from "react";
 
 import { phoneScroll } from "@/data/phone-scroll";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 const { mockup, screen, page, startOffset, images, spring } = phoneScroll;
 
@@ -35,7 +36,7 @@ const screenBox: CSSProperties = {
  */
 export function PhoneScroll({ alt }: { alt: string }) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const reduceMotion = useReducedMotion() === true;
+  const reduceMotion = useReducedMotion();
 
   // useScroll сам слушает scroll пассивно и пересчитывает размеры на resize.
   // Старт — низ телефона на 85% высоты окна: выше блюра у нижнего края (7rem, ProgressiveBlur).

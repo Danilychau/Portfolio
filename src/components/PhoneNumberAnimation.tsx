@@ -1,6 +1,6 @@
 "use client";
 
-import { MotionConfig, motion, useInView, useReducedMotion } from "framer-motion";
+import { MotionConfig, motion, useInView } from "framer-motion";
 import { Fragment, useRef, type CSSProperties } from "react";
 
 import {
@@ -28,6 +28,7 @@ import {
   type Timeline,
 } from "@/components/OnboardingFlowAnimation";
 import { phoneNumber as data } from "@/data/phone-number";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 /* ───────────────────────── Тайминги (мс) — крутить здесь ───────────────────────── */
 
@@ -89,7 +90,7 @@ const TIMELINE = buildTimeline();
 export function PhoneNumberAnimation({ alt }: { alt: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: IN_VIEW_AMOUNT });
-  const reduceMotion = useReducedMotion() === true;
+  const reduceMotion = useReducedMotion();
   const running = inView && !reduceMotion;
   const live = useFlowTimeline(running, TIMELINE);
   const { cycle, typed, whiteout } = reduceMotion ? FINAL : live;

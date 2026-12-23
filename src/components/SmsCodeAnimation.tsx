@@ -1,7 +1,9 @@
 "use client";
 
-import { motion, useInView, useReducedMotion } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 /** Размеры поля кода на экране SMS в px макета карточки (телефон 309.405px, Figma 7499:3130). */
 const CELL = { width: 28.0527, height: 34.6534, radius: 8.2508, gap: 8.2508 };
@@ -78,7 +80,7 @@ function useCodeTimeline(running: boolean) {
 export function SmsCodeAnimation({ code, className }: { code: string; className: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: 0.3 });
-  const reduceMotion = useReducedMotion() === true;
+  const reduceMotion = useReducedMotion();
   const running = inView && !reduceMotion;
   const live = useCodeTimeline(running);
   const { filled, clearing } = reduceMotion ? STATIC : live;

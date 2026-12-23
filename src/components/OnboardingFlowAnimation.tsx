@@ -6,7 +6,6 @@ import {
   motion,
   useAnimate,
   useInView,
-  useReducedMotion,
 } from "framer-motion";
 import {
   useEffect,
@@ -17,6 +16,7 @@ import {
 } from "react";
 
 import { onboardingFlow as flow } from "@/data/onboarding-flow";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 /* ───────────────────────── Тайминги (мс) — крутить здесь ───────────────────────── */
 
@@ -431,7 +431,7 @@ export function OnboardingFlowAnimation({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: IN_VIEW_AMOUNT });
-  const reduceMotion = useReducedMotion() === true;
+  const reduceMotion = useReducedMotion();
   const running = inView && !reduceMotion;
   const live = useFlowTimeline(running, TIMELINES[part]);
   const state = reduceMotion ? FINALS[part] : live;
