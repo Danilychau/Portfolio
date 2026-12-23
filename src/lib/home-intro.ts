@@ -7,7 +7,7 @@
  *   bar     — блок имени и кнопка звуков: opacity + подъём 6px, 700ms, с 0;
  *   label   — «3+ лет в …»: opacity + подъём 6px, 600ms, с 250ms;
  *   hero    — описание; анимируются его слова [data-word]: opacity и blur(7px) → 0,
- *             750ms на слово, с 550ms, шаг 18ms. Без transform — переносы не сдвигаются;
+ *             750ms на слово (src/lib/develop.ts), с 550ms, шаг 18ms. Без transform — переносы не сдвигаются;
  *   cta     — «Открыт к предложениям» и кнопки контактов: opacity + подъём 10px, 600ms,
  *             старт за 500ms до конца последнего слова, шаг 80ms;
  *   section — «Кейсы», карточки, футер: только opacity, 800ms, старт за 150ms
@@ -17,17 +17,26 @@
  * а после конца стиль снимается — текст снова рисуется чётко, без filter.
  */
 
+import { DEVELOP } from "@/lib/develop";
+
 /** Класс на <html>, который прячет части интро до старта анимаций (см. globals.css). */
 export const PRE_ANIM_CLASS = "pre-anim";
+
+/**
+ * Флаг «появление главной уже показано», общий для сплэша и интро. sessionStorage: переживает
+ * переходы и F5, а в новой вкладке его нет — там всё играет снова.
+ */
+const PLAYED_KEY = "home-intro-played";
 
 /** Через сколько снять pre-anim, если JS не запустил интро. */
 const FAILSAFE_MS = 2000;
 
 /**
- * Инлайн-скрипт для <head>: прячет части интро ещё до первой отрисовки, только на главной.
+ * Инлайн-скрипт для <head>: прячет части интро ещё до первой отрисовки, только на главной
+ * и только если появление ещё не показывали (то же условие, что в isHomeIntroPlayed).
  * Если JS не дойдёт до интро, через 2 секунды страница покажется как есть.
  */
-export const PRE_ANIM_SCRIPT = `(function(){if(location.pathname!=="/")return;var d=document.documentElement;d.classList.add("${PRE_ANIM_CLASS}");setTimeout(function(){d.classList.remove("${PRE_ANIM_CLASS}")},${FAILSAFE_MS})})();`;
+export const PRE_ANIM_SCRIPT = `(function(){if(location.pathname!=="/")return;try{if(sessionStorage.getItem("${PLAYED_KEY}")!==null)return}catch(e){}var d=document.documentElement;d.classList.add("${PRE_ANIM_CLASS}");setTimeout(function(){d.classList.remove("${PRE_ANIM_CLASS}")},${FAILSAFE_MS})})();`;
 
 const EASE_MAIN = "cubic-bezier(0.23, 1, 0.32, 1)";
 const EASE_LATE = "cubic-bezier(0.25, 1, 0.5, 1)";
@@ -47,18 +56,31 @@ const rise = (px: number): Keyframe[] => [
   { opacity: 0, transform: `translateY(${px}px)` },
   { opacity: 1, transform: "translateY(0)" },
 ];
-const develop: Keyframe[] = [
-  { opacity: 0, filter: "blur(7px)" },
-  { opacity: 1, filter: "blur(0)" },
-];
 const fade: Keyframe[] = [{ opacity: 0 }, { opacity: 1 }];
 
 function parts(root: ParentNode, name: string): Element[] {
   return Array.from(root.querySelectorAll(`[data-intro-part="${name}"]`));
 }
 
+/**
+ * Части блока имени и кнопок. После сплэша аватар и имя уже на месте:
+ * вместо обёртки анимируется только остаток блока — должность и «Обновлено …».
+ */
+function barParts(root: ParentNode, headerShown: boolean): Element[] {
+  const bars = parts(root, "bar");
+  if (!headerShown) return bars;
+  return bars.flatMap((bar) =>
+    bar.hasAttribute("data-splash-host") ? Array.from(bar.querySelectorAll("[data-splash-rest]")) : [bar],
+  );
+}
+
+type IntroOptions = {
+  /** Аватар и имя уже показал сплэш (src/lib/splash.ts). */
+  headerShown?: boolean;
+};
+
 /** Расписание интро: все шаги с задержками от старта. */
-function schedule(root: ParentNode): Step[] {
+function schedule(root: ParentNode, { headerShown = false }: IntroOptions): Step[] {
   const steps: Step[] = [];
   const add = (elements: Element[], keyframes: Keyframe[], duration: number, start: number, stagger: number, easing: string) => {
     elements.forEach((element, index) => {
@@ -67,11 +89,11 @@ function schedule(root: ParentNode): Step[] {
     return elements.length === 0 ? start : start + (elements.length - 1) * stagger + duration;
   };
 
-  add(parts(root, "bar"), rise(6), 700, 0, 0, EASE_MAIN);
+  add(barParts(root, headerShown), rise(6), 700, 0, 0, EASE_MAIN);
   add(parts(root, "label"), rise(6), 600, 250, 0, EASE_MAIN);
 
   const words = parts(root, "hero").flatMap((hero) => Array.from(hero.querySelectorAll("[data-word]")));
-  const heroEnd = add(words, develop, 750, 550, 18, EASE_MAIN);
+  const heroEnd = add(words, DEVELOP.keyframes, DEVELOP.duration, 550, 18, DEVELOP.easing);
 
   const ctaEnd = add(parts(root, "cta"), rise(10), 600, heroEnd - 500, 80, EASE_MAIN);
   add(parts(root, "section"), fade, 800, ctaEnd - 150, 150, EASE_LATE);
@@ -79,7 +101,8 @@ function schedule(root: ParentNode): Step[] {
   return steps;
 }
 
-function finishIntro(): void {
+/** Интро закончено: всё видно. */
+export function finishIntro(): void {
   const html = document.documentElement;
   html.classList.remove(PRE_ANIM_CLASS);
   html.dataset.intro = "done";
@@ -87,8 +110,8 @@ function finishIntro(): void {
 }
 
 /** Запускает интро; возвращает функцию остановки (для размонтирования). */
-function play(root: ParentNode): () => void {
-  const steps = schedule(root);
+function play(root: ParentNode, options: IntroOptions): () => void {
+  const steps = schedule(root, options);
   const animations = steps.map(({ element, keyframes, duration, delay, easing }) =>
     element.animate(keyframes, { duration, delay, easing, fill: "backwards" }),
   );
@@ -114,17 +137,13 @@ function play(root: ParentNode): () => void {
   };
 }
 
-/**
- * Интро уже показано на этой загрузке страницы. Переменная модуля, а не sessionStorage:
- * переходы внутри сайта её сохраняют, а новая вкладка и F5 сбрасывают — интро снова играет.
- */
-let introPlayed = false;
-
-/** Как появляется главная: полное интро или как контент кейса (src/lib/case-reveal.ts). */
-export type HomeIntroVariant = "intro" | "case";
-
-export function getHomeIntroVariant(): HomeIntroVariant {
-  return introPlayed ? "case" : "intro";
+/** Показывали ли уже появление главной в этой вкладке. Хранилище недоступно — считаем, что нет. */
+export function isHomeIntroPlayed(): boolean {
+  try {
+    return sessionStorage.getItem(PLAYED_KEY) !== null;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -134,7 +153,11 @@ export function getHomeIntroVariant(): HomeIntroVariant {
  */
 export function markHomeIntroPlayed(): () => void {
   const frame = requestAnimationFrame(() => {
-    introPlayed = true;
+    try {
+      sessionStorage.setItem(PLAYED_KEY, "1");
+    } catch {
+      // Хранилище недоступно — в следующий раз анимации просто сыграют снова.
+    }
   });
   return () => cancelAnimationFrame(frame);
 }
@@ -144,7 +167,7 @@ export function markHomeIntroPlayed(): () => void {
  * Вкладка открыта в фоне — контент показывается сразу, интро играет,
  * когда вкладку впервые откроют.
  */
-export function runHomeIntro(root: ParentNode = document): () => void {
+export function runHomeIntro(root: ParentNode = document, options: IntroOptions = {}): () => void {
   const html = document.documentElement;
   delete html.dataset.intro;
 
@@ -153,14 +176,14 @@ export function runHomeIntro(root: ParentNode = document): () => void {
     return () => {};
   }
 
-  if (document.visibilityState === "visible") return play(root);
+  if (document.visibilityState === "visible") return play(root, options);
 
   html.classList.remove(PRE_ANIM_CLASS);
   let stop = () => {};
   const onVisible = () => {
     if (document.visibilityState !== "visible") return;
     document.removeEventListener("visibilitychange", onVisible);
-    stop = play(root);
+    stop = play(root, options);
   };
   document.addEventListener("visibilitychange", onVisible);
 

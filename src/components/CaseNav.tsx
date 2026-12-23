@@ -106,6 +106,8 @@ export function CaseNav({ nav }: { nav: CaseNavContent }) {
       {/* «← Назад»: иконка 24×24 + 14/20 Regular; с lg — трекинг -0.5px, блок 32px, по центру */}
       <Link
         href={nav.back.href}
+        // Место на главной восстанавливает она сама (src/lib/home-scroll.ts).
+        scroll={false}
         className="flex items-center gap-nav-back text-body text-muted lg:h-nav-back-row lg:tracking-nav-back transition-colors duration-200 hover:text-foreground focus-visible:text-foreground"
       >
         <span

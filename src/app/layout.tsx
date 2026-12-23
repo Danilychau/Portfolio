@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 
 import { SoundProvider } from "@/components/SoundProvider";
 import { PRE_ANIM_SCRIPT } from "@/lib/home-intro";
+import { SPLASH_SCRIPT } from "@/lib/splash";
 import "./globals.css";
 
 const inter = Inter({
@@ -40,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="ru" className={`${inter.variable} ${interArrow.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         {/* Прячет части интро главной до первой отрисовки (src/lib/home-intro.ts) */}
-        <script dangerouslySetInnerHTML={{ __html: PRE_ANIM_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: PRE_ANIM_SCRIPT + SPLASH_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col font-sans text-body">
         <SoundProvider>{children}</SoundProvider>

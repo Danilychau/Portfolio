@@ -23,33 +23,42 @@ export function Intro() {
   return (
     <header className="flex flex-col items-start gap-intro-text">
       {/* Блок имени. Кнопка звуков — в правом нижнем углу окна (SoundToggle на странице) */}
-      <div data-intro-part="bar" className="flex items-start self-stretch">
+      <div data-intro-part="bar" data-splash-host className="flex items-start self-stretch">
         {/* Имя, должность, дата (Figma 2450:11691): группа «имя + должность» с gap 2, до даты 8 */}
         <div className="flex flex-col items-start gap-intro-name">
           <div className="flex flex-col items-start gap-intro-role">
-            {/* Мини-аватар 18×18 и имя в одну строку, через 6px, по центру */}
-            <div className="flex items-center gap-intro-name-row">
+            {/*
+              Мини-аватар 18×18 и имя в одну строку, через 6px, по центру. Строка целиком прилетает
+              из сплэша (src/lib/splash.ts), слои data-splash-* — для него, на вёрстку не влияют.
+            */}
+            <div data-splash-row className="flex items-center gap-intro-name-row">
               {/*
                 Мимо next/image: файлы уменьшены заранее точно под 18px × плотность экрана,
                 иначе браузер сжимает большой кадр грубым фильтром и лицо пикселит.
               */}
-              <picture className="shrink-0">
-                {photo.webpSrcSet && <source type="image/webp" srcSet={photo.webpSrcSet} sizes="18px" />}
-                <img
-                  src={photo.src}
-                  alt={photo.alt}
-                  width={18}
-                  height={18}
-                  fetchPriority="high"
-                  decoding="async"
-                  className="block size-avatar-mini rounded-avatar-mini bg-(image:--gradient-avatar-mini) object-cover"
-                />
-              </picture>
-              <h1 className="text-body-medium">{name}</h1>
+              <span data-splash-pop className="block shrink-0">
+                <picture className="block">
+                  {photo.webpSrcSet && <source type="image/webp" srcSet={photo.webpSrcSet} sizes="18px" />}
+                  <img
+                    src={photo.src}
+                    alt={photo.alt}
+                    width={18}
+                    height={18}
+                    fetchPriority="high"
+                    decoding="async"
+                    className="block size-avatar-mini rounded-avatar-mini bg-(image:--gradient-avatar-mini) object-cover"
+                  />
+                </picture>
+              </span>
+              <h1 className="relative text-body-medium">
+                <span data-splash-name className="block">
+                  {name}
+                </span>
+              </h1>
             </div>
-            <p>{role}</p>
+            <p data-splash-rest>{role}</p>
           </div>
-          <p className="text-caption text-muted">
+          <p data-splash-rest className="text-caption text-muted">
             Обновлено <time dateTime={toDateTimeAttr(updatedAt)}>{formatMonthYear(updatedAt)}</time>
           </p>
         </div>

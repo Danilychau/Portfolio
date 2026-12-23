@@ -2,7 +2,7 @@
 
 import "lenis/dist/lenis.css";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 import { runCaseReveal } from "@/lib/case-reveal";
 import { startInertiaScroll } from "@/lib/smooth-scroll";
@@ -18,13 +18,11 @@ export function CaseMotion() {
   useEffect(() => {
     const root = ref.current?.closest('[data-slot="case-page"]');
     if (!root) return;
-    const stopReveal = runCaseReveal(root);
-    const stopScroll = startInertiaScroll();
-    return () => {
-      stopReveal();
-      stopScroll();
-    };
+    return runCaseReveal(root);
   }, []);
+
+  // Layout: остановиться нужно до того, как главная вернёт свою позицию скролла, иначе инерция её собьёт.
+  useLayoutEffect(() => startInertiaScroll(), []);
 
   return <span ref={ref} hidden />;
 }

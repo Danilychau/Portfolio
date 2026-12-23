@@ -1052,6 +1052,43 @@ body {
 }
 
 /*
+ * Сплэш главной (src/lib/splash.ts): data-splash на <html>. wait — скрыто всё, play — видны только
+ * аватар и имя, land — остальное показывает интро. Скролл закрыт до конца; место под
+ * обычную полосу прокрутки остаётся (scrollbar-gutter), иначе вёрстка сдвинулась бы после посадки.
+ */
+html:is([data-splash="wait"], [data-splash="play"], [data-splash="land"]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+
+  & body {
+    pointer-events: none;
+  }
+}
+
+html:is([data-splash="wait"], [data-splash="play"]) {
+  & [data-intro-part]:not([data-intro-part="hero"]),
+  & [data-intro-part="hero"] [data-word],
+  & [data-splash-rest] {
+    opacity: 0;
+  }
+}
+
+html[data-splash="play"] [data-intro-part][data-splash-host] {
+  opacity: 1;
+}
+
+/* prefers-reduced-motion: без сплэша, страница коротко проявляется */
+html[data-splash="fade"] main {
+  animation: splash-fade var(--splash-fade) ease-out backwards;
+}
+
+@keyframes splash-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
  * Запуск idpay в первом телефоне кейса «idpay. Пополнение счёта и СБП»
  * (src/components/AppLaunchAnimation.tsx). Цикл 6,3 с, проценты — доли 6,3 с:
  * 0–1,0 с главный экран · 1,0–1,1 тап по иконке (круг + затемнение) · 1,1–1,25 тап гаснет ·

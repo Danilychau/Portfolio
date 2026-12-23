@@ -44,7 +44,7 @@ export default function Home() {
           {/* Список кейсов */}
           <ul className="flex flex-col gap-case">
             {cases.map((item) => (
-              <li key={item.slug} data-intro-part="section" data-reveal>
+              <li key={item.slug} data-intro-part="section">
                 <CaseCard
                   {...toCaseCardProps(item)}
                   href={casesWithPage.has(item.slug) ? `/cases/${item.slug}` : undefined}
@@ -72,8 +72,8 @@ export default function Home() {
       <ScrollProgress />
 
       {/*
-        Появление: при первой загрузке — интро с волной блюра (src/lib/home-intro.ts),
-        при возврате на главную — как в кейсе: карточки [data-reveal] всплывают при скролле.
+        Появление: один раз за вкладку — сплэш и интро с волной блюра (src/lib/home-intro.ts),
+        при возврате и F5 страница сразу стоит целиком.
       */}
       <HomeIntro />
     </main>
