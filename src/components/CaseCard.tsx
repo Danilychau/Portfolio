@@ -219,6 +219,8 @@ export function CaseCard({
   return (
     <Link
       href={href}
+      // Без prefetch Next заранее берёт только общий каркас кейсов, и переход ждал бы сеть.
+      prefetch
       className="group/case relative isolate block cursor-pointer before:absolute before:-inset-x-case-backdrop-mobile before:-inset-y-case-backdrop before:-z-1 before:rounded-case-backdrop before:bg-case-backdrop before:opacity-0 before:transition-opacity before:duration-200 before:ease-out hover:before:opacity-100 focus-visible:outline-none focus-visible:before:opacity-100 focus-visible:before:outline-2 focus-visible:before:outline-foreground md:before:-inset-x-case-backdrop"
     >
       {card}

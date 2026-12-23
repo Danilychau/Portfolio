@@ -1,5 +1,3 @@
-import { Suspense } from "react";
-
 import { CaseAbout } from "@/components/CaseAbout";
 import { CaseContacts } from "@/components/CaseContacts";
 import { CaseContext } from "@/components/CaseContext";
@@ -16,6 +14,9 @@ import { caseContacts, getCaseContent, getCaseNav } from "@/data/case-page";
 import { profile } from "@/data/portfolio";
 import type { CaseContent, CaseSectionLink } from "@/data/types";
 
+/** Переход может ждать страницу: отключает предупреждение Next о чтении params вне <Suspense>. */
+export const instant = false;
+
 export function generateStaticParams() {
   return cases.map(({ slug }) => ({ slug }));
 }
@@ -31,18 +32,19 @@ export function generateStaticParams() {
  *
  * Ряды карточек и картинок (data-reveal) всплывают при скролле (CaseMotion).
  *
- * params читаются только внутри <Suspense> — с Cache Components чтение
- * на уровне страницы блокирует мгновенную навигацию. Для slug из
- * generateStaticParams контент всё равно попадает в статический HTML.
+ * params читаются на уровне страницы, без <Suspense>: переход ждёт кейс целиком.
+ * Иначе Next сначала показывает общий для всех кейсов каркас, где вместо разделов
+ * пусто, и вверху экрана мелькают контакты и футер. Ждать обычно не приходится:
+ * карточка на главной загружает кейс заранее (prefetch в CaseCard).
  * 404 для неизвестного slug добавим, когда будут готовы все блоки.
  */
-export default function CasePage({ params }: PageProps<"/cases/[slug]">) {
+export default async function CasePage({ params }: PageProps<"/cases/[slug]">) {
+  const { slug } = await params;
+
   return (
     <div className="flex flex-col gap-footer">
       <div className="flex flex-col gap-block">
-        <Suspense fallback={null}>
-          <Sections params={params} />
-        </Suspense>
+        <Sections slug={slug} />
 
         {/* Контакты (Figma 7599:3163): через gap-block 56px после «Результата» */}
         <div id="contacts" data-slot="case-contacts" className="scroll-mt-page-top">
@@ -58,8 +60,7 @@ export default function CasePage({ params }: PageProps<"/cases/[slug]">) {
 }
 
 /** Разделы кейса в порядке его меню. */
-async function Sections({ params }: Pick<PageProps<"/cases/[slug]">, "params">) {
-  const { slug } = await params;
+function Sections({ slug }: { slug: string }) {
   const content = getCaseContent(slug);
 
   const sections = getCaseNav(slug).sections.map((section, index) => (
