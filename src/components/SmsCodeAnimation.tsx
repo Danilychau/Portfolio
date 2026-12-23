@@ -10,6 +10,13 @@ const CELL = { width: 28.0527, height: 34.6534, radius: 8.2508, gap: 8.2508 };
 const DIGIT_SIZE = 13.2;
 const CARET = { width: 0.825, height: 12.376 };
 
+/**
+ * Время в строке «Запросить новый можно через 00:32»: от левого верхнего угла поля кода.
+ * Чёрная подложка закрывает цифры, нарисованные на картинке экрана.
+ */
+const TIMER = { left: 131.93, top: 84.9, width: 36, height: 16, inset: 1.7, size: 12, tracking: -0.8 };
+const TIMER_SECONDS = 32;
+
 /** Длина в px макета → CSS: --s — масштаб экрана (1 на sm+, меньше в мобильном кадре). */
 const s = (px: number) => `calc(var(--s) * ${px}px)`;
 
@@ -18,6 +25,11 @@ interface CodeState {
   filled: number;
   /** Цифры гаснут перед новым кругом. */
   clearing: boolean;
+}
+
+/** Состояние часов: поле кода и номер круга — с новым кругом таймер начинается заново. */
+interface TimelineState extends CodeState {
+  round: number;
 }
 
 /**
@@ -43,7 +55,7 @@ const DIGIT_OUT = { duration: 0.25, ease: "easeOut" } as const;
 
 /** Часы цикла: идут, пока running; на паузе запоминают следующее событие. */
 function useCodeTimeline(running: boolean) {
-  const [state, setState] = useState<CodeState>(STATIC);
+  const [state, setState] = useState<TimelineState>({ ...STATIC, round: 0 });
   const next = useRef(STATIC_EVENT + 1);
 
   useEffect(() => {
@@ -56,7 +68,7 @@ function useCodeTimeline(running: boolean) {
       const delay = (EVENTS[i].at - prev + LOOP_MS) % LOOP_MS;
       timer = setTimeout(() => {
         const { filled, clearing } = EVENTS[i];
-        setState({ filled, clearing });
+        setState(({ round }) => ({ filled, clearing, round: filled === 0 ? round + 1 : round }));
         next.current = (i + 1) % EVENTS.length;
         schedule();
       }, delay);
@@ -69,10 +81,40 @@ function useCodeTimeline(running: boolean) {
   return state;
 }
 
+/** Обратный отсчёт 00:32, 00:31… по секунде, пока running. Новый круг — новый key, отсчёт сначала. */
+function ResendTimer({ running }: { running: boolean }) {
+  const [seconds, setSeconds] = useState(TIMER_SECONDS);
+
+  useEffect(() => {
+    if (!running) return;
+    const timer = setInterval(() => setSeconds((value) => Math.max(0, value - 1)), 1000);
+    return () => clearInterval(timer);
+  }, [running]);
+
+  return (
+    <span
+      // На sm+ эта строка экрана обрезана карточкой
+      className="absolute flex items-center bg-card-black font-app leading-none whitespace-nowrap text-sms-timer tabular-nums sm:hidden"
+      style={{
+        left: s(TIMER.left),
+        top: s(TIMER.top),
+        width: s(TIMER.width),
+        height: s(TIMER.height),
+        paddingLeft: s(TIMER.inset),
+        fontSize: s(TIMER.size),
+        letterSpacing: s(TIMER.tracking),
+      }}
+    >
+      00:{String(seconds).padStart(2, "0")}
+    </span>
+  );
+}
+
 /**
  * Ввод SMS-кода поверх экрана карточки «Регистрация отделена от идентификации»:
  * цифры появляются по одной (fade + scale 0.8 → 1), ячейка с курсором светлее,
  * после ввода плавно темнеет; курсор мигает в следующей пустой ячейке.
+ * Под полем идёт обратный отсчёт до нового кода (ResendTimer).
  * Остальной экран — статичная картинка без ячеек. Позицию и масштаб (--s)
  * задаёт className. Идёт, только пока виден; при prefers-reduced-motion
  * стоит кадр макета.
@@ -84,6 +126,7 @@ export function SmsCodeAnimation({ code, className }: { code: string; className:
   const running = inView && !reduceMotion;
   const live = useCodeTimeline(running);
   const { filled, clearing } = reduceMotion ? STATIC : live;
+  const round = reduceMotion ? "static" : live.round;
 
   return (
     <div
@@ -125,6 +168,7 @@ export function SmsCodeAnimation({ code, className }: { code: string; className:
           </span>
         );
       })}
+      <ResendTimer key={round} running={running} />
     </div>
   );
 }

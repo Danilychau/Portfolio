@@ -314,6 +314,7 @@
   --sms-cell: #29292b;
   --sms-cell-active: #3f3f42; /* ячейка с курсором и вспышка при вводе */
   --sms-ink: #fbfbfb; /* цифры и курсор */
+  --sms-timer: #96979b; /* обратный отсчёт до нового кода под полем */
   /*
    * «Перевод → шторка „Откройте переводы“» в «Этап 2. Продукт» кейса idpay
    * (TransferSheetAnimation, Figma 7335:8790 и 7335:8981). Остальные цвета — общие --flow-*.
@@ -362,6 +363,7 @@
   --color-sms-cell: var(--sms-cell);
   --color-sms-cell-active: var(--sms-cell-active);
   --color-sms-ink: var(--sms-ink);
+  --color-sms-timer: var(--sms-timer);
   --color-on-dark: var(--on-dark);
   --color-on-dark-muted: var(--on-dark-muted);
   --color-on-dark-soft: var(--on-dark-soft);

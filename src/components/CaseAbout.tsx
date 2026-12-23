@@ -140,8 +140,10 @@ function HeroCard({ card }: { card: CaseShowcase }) {
         sm+: Figma «SMS crop» 271×405 во всю карточку (SVG, экран уже обрезан по ней).
         До 639px: свой кадр — телефон 232px по центру, в 122px от верха
         (картинка с наружной обводкой: на 1.333px шире с каждой стороны и выше).
+        Центр — через left, без translate: с transform Safari выносил телефон в отдельный слой,
+        пока внутри идёт анимация, и убирал его после последней цифры — телефон прыгал на долю пикселя.
       */}
-      <div className="absolute top-[120.667px] left-1/2 -translate-x-1/2 sm:top-0 sm:left-0 sm:translate-x-0">
+      <div className="absolute top-[120.667px] left-[calc(50%-117.333px)] sm:top-0 sm:left-0">
         <MockupImage image={card.image} className="block" />
         {/*
           Ячейки кода вырезаны из картинок и вводятся поверх (SmsCodeAnimation).
