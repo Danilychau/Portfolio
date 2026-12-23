@@ -98,8 +98,10 @@ export const scrollProgressLabel = "Прогресс прокрутки стра
 
 export const CV_URL = "https://drive.google.com/file/d/1PbFtbbtvTzbVrXPqF49G9wqwJMCbA5Rx/view?usp=sharing";
 export const TELEGRAM_URL = "https://t.me/Danilychau";
-// TODO: настоящая ссылка — пока заглушка.
-export const LINKEDIN_URL = "#";
+
+// Чтобы вернуть LinkedIn: вставить ссылку в linkedinUrl и поставить showLinkedIn = true
+export const showLinkedIn: boolean = false;
+export const linkedinUrl: string = "";
 
 // Иконки выгружены из макета (Figma 7580:2998 и 7580:3002).
 // x/y — положение иконки внутри кнопки 32×32.
@@ -112,6 +114,15 @@ export const telegramLink: ContactLink = {
   icon: { src: "/images/intro/telegram.svg", width: 16.0596, height: 13.9395, x: 7.24, y: 9.03 },
 };
 
+const linkedinLink: ContactLink = {
+  label: "LinkedIn",
+  ariaLabel: "LinkedIn",
+  tooltip: "LinkedIn",
+  // Без адреса иконка не кликается, работает только ховер.
+  href: linkedinUrl || undefined,
+  icon: { src: "/images/intro/linkedin.svg", width: 32, height: 32, x: 0, y: 0, hasBackground: true },
+};
+
 export const contacts: Contacts = {
   cv: {
     label: "CV",
@@ -122,12 +133,6 @@ export const contacts: Contacts = {
   },
   links: [
     telegramLink,
-    {
-      label: "LinkedIn",
-      ariaLabel: "LinkedIn",
-      tooltip: "LinkedIn",
-      href: LINKEDIN_URL,
-      icon: { src: "/images/intro/linkedin.svg", width: 32, height: 32, x: 0, y: 0, hasBackground: true },
-    },
+    ...(showLinkedIn ? [linkedinLink] : []),
   ],
 };

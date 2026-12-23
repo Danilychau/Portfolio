@@ -198,7 +198,8 @@ export interface ContactLink {
   ariaLabel: string;
   /** Текст подсказки при наведении. */
   tooltip: string;
-  href: string;
+  /** Без адреса — не ссылка: остаётся только вид и ховер. */
+  href?: string;
   /** Открывать в новой вкладке. */
   newTab?: boolean;
   /** Без иконки в кнопке показывается label, например «CV». */
