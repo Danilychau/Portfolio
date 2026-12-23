@@ -30,9 +30,23 @@ const interArrow = localFont({
   preload: false,
 });
 
+const ICON_VERSION = 2;
+
 export const metadata: Metadata = {
   title: "danilychau-design",
   description: "Сайт-портфолио",
+  // Скругление вшито в файлы (исходник — src/assets/favicon-source.png).
+  // Меняешь иконку — подними версию, иначе браузер покажет старую из кэша.
+  icons: {
+    icon: [
+      { url: `/favicon.ico?v=${ICON_VERSION}`, sizes: "16x16 32x32 48x48", type: "image/x-icon" },
+      { url: `/favicon-32x32.png?v=${ICON_VERSION}`, sizes: "32x32", type: "image/png" },
+      { url: `/favicon-48x48.png?v=${ICON_VERSION}`, sizes: "48x48", type: "image/png" },
+      { url: `/favicon-192x192.png?v=${ICON_VERSION}`, sizes: "192x192", type: "image/png" },
+    ],
+    // Квадратная и непрозрачная: iOS закругляет углы сама.
+    apple: { url: `/apple-touch-icon.png?v=${ICON_VERSION}`, sizes: "180x180", type: "image/png" },
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
