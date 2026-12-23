@@ -87,10 +87,14 @@ export function useCarouselScroll(
 }
 
 /**
- * Точки карусели (Figma 7499:3290): неактивная 8×8 #d9d9d9, активная 30×8
- * с градиентом, между точками 8px; ширина меняется плавно. Точка — кнопка,
- * клик прокручивает ленту к своей позиции. До sm зона нажатия увеличена
- * до 44px по высоте (before:).
+ * Точки карусели на белой плашке 28px с обводкой 1px: кружки 14×14 через 4px,
+ * неактивные серые, активный чёрный — меняется только цвет. При наведении на
+ * неактивный вокруг него серое кольцо 1px с зазором 1px (after:); на тач-экранах
+ * его нет, hover: в Tailwind работает только при (hover: hover). У активного
+ * after: нет совсем, поэтому после клика кольцо пропадает сразу, без затухания.
+ *
+ * Точка — кнопка, клик прокручивает ленту к своей позиции. Зона нажатия (before:) —
+ * до середины зазора и края плашки, до sm — 44px по высоте.
  */
 export function CarouselDots({
   count,
@@ -105,7 +109,7 @@ export function CarouselDots({
   itemLabel: (index: number, count: number) => string;
 }) {
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1 rounded-full border border-indicator-border bg-background px-1.75 py-1.5">
       {Array.from({ length: count }, (_, index) => (
         <button
           key={index}
@@ -113,8 +117,10 @@ export function CarouselDots({
           onClick={() => onSelect(index)}
           aria-label={itemLabel(index, count)}
           aria-current={index === active ? "true" : undefined}
-          className={`relative h-indicator rounded-indicator transition-[width,background-color] duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground motion-reduce:transition-none max-sm:before:absolute max-sm:before:-inset-x-1 max-sm:before:-inset-y-[18px] ${
-            index === active ? "w-indicator-active bg-(image:--gradient-indicator)" : "w-indicator bg-indicator"
+          className={`relative size-indicator shrink-0 rounded-full transition-colors duration-300 ease-out before:absolute before:-inset-x-0.5 before:-inset-y-1.75 first:before:-left-2 last:before:-right-2 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground motion-reduce:transition-none max-sm:before:-inset-y-3.75 ${
+            index === active
+              ? "cursor-default bg-indicator-active"
+              : "cursor-pointer bg-indicator after:pointer-events-none after:absolute after:-inset-0.5 after:rounded-full after:border after:border-indicator after:opacity-0 after:transition-opacity after:duration-150 after:ease-out hover:after:opacity-100 motion-reduce:after:transition-none"
           }`}
         />
       ))}

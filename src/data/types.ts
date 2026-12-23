@@ -966,8 +966,6 @@ export interface CaseContent {
   sections?: readonly CaseSectionLink[];
   /** Между первым и вторым разделом 40px вместо 56px — МТС Музыка «Вместе с Premium» (Figma 7542:8175). */
   tightFirstGap?: boolean;
-  /** Градиент активной точки каруселей кейса — CSS-переменная; по умолчанию --gradient-indicator. */
-  indicatorGradient?: `--${string}`;
   /** Блок «О продукте» (Figma 7499:3091). */
   about?: CaseAboutContent;
   /** Блок «Контекст» (Figma 7499:3002). */

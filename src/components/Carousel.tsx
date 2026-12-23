@@ -59,7 +59,7 @@ export function Carousel({
 
   const controls = [
     count > PER_PAGE_MOBILE
-      ? "max-sm:flex max-sm:h-indicator"
+      ? "max-sm:flex max-sm:h-indicator-pill"
       : "max-sm:hidden",
     count > PER_PAGE ? "sm:contents" : "sm:hidden",
   ].join(" ");

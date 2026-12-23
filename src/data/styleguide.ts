@@ -75,9 +75,9 @@ export const colorTokens: ColorToken[] = [
     compare: true,
   },
   {
-    name: "gradient-indicator",
-    className: "bg-(image:--gradient-indicator)",
-    figmaValue: "linear #A8D4FF → #765CFF → #FFF5A8",
+    name: "indicator-active",
+    className: "bg-indicator-active",
+    figmaValue: "#0A0A0A",
     usage: "Активная точка карусели",
     compare: false,
   },

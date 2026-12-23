@@ -40,7 +40,6 @@ const solutionPhone = (name: string, alt: string): MockupImage => {
  */
 export const kantListing: CaseContent = {
   slug: "kant-listing",
-  indicatorGradient: "--gradient-indicator-kant",
 
   // Figma 7572:3451
   about: {

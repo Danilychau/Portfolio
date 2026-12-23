@@ -48,8 +48,10 @@
   --carousel-slide-mobile: calc((100% - 13px) / 2);
   /* Круглые кнопки «Назад» / «Вперёд» 44×44 поверх карусели (Figma 7499:3332) */
   --control: #0a0a0a;
-  /* Неактивные точки карусели 8×8 */
+  /* Точки карусели 14×14 (CarouselDots): неактивная (и её кольцо при наведении), активная, обводка плашки */
   --indicator: #d9d9d9;
+  --indicator-active: #0a0a0a;
+  --indicator-border: #e2e2e2;
   /* Точки карусели внутри экрана МТС Музыки (PhoneCarousel): неактивная и активная */
   --phone-dot: #2a2d30;
   --phone-dot-active: #8d969f;
@@ -58,10 +60,6 @@
   --kant-card: #f7f7f7;
   --kant-dot: #e6e6e6;
   --kant-dot-active: #757474;
-  /* Активная точка карусели 30×8 */
-  --gradient-indicator: linear-gradient(90deg, #a8d4ff 0%, #765cff 50%, #fff5a8 100%);
-  /* То же в кейсе Канта (Figma 7573:3776) */
-  --gradient-indicator-kant: linear-gradient(90deg, #ffbba8 0%, #f05521 50%, #fff5a8 100%);
 
   /* Градиентная обводка превью и блоков (рисуется псевдоэлементом с маской) */
   --gradient-edge-fade: radial-gradient(rgb(0 0 0 / 0.61), rgb(0 0 0 / 0));
@@ -351,6 +349,8 @@
   --color-divider: var(--divider);
   --color-rule: var(--rule);
   --color-indicator: var(--indicator);
+  --color-indicator-active: var(--indicator-active);
+  --color-indicator-border: var(--indicator-border);
   --color-phone-dot: var(--phone-dot);
   --color-phone-dot-active: var(--phone-dot-active);
   --color-kant-card: var(--kant-card);
@@ -593,8 +593,8 @@
   --spacing-funnel-share-mobile: 80px; /* w-funnel-share-mobile: «Доля / от потерь», 16 + 64 */
   --spacing-funnel-row-mobile: 14px; /* py-funnel-row-mobile: строка ↔ разделитель */
   --spacing-funnel-total-mobile: 20px; /* pt-funnel-total-mobile: разделитель → «Итого» */
-  --spacing-indicator: 8px; /* size-indicator: точка 8×8, высота активной */
-  --spacing-indicator-active: 30px; /* w-indicator-active: активная точка 30×8 */
+  --spacing-indicator: 14px; /* size-indicator: точка карусели 14×14 */
+  --spacing-indicator-pill: 28px; /* h-indicator-pill: плашка точек вместе с обводкой */
 
   /* Блок «Проблема» МТС Музыки (Figma 7525:4687): лента экранов */
   --spacing-strip-gap: 16px; /* gap-strip-gap: экраны → подпись «До» */
@@ -677,7 +677,6 @@
   --radius-card: 28px; /* карточки и плашки с метриками на странице кейса */
   --radius-research-shot: 28.842px; /* подложка скриншота в «Исследовании» idpay. Пополнение */
   --radius-research-shot-inner: 24px; /* сам скриншот внутри подложки */
-  --radius-indicator: 4px; /* точки карусели */
 
   /*
    * Кнопки карусели: тень y4 blur 12 чёрным 25% и внутренний блик blur 11.8 белым 61%
