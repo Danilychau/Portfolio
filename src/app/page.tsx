@@ -62,9 +62,10 @@ export default function Home() {
         Кнопка звуков: зафиксирована в правом нижнем углу окна, в 32px от правого
         и нижнего края — как счётчик скролла от правого и верхнего (corner-*). Вне шапки:
         анимация появления заперла бы z-index внутри неё под блюром (z-40).
-        В интро проявляется вместе с блоком имени.
+        В интро проявляется вместе с блоком имени. До sm скрыта, а звуки там всегда
+        включены (ALWAYS_ON_QUERY в src/lib/interaction-sound.ts).
       */}
-      <div data-intro-part="bar" className="fixed right-corner-right bottom-corner-bottom z-50">
+      <div data-intro-part="bar" className="fixed right-corner-right bottom-corner-bottom z-50 max-sm:hidden">
         <SoundToggle />
       </div>
 

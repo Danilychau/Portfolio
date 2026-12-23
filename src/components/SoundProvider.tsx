@@ -54,10 +54,16 @@ export function SoundProvider({ children }: { children: ReactNode }) {
   }, [play]);
 
   // Safari: звуки готовы заранее, вывод включается ещё на нажатии, до click.
+  // Для пальца pointerdown не считается действием человека, поэтому в iOS вывод включает
+  // touchend — от первого тапа в любом месте страницы, не только по ссылке.
   useEffect(() => {
     loadWebAudioSounds();
     document.addEventListener("pointerdown", unlockWebAudio);
-    return () => document.removeEventListener("pointerdown", unlockWebAudio);
+    document.addEventListener("touchend", unlockWebAudio);
+    return () => {
+      document.removeEventListener("pointerdown", unlockWebAudio);
+      document.removeEventListener("touchend", unlockWebAudio);
+    };
   }, []);
 
   useEffect(() => {
