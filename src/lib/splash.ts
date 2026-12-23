@@ -1,7 +1,7 @@
 /**
  * Сплэш главной: появляется аватар, рядом по буквам проявляется имя, и вся строка улетает
  * в шапку. Размер сразу как в шапке, летит только сдвиг.
- * До sm строка по центру экрана, от sm — в колонке над своим местом в шапке и летит строго вверх.
+ * На любой ширине строка стоит на своей вертикальной линии из шапки и летит строго вверх.
  * Web Animations API, как и интро.
  *
  * Двигается сама строка шапки (src/components/Intro.tsx), копий нет:
@@ -25,7 +25,7 @@ import { finishIntro, PRE_ANIM_CLASS, runHomeIntro } from "@/lib/home-intro";
 export const SPLASH = {
   /** Аватар растёт, [начало, конец] от старта. С того же начала он проявляется из блюра (DEVELOP). */
   avatarIn: [100, 600],
-  /** Начало проявления имени; длительность буквы — из DEVELOP. Аватар в это время уходит влево. */
+  /** Начало проявления имени; длительность буквы — из DEVELOP. */
   nameStart: 450,
   /** Задержка между буквами. */
   letterStagger: 25,
@@ -42,13 +42,10 @@ export const SPLASH = {
   /** Дольше этого шрифты и аватар не ждём. */
   maxWait: 1500,
 
-  /** Середина строки по вертикали, % от 100dvh. По горизонтали: до sm — центр экрана, дальше — колонка шапки. */
+  /** Середина строки по вертикали, % от 100dvh. По горизонтали строка не сдвигается: отступы — из шапки. */
   centerY: 45,
   /** Стартовый масштаб аватара. */
   avatarFrom: 0.7,
-
-  /** Брейкпоинт sm из Tailwind: отсюда строка не сдвигается по X. */
-  columnFrom: "(width >= 40rem)",
 
   easePop: "cubic-bezier(0.34, 1.15, 0.64, 1)",
   easeReveal: "cubic-bezier(0.22, 1, 0.36, 1)",
@@ -106,21 +103,14 @@ function splitLetters(name: HTMLElement): { letters: HTMLElement[]; restore: () 
   };
 }
 
-/**
- * Место строки в центре сплэша. Центрирует flex: на миг ставим в сцену пустышку размером со строку
- * и берём её координаты. Сцена вдвое выше centerY, поэтому её середина — ровно на centerY.
- * 100vw, а не 100%: иначе место под полосу прокрутки сдвинуло бы центр влево.
- */
-function measureCentered({ width, height }: DOMRect): DOMRect {
-  const stage = document.createElement("div");
-  stage.style.cssText = `position:fixed;top:0;left:0;width:100vw;height:${SPLASH.centerY * 2}dvh;display:flex;align-items:center;justify-content:center;visibility:hidden`;
-  const ghost = document.createElement("div");
-  ghost.style.cssText = `flex:none;width:${width}px;height:${height}px`;
-  stage.append(ghost);
-  document.body.append(stage);
-  const rect = ghost.getBoundingClientRect();
-  stage.remove();
-  return rect;
+/** Верх строки высотой height, когда её середина стоит на centerY. dvh в пиксели переводит браузер. */
+function measureTop(height: number): number {
+  const probe = document.createElement("div");
+  probe.style.cssText = `position:fixed;top:calc(${SPLASH.centerY}dvh - ${height / 2}px);visibility:hidden`;
+  document.body.append(probe);
+  const { top } = probe.getBoundingClientRect();
+  probe.remove();
+  return top;
 }
 
 /** До целых физических пикселей: текст рисуется на той же сетке, что и после посадки. */
@@ -136,7 +126,7 @@ function animateTrack(element: HTMLElement, stops: Stop[]): Animation {
 }
 
 const zoom = (value: number): Keyframe => ({ transform: `scale(${value})` });
-const shift = (x: number, y: number): Keyframe => ({ transform: `translate(${x}px, ${y}px)` });
+const shiftY = (y: number): Keyframe => ({ transform: `translateY(${y}px)` });
 
 function isReload(): boolean {
   const [entry] = performance.getEntriesByType("navigation");
@@ -223,20 +213,12 @@ export function runSplash(root: HTMLElement, onShown: () => void): () => void {
 
     // Анимаций ещё нет, в том числе подъёма обёртки, — это чистое место из вёрстки.
     const rect = row.getBoundingClientRect();
-    const avatarWidth = pop.getBoundingClientRect().width;
     const { letters, restore } = splitLetters(name);
     restoreName = restore;
 
-    // Сдвиги из шапки до места на сплэше.
-    const target = measureCentered(rect);
-    const y = snap(target.top - rect.top);
-    // От sm сдвига по X нет вовсе: строка и так стоит в колонке шапки.
-    const inColumn = window.matchMedia(SPLASH.columnFrom).matches;
-    /** Пока имени нет, до sm по центру экрана стоит сам аватар. */
-    const aloneX = inColumn ? 0 : snap(target.left + (rect.width - avatarWidth) / 2 - rect.left);
-    const alone = shift(aloneX, y);
-    const settled = shift(inColumn ? 0 : snap(target.left - rect.left), y);
-    const landed = shift(0, 0);
+    // Сдвиг из шапки до места на сплэше — только по вертикали.
+    const lifted = shiftY(snap(measureTop(rect.height) - rect.top));
+    const landed = shiftY(0);
 
     const nameEnd = SPLASH.nameStart + Math.max(0, letters.length - 1) * SPLASH.letterStagger + DEVELOP.duration;
     const flyStart = nameEnd + SPLASH.pause;
@@ -258,9 +240,7 @@ export function runSplash(root: HTMLElement, onShown: () => void): () => void {
     animations = [
       ...develop,
       animateTrack(row, [
-        { at: SPLASH.nameStart, style: alone, easing: SPLASH.easeReveal },
-        { at: nameEnd, style: settled },
-        { at: flyStart, style: settled, easing: SPLASH.easeFly },
+        { at: flyStart, style: lifted, easing: SPLASH.easeFly },
         { at: flyStart + SPLASH.fly, style: landed },
       ]),
       animateTrack(pop, [
