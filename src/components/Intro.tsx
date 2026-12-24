@@ -1,6 +1,7 @@
 import { ContactButton } from "@/components/ContactButton";
 import { GooeyTooltip } from "@/components/GooeyTooltip";
 import { RichText } from "@/components/RichText";
+import { RoleGlitch } from "@/components/RoleGlitch";
 import { RotatingWords } from "@/components/RotatingWords";
 import { contacts, profile } from "@/data/portfolio";
 import type { RichText as RichTextValue } from "@/data/types";
@@ -17,7 +18,7 @@ function siteLabels(paragraph: RichTextValue): string[] {
 
 /** Шапка: мини-аватар с именем, опыт, описание, ссылки (Figma 7580:2977, блок имени — 2450:11691). */
 export function Intro() {
-  const { name, role, photo, updatedAt, experience, bio, availability } = profile;
+  const { name, roles, photo, updatedAt, experience, bio, availability } = profile;
   const links = [contacts.cv, ...contacts.links];
 
   return (
@@ -56,7 +57,9 @@ export function Intro() {
                 </span>
               </h1>
             </div>
-            <p data-splash-rest>{role}</p>
+            <p data-splash-rest>
+              <RoleGlitch roles={roles} />
+            </p>
           </div>
           <p data-splash-rest className="text-caption text-muted">
             Обновлено <time dateTime={toDateTimeAttr(updatedAt)}>{formatMonthYear(updatedAt)}</time>

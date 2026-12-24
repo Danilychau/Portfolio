@@ -336,6 +336,23 @@
   --research-marker-violet-mask:
     url("/assets/images/cases/mts-music-paywall-research/marker-slant.svg") 0 0 / 100% 33.65px no-repeat,
     url("/assets/images/cases/mts-music-paywall-research/marker-flat.svg") 0 15.15px / 100% 17px no-repeat;
+  /*
+   * Глитч-смена должности в шапке (RoleGlitch). Время показа и длительность перехода —
+   * ROLE_GLITCH в src/lib/role-glitch.ts.
+   */
+  --role-glitch-cyan: #00e5ff;
+  --role-glitch-pink: #ff2e93;
+  --role-glitch-yellow: #ffe600;
+  --role-glitch-flash: color-mix(in srgb, var(--foreground) 50%, var(--role-glitch-cyan)); /* буквы на кадре вспышки */
+  --role-glitch-jolt: 2px; /* вздрагивание всей строки, максимум */
+  --role-glitch-tear: 12px; /* сдвиг полос при разрыве, максимум */
+  --role-glitch-split: 1.5px; /* расслоение цвета */
+  /* Полутоновая точка, плитка 3px. SVG, а не radial-gradient: такой мелкий градиент Safari не рисует */
+  --role-glitch-dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 3'%3E%3Ccircle cx='1.5' cy='1.5' r='0.75'/%3E%3C/svg%3E");
+  /* Ломаные молнии: SVG-маски на всю строку, цвет даёт сам текст */
+  --role-glitch-bolt-1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 20' preserveAspectRatio='none' fill='none' stroke='%23000' stroke-width='1' stroke-linejoin='bevel'%3E%3Cpath d='M0 9l9 3 5-5 11 7 6-4 10 3 7-6 12 6 5-3 11 4 8-6 9 5 7-4 10 5 10-5'/%3E%3Cpath d='M31 10l5 7 6-2'/%3E%3C/svg%3E");
+  --role-glitch-bolt-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 20' preserveAspectRatio='none' fill='none' stroke='%23000' stroke-width='1' stroke-linejoin='bevel'%3E%3Cpath d='M0 14l12-5 4 4 13-6 7 7 9-4 6 4 14-7 5 6 12-3 6-5 11 7 8-3 13 4'/%3E%3Cpath d='M64 6l4-4 7 2'/%3E%3C/svg%3E");
+  --role-glitch-bolt-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 20' preserveAspectRatio='none' fill='none' stroke='%23000' stroke-width='1' stroke-linejoin='bevel'%3E%3Cpath d='M0 7l7 6 10-3 6 5 12-8 5 5 13-2 6-4 9 8 11-5 5 3 12-6 8 7 16-5'/%3E%3Cpath d='M84 9l4 8 8-1'/%3E%3C/svg%3E");
 }
 
 @theme inline {
@@ -2179,6 +2196,107 @@ html[data-splash="fade"] main {
   @media (prefers-reduced-motion: reduce) {
     .cursor-label {
       transition: none;
+    }
+  }
+}
+
+/*
+ * Глитч-смена должности в шапке (src/components/RoleGlitch.tsx). Кадры переключает JS
+ * (около 12 в секунду), плавных переходов нет. В покое слоёв нет, видна обычная строка.
+ */
+@layer components {
+  .role-glitch {
+    position: relative;
+    display: grid;
+    white-space: nowrap;
+
+    & > * {
+      grid-area: 1 / 1;
+    }
+  }
+
+  .role-glitch-frame {
+    --strength: var(--role-glitch-tear);
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    user-select: none;
+
+    &[data-move="jolt"] {
+      --strength: var(--role-glitch-jolt);
+    }
+  }
+
+  /* Поля по бокам — запас под расслоение цвета: clip-path режет полосу по её краю */
+  .role-glitch-strip {
+    position: absolute;
+    inset: 0 -16px;
+    transform: translateX(calc(var(--x) * var(--strength)));
+
+    & > * {
+      position: absolute;
+      inset: 0 16px;
+      width: max-content;
+    }
+
+    & > [data-layer="yellow"] {
+      color: var(--role-glitch-yellow);
+      translate: calc(var(--split) * var(--role-glitch-split) * 1.8);
+    }
+
+    & > [data-layer="cyan"] {
+      color: var(--role-glitch-cyan);
+      translate: calc(var(--split) * var(--role-glitch-split) * -1);
+    }
+
+    & > [data-layer="pink"] {
+      color: var(--role-glitch-pink);
+      translate: calc(var(--split) * var(--role-glitch-split));
+    }
+
+    & > [data-layer="dots"] {
+      color: var(--role-glitch-pink);
+      mask: var(--role-glitch-dots) 0 0 / 3px 3px;
+    }
+
+    & > [data-layer="bolt"] {
+      color: var(--role-glitch-cyan);
+      mask: var(--role-glitch-bolt-1) 0 0 / 100% 100% no-repeat;
+
+      &[data-bolt="2"] {
+        color: var(--role-glitch-yellow);
+        mask-image: var(--role-glitch-bolt-2);
+      }
+
+      &[data-bolt="3"] {
+        mask-image: var(--role-glitch-bolt-3);
+      }
+    }
+  }
+
+  .role-glitch-frame[data-flash] [data-layer="ink"] {
+    color: var(--role-glitch-flash);
+  }
+
+  /* Жирные начертания шире — трекинг возвращает строку почти к исходной длине */
+  .role-glitch-frame[data-face="black"] {
+    font-weight: 900;
+    letter-spacing: -0.06em;
+  }
+
+  .role-glitch-frame[data-face="italic"] {
+    font-style: italic;
+    font-weight: 800;
+    letter-spacing: -0.045em;
+  }
+
+  .role-glitch-frame[data-face="outline"] {
+    font-weight: 800;
+    letter-spacing: -0.045em;
+
+    & [data-layer="ink"] {
+      color: var(--background);
+      -webkit-text-stroke: 0.7px var(--foreground);
     }
   }
 }

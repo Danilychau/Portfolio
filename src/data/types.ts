@@ -78,7 +78,8 @@ export interface RotatingText {
 
 export interface Profile {
   name: string;
-  role: string;
+  /** Должности: по кругу сменяют друг друга, при загрузке видна первая. */
+  roles: readonly [string, string];
   photo: ImageAsset;
   /** «Обновлено ноябрь, 2026» */
   updatedAt: MonthYear;

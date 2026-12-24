@@ -5,7 +5,7 @@ import type { ContactLink, Contacts, Job, Profile, SectionHeading } from "./type
 
 export const profile: Profile = {
   name: "Никита Данилычев",
-  role: "Product Designer",
+  roles: ["Product Designer", "Design Engineer"],
   // Мини-аватар 18×18: кадр из Figma (фото 125%, лицо по центру), исходник 1633px;
   // @1x–@4x уменьшены заранее (lanczos3, WebP без потерь), PNG @4x — для браузеров без WebP.
   photo: {
